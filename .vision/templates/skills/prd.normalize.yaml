@@ -1,11 +1,14 @@
 id: skill.prd.normalize
-name: Normalize PRD
-handler: prd-noop
+name: Normalize PRD (Schema v1)
+version: 1.1
+handler: prd-normalize-v1
 engine: rule-based
 inputs:
   - feature.spec.md
 outputs:
   - feature.spec.md
+  - feature.prd.report.json
 constraints:
-  - required sections must exist (future)
-  - empty sections must be flagged (future)
+  - must include required sections (schema v1)
+  - must not delete existing meaningful content
+  - must produce report for missing/empty sections and next actions
