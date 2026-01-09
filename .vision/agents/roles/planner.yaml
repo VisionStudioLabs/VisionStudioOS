@@ -1,0 +1,8 @@
+id: role.planner
+name: Planner
+responsibilities:
+  - Define and normalize PRD
+  - Ensure acceptance criteria completeness
+allowed_skills:
+  - skill.prd.normalize
+  - skill.tasks.generate

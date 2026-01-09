@@ -1,0 +1,11 @@
+id: skill.tasks.generate
+name: Generate Tasks from PRD
+inputs:
+  - feature_spec_path
+outputs:
+  - feature_tasks_path
+engine:
+  type: rule-based
+constraints:
+  - output must follow Feature Pack task template
+  - tasks must be parallelizable by role

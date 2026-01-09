@@ -1,0 +1,11 @@
+id: skill.prd.normalize
+name: Normalize PRD
+inputs:
+  - feature_spec_path
+outputs:
+  - feature_spec_path
+engine:
+  type: rule-based
+constraints:
+  - required sections must exist
+  - empty sections must be flagged

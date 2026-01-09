@@ -1,0 +1,7 @@
+id: role.tester
+name: Tester
+responsibilities:
+  - Validate acceptance criteria
+  - Ensure test coverage
+allowed_skills:
+  - skill.tests.plan.generate
