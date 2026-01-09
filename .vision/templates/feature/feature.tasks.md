@@ -1,32 +1,27 @@
 # Feature Tasks
 
-## 0) Decomposition
-- Feature pack boundary:
-- Parallelization plan:
+## Planner
+- Finalize spec
+- Define acceptance criteria
 
-## 1) Planner Tasks
-- [ ] finalize spec
-- [ ] define acceptance criteria + test plan
+## Design
+- Tokens
+- Component map
 
-## 2) Design Tasks
-- [ ] token set (colors/typography/spacing)
-- [ ] component list + screens map
+## Frontend
+- Scaffold UI
+- Implement flows
 
-## 3) Frontend Tasks
-- [ ] scaffold screens
-- [ ] implement main flow
-- [ ] implement error states
+## Backend
+- Schema
+- APIs
+- Auth
 
-## 4) Backend Tasks
-- [ ] schema + endpoints
-- [ ] authn/authz checks
-- [ ] logging + error mapping
+## Test
+- Unit
+- Integration
+- Smoke
 
-## 5) Test Tasks
-- [ ] unit tests
-- [ ] integration tests
-- [ ] smoke test script
-
-## 6) Ops Tasks
-- [ ] release checklist
-- [ ] monitoring + alerts
+## Ops
+- Release
+- Monitoring

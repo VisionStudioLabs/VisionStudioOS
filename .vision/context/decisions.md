@@ -1,5 +1,5 @@
-# Decisions (Rolling)
+# Decisions Log
 
-- Day 0: vision gate added as CLI-first quality boundary.
-- Day 0: enforce LF via .gitattributes to prevent CRLF churn.
-- Day 1: MVP focus = Feature Pack Generator.
+- Day 0: Introduced Vision Gate as CLI-first quality boundary
+- Day 0: Enforced LF via `.gitattributes`
+- Day 1: MVP defined as Feature Pack Generator

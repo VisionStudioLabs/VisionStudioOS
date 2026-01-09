@@ -1,8 +1,8 @@
 # Glossary
 
-- Studio OS: the portable development OS stored in .vision/
-- Feature Pack: self-contained bundle (spec + tasks + implementation + tests)
-- Quality Engine: gates + checklists + update loop
-- PAL: Provider Abstraction Layer (optional adapters)
-- Roles: Planner / Design / FE / BE / Test / Sec / Ops
-- Skills: reusable capabilities attached to roles
+- **Studio OS**: Portable development OS stored in `.vision/`
+- **Feature Pack**: PRD + Tasks + Implementation + Tests
+- **Quality Engine**: Gates, checklists, update loops
+- **PAL**: Provider Abstraction Layer
+- **Roles**: Planner / Design / FE / BE / Test / Sec / Ops
+- **Skills**: Capabilities attached to roles

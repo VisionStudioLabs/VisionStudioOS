@@ -1,10 +1,10 @@
 # Boundaries
 
-## Belongs in .vision/
-- Rules, templates, runbooks, checklists, scripts
-- Anything cross-project, cross-stack, cross-IDE
+## Belongs in `.vision/`
+- Rules, templates, runbooks, checklists
+- Anything cross-project / cross-stack / cross-IDE
 
-## Must NOT be in .vision/
+## Must NOT be in `.vision/`
 - Secrets
 - App-specific business logic
-- Vendor-locked SDK usage (unless inside adapters)
+- Vendor-locked SDK usage
