@@ -15,6 +15,7 @@ run () {
 }
 
 run "env" validate-env.sh
+run "sync" sync-templates.sh
 run "format" format-check.sh
 run "secrets" scan-secrets.sh
 run "portability" portability-check.sh
