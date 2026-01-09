@@ -1,8 +1,8 @@
+cat > .vision/agents/roles/planner.yaml << 'EOF'
 id: role.planner
 name: Planner
-responsibilities:
-  - Define and normalize PRD
-  - Ensure acceptance criteria completeness
-allowed_skills:
+version: "1.0"
+skills:
   - skill.prd.normalize
   - skill.tasks.generate
+EOF

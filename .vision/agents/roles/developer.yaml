@@ -1,7 +1,6 @@
+cat > .vision/agents/roles/developer.yaml << 'EOF'
 id: role.developer
 name: Developer
-responsibilities:
-  - Implement frontend and backend scaffolds
-  - Maintain explicit entry points
-allowed_skills:
-  - skill.scaffold.generate
+version: "1.0"
+skills: []
+EOF

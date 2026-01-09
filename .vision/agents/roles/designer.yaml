@@ -1,7 +1,6 @@
+cat > .vision/agents/roles/designer.yaml << 'EOF'
 id: role.designer
 name: Designer
-responsibilities:
-  - Define UI/UX structure
-  - Produce design tokens and component maps
-allowed_skills:
-  - skill.ui.tokens.generate
+version: "1.0"
+skills: []
+EOF

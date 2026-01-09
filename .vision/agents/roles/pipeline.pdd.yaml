@@ -1,0 +1,9 @@
+cat > .vision/agents/roles/pipeline.pdd.yaml << 'EOF'
+id: role.pipeline.pdd
+name: Pipeline (Planner -> Design -> Dev)
+version: "1.0"
+roles:
+  - role.planner
+  - role.designer
+  - role.developer
+EOF

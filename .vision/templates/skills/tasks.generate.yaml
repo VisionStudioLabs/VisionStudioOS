@@ -1,11 +1,15 @@
+cat > .vision/templates/skills/tasks.generate.yaml << 'EOF'
 id: skill.tasks.generate
-name: Generate Tasks from PRD
-handler: gen-tasks
+name: Generate Tasks from PRD (report-aware)
+version: "1.0"
 engine: rule-based
+handler: gen-tasks
 inputs:
   - feature.spec.md
+  - feature.prd.report.json
 outputs:
   - feature.tasks.md
 constraints:
   - output must follow Feature Pack task template
   - tasks must be parallelizable by role
+EOF

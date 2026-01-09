@@ -1,14 +1,15 @@
+cat > .vision/templates/skills/prd.normalize.yaml << 'EOF'
 id: skill.prd.normalize
-name: Normalize PRD (Schema v1)
-version: 1.1
-handler: prd-normalize-v1
+name: Normalize PRD (required sections + placeholder detection)
+version: "1.1"
 engine: rule-based
+handler: prd-normalize-v1.py
 inputs:
   - feature.spec.md
 outputs:
   - feature.spec.md
   - feature.prd.report.json
 constraints:
-  - must include required sections (schema v1)
-  - must not delete existing meaningful content
-  - must produce report for missing/empty sections and next actions
+  - required sections must exist
+  - empty placeholders must be detected
+EOF
