@@ -1,8 +1,6 @@
-cat > .vision/agents/roles/planner.yaml << 'EOF'
 id: role.planner
 name: Planner
 version: "1.0"
 skills:
   - skill.prd.normalize
   - skill.tasks.generate
-EOF

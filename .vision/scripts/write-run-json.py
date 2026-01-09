@@ -1,4 +1,3 @@
-cat > .vision/scripts/write-run-json.py << 'EOF'
 #!/usr/bin/env python3
 import argparse, json, os
 from datetime import datetime, timezone
@@ -53,5 +52,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-EOF
-chmod +x .vision/scripts/write-run-json.py
+

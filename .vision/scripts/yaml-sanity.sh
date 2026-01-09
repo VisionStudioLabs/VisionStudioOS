@@ -1,4 +1,3 @@
-cat > .vision/scripts/yaml-sanity.sh << 'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -133,5 +132,3 @@ else
 fi
 
 echo "yaml sanity ok"
-EOF
-chmod +x .vision/scripts/yaml-sanity.sh

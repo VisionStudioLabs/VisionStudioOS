@@ -1,6 +1,4 @@
-cat > .vision/agents/roles/designer.yaml << 'EOF'
 id: role.designer
 name: Designer
 version: "1.0"
 skills: []
-EOF
