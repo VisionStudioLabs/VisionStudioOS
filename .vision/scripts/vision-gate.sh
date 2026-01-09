@@ -18,6 +18,7 @@ run "env" validate-env.sh
 run "format" format-check.sh
 run "secrets" scan-secrets.sh
 run "portability" portability-check.sh
+run "yaml-sanity" yaml-sanity.sh
 run "smoke" smoke-test.sh
 
 echo ""
