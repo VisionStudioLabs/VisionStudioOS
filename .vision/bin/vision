@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+VISION_DIR="$ROOT/.vision"
+TEMPLATES="$VISION_DIR/templates"
+FEATURES="$ROOT/features"
+
+usage () {
+  cat << 'USAGE'
+vision <command> [args]
+
+Commands:
+  new-feature <FEAT-ID> <slug>    Create a new Feature Pack under /features
+  gen-tasks  <feature_dir>        Regenerate feature.tasks.md from feature.spec.md (rule-based v0)
+  gate                          Run vision gate (quality checks)
+
+Examples:
+  vision new-feature FEAT-0002 onboarding-flow
+  vision gen-tasks features/FEAT-0001-feature-pack-generator
+  vision gate
+USAGE
+}
+
+cmd="${1:-}"
+shift || true
+
+case "$cmd" in
+  new-feature)
+    feat_id="${1:-}"
+    slug="${2:-}"
+    if [[ -z "$feat_id" || -z "$slug" ]]; then usage; exit 1; fi
+    mkdir -p "$FEATURES/${feat_id}-${slug}"
+    cp "$TEMPLATES/feature/"* "$FEATURES/${feat_id}-${slug}/"
+    echo "Created: $FEATURES/${feat_id}-${slug}"
+    ;;
+
+  gen-tasks)
+    feature_dir="${1:-}"
+    if [[ -z "$feature_dir" ]]; then usage; exit 1; fi
+    spec="$ROOT/$feature_dir/feature.spec.md"
+    out="$ROOT/$feature_dir/feature.tasks.md"
+    if [[ ! -f "$spec" ]]; then echo "Missing spec: $spec"; exit 1; fi
+
+    # v0 rule-based: keep predictable structure, no LLM yet
+    cat > "$out" << EOF_TASKS
+# Feature Tasks (Generated)
+
+## Source
+- spec: $feature_dir/feature.spec.md
+- generated_at: $(date -u +"%Y-%m-%dT%H:%M:%SZ")
+
+## 0) Decomposition
+- Feature pack boundary: $feature_dir
+- Parallelization plan: Planner/Design/FE/BE/Test/Ops can proceed with minimal blocking.
+
+## 1) Planner
+- [ ] Confirm scope and acceptance criteria (from spec)
+- [ ] Identify edge cases and constraints
+
+## 2) Design
+- [ ] Define tokens (color/typography/spacing) if UI exists
+- [ ] Create screen/component map
+
+## 3) Frontend
+- [ ] Scaffold screens/routes
+- [ ] Implement main flow + error states
+- [ ] Add basic telemetry/logging at UI boundaries
+
+## 4) Backend
+- [ ] Define schema/interfaces
+- [ ] Implement APIs/services
+- [ ] Add structured logs and explicit errors
+
+## 5) Tests
+- [ ] Unit tests for deterministic logic
+- [ ] Integration tests for boundaries (API/storage/auth)
+- [ ] Update smoke-test.sh if needed
+
+## 6) Ops
+- [ ] Update release checklist/runbook if needed
+- [ ] Add monitoring/alerts plan
+EOF_TASKS
+
+    echo "Generated: $out"
+    ;;
+
+  gate)
+    bash "$VISION_DIR/scripts/vision-gate.sh"
+    ;;
+
+  ""|-h|--help|help)
+    usage
+    ;;
+
+  *)
+    echo "Unknown command: $cmd"
+    usage
+    exit 1
+    ;;
+esac
