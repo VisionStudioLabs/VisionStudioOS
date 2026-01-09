@@ -13,7 +13,7 @@ vision <command> [args]
 Commands:
   new-feature <FEAT-ID> <slug>    Create a new Feature Pack under /features
   gen-tasks  <feature_dir>        Regenerate feature.tasks.md from feature.spec.md (rule-based v0)
-  gate                          Run vision gate (quality checks)
+  gate                           Run vision gate (quality checks)
 
 Examples:
   vision new-feature FEAT-0002 onboarding-flow
