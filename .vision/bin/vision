@@ -55,14 +55,25 @@ skill_file_for_id () {
   return 1
 }
 
+# Convert MSYS path (/d/...) -> Windows path (D:\...) for Windows Python.
+# If cygpath isn't available, keep original path.
+py_path () {
+  local p="$1"
+  if command -v cygpath >/dev/null 2>&1; then
+    cygpath -w "$p"
+  else
+    echo "$p"
+  fi
+}
+
 # JSON helpers (NO heredoc; stable on Git Bash)
-# json_get <file> <expr>
-# expr evaluated with dict 'd' (loaded json)
 json_get () {
   local file="$1"
   local expr="$2"
-  python -c "import json; import sys;
-p=r'''$file''';
+  local p
+  p="$(py_path "$file")"
+  python -c "import json;
+p=r'''$p''';
 expr=r'''$expr''';
 d=json.load(open(p,'r',encoding='utf-8'));
 v='';
@@ -78,12 +89,13 @@ else:
   print(str(v))"
 }
 
-# json_list <file> <expr> -> print list items line by line
 json_list () {
   local file="$1"
   local expr="$2"
+  local p
+  p="$(py_path "$file")"
   python -c "import json;
-p=r'''$file''';
+p=r'''$p''';
 expr=r'''$expr''';
 d=json.load(open(p,'r',encoding='utf-8'));
 v=[]
@@ -94,21 +106,19 @@ except Exception:
 if v is None or not isinstance(v,list):
   v=[]
 for x in v:
-  if x is None: 
+  if x is None:
     continue
   print(str(x))"
 }
 
 render_report_addons () {
-  # Creates additional task blocks based on PRD report.
-  # Outputs markdown to stdout.
   local report="$1"
 
   local level score missing_count warn_count
-  level="$(json_get "$report" 'd.get("health", {}).get("level", "")')"
-  score="$(json_get "$report" 'd.get("health", {}).get("score", "")')"
-  missing_count="$(json_get "$report" 'd.get("health", {}).get("missing_sections", "")')"
-  warn_count="$(json_get "$report" 'd.get("health", {}).get("warnings", "")')"
+  level="$(json_get "$report" 'd.get(\"health\", {}).get(\"level\", \"\")')"
+  score="$(json_get "$report" 'd.get(\"health\", {}).get(\"score\", \"\")')"
+  missing_count="$(json_get "$report" 'd.get(\"health\", {}).get(\"missing_sections\", \"\")')"
+  warn_count="$(json_get "$report" 'd.get(\"health\", {}).get(\"warnings\", \"\")')"
 
   echo ""
   echo "## PRD Quality (Auto)"
@@ -125,7 +135,7 @@ render_report_addons () {
     [[ -n "$w" ]] || continue
     any_warn=1
     echo "- $w"
-  done < <(json_list "$report" 'd.get("warnings", [])')
+  done < <(json_list "$report" 'd.get(\"warnings\", [])')
   if [[ "$any_warn" -eq 0 ]]; then
     echo "- (none)"
   fi
@@ -137,12 +147,11 @@ render_report_addons () {
     [[ -n "$a" ]] || continue
     any_action=1
     echo "- [ ] $a"
-  done < <(json_list "$report" 'd.get("next_actions", [])')
+  done < <(json_list "$report" 'd.get(\"next_actions\", [])')
   if [[ "$any_action" -eq 0 ]]; then
     echo "- [ ] (none)"
   fi
 
-  # Escalation rules
   if [[ "$level" == "red" ]]; then
     echo "- [ ] (RED) Stop implementation until PRD placeholders are filled (Problem/Users/Scope/AC)"
     echo "- [ ] (RED) Add minimum 3 Given/When/Then acceptance criteria"
