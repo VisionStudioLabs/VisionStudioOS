@@ -14,11 +14,12 @@ vision <command> [args]
 Commands:
   new-feature <FEAT-ID> <slug>        Create a new Feature Pack under /features
   run-skill  <skill_id> <feature_dir> Run a skill via .vision/agents/skills/*.yaml (v1)
-  gen-tasks  <feature_dir>            Regenerate feature.tasks.md from feature.spec.md (rule-based v0)
+  gen-tasks  <feature_dir>            Regenerate feature.tasks.md from PRD (+report-aware v1.1)
   gate                               Run vision gate (quality checks)
 
 Examples:
   vision new-feature FEAT-0002 onboarding-flow
+  vision run-skill skill.prd.normalize features/FEAT-0001-feature-pack-generator
   vision run-skill skill.tasks.generate features/FEAT-0001-feature-pack-generator
   vision gen-tasks features/FEAT-0001-feature-pack-generator
   vision gate
@@ -28,11 +29,8 @@ USAGE
 die () { echo "❌ $*" 1>&2; exit 1; }
 
 # Minimal YAML reader for "key: value" (top-level only).
-# Works for our v1 skill files (flat keys). Lists are not parsed by this helper.
 yaml_get () {
   local file="$1" key="$2"
-  # match: key: value
-  # strip leading/trailing spaces, strip quotes
   sed -n "s/^${key}:[[:space:]]*//p" "$file" \
     | head -n 1 \
     | sed 's/^"//; s/"$//; s/^'\''//; s/'\''$//'
@@ -40,7 +38,6 @@ yaml_get () {
 
 skill_file_for_id () {
   local skill_id="$1"
-  # Convention: skill.foo.bar -> foo.bar.yaml
   local base="${skill_id#skill.}"
   local candidate="$SKILLS_DIR/${base}.yaml"
   if [[ -f "$candidate" ]]; then
@@ -48,7 +45,6 @@ skill_file_for_id () {
     return 0
   fi
 
-  # fallback: search by id: line
   local found
   found="$(grep -RIl --exclude-dir=".git" --include="*.yaml" "^id:[[:space:]]*$skill_id$" "$SKILLS_DIR" 2>/dev/null || true)"
   if [[ -n "$found" ]]; then
@@ -57,6 +53,117 @@ skill_file_for_id () {
   fi
 
   return 1
+}
+
+json_get () {
+  # naive JSON getter using python (portable enough, no jq dependency)
+  # usage: json_get <file> <python_expr>
+  # example: json_get file.json 'd.get("health", {}).get("level", "")'
+  local file="$1"
+  local expr="$2"
+  python - <<PY
+import json,sys
+p=sys.argv[1]
+expr=sys.argv[2]
+with open(p,'r',encoding='utf-8') as f:
+  d=json.load(f)
+try:
+  v=eval(expr, {"d": d})
+except Exception:
+  v=""
+if v is None:
+  v=""
+if isinstance(v,(dict,list)):
+  import json as _j
+  print(_j.dumps(v))
+else:
+  print(str(v))
+PY "$file" "$expr"
+}
+
+json_list () {
+  # print list items one per line (if field is a list)
+  local file="$1"
+  local expr="$2"
+  python - <<PY
+import json,sys
+p=sys.argv[1]
+expr=sys.argv[2]
+with open(p,'r',encoding='utf-8') as f:
+  d=json.load(f)
+try:
+  v=eval(expr, {"d": d})
+except Exception:
+  v=[]
+if v is None:
+  v=[]
+if not isinstance(v, list):
+  v=[]
+for x in v:
+  if x is None:
+    continue
+  print(str(x))
+PY "$file" "$expr"
+}
+
+render_report_addons () {
+  # Creates additional task blocks based on PRD report.
+  # Outputs markdown to stdout.
+  local report="$1"
+
+  local level score warn_count missing_count
+  level="$(json_get "$report" 'd.get("health", {}).get("level", "")')"
+  score="$(json_get "$report" 'd.get("health", {}).get("score", "")')"
+  warn_count="$(json_get "$report" 'd.get("health", {}).get("warnings", "")')"
+  missing_count="$(json_get "$report" 'd.get("health", {}).get("missing_sections", "")')"
+
+  echo ""
+  echo "## PRD Quality (Auto)"
+  echo "- report: ${report#$ROOT/}"
+  echo "- health.level: ${level:-unknown}"
+  echo "- health.score: ${score:-unknown}"
+  echo "- missing_sections: ${missing_count:-unknown}"
+  echo "- warnings: ${warn_count:-unknown}"
+  echo ""
+
+  echo "## Notes / Warnings (Auto)"
+  local any_warn=0
+  while IFS= read -r w; do
+    [[ -n "$w" ]] || continue
+    any_warn=1
+    echo "- $w"
+  done < <(json_list "$report" 'd.get("warnings", [])')
+  if [[ "$any_warn" -eq 0 ]]; then
+    echo "- (none)"
+  fi
+  echo ""
+
+  echo "## 1.5) PRD Fixups (Auto)"
+  local any_action=0
+  while IFS= read -r a; do
+    [[ -n "$a" ]] || continue
+    any_action=1
+    echo "- [ ] $a"
+  done < <(json_list "$report" 'd.get("next_actions", [])')
+  if [[ "$any_action" -eq 0 ]]; then
+    echo "- [ ] (none)"
+  fi
+
+  # Escalation rules
+  # If RED: enforce minimum PRD completeness tasks.
+  if [[ "$level" == "red" ]]; then
+    echo "- [ ] (RED) Stop implementation until PRD placeholders are filled for: Problem, Users, Scope, Acceptance Criteria"
+    echo "- [ ] (RED) Add minimum 3 Given/When/Then acceptance criteria"
+    echo "- [ ] (RED) Define observability: logs + metrics (at least 3 each)"
+    echo "- [ ] (RED) Define test plan: unit/integration/smoke with owners"
+  elif [[ "$level" == "yellow" ]]; then
+    echo "- [ ] (YELLOW) Tighten acceptance criteria and edge cases before building"
+    echo "- [ ] (YELLOW) Confirm observability + test plan are adequate for MVP"
+  else
+    echo "- [ ] (GREEN) PRD quality OK — proceed"
+  fi
+
+  echo ""
 }
 
 cmd="${1:-}"
@@ -89,7 +196,6 @@ case "$cmd" in
     [[ -n "$handler" ]] || die "Missing handler in $skill_file"
     [[ -n "$engine" ]] || die "Missing engine in $skill_file"
 
-    # v1: only rule-based supported. LLM comes in Day 6.
     [[ "$engine" == "rule-based" ]] || die "Unsupported engine=$engine (v1 supports rule-based only)"
 
     case "$handler" in
@@ -97,8 +203,10 @@ case "$cmd" in
         "$0" gen-tasks "$feature_dir"
         ;;
       prd-noop)
-        # placeholder: PRD normalization will be implemented in Day 6
-        echo "OK: prd.normalize (v1 no-op) -> $feature_dir/feature.spec.md"
+        echo "OK: prd.normalize (noop) -> $feature_dir/feature.spec.md"
+        ;;
+      prd-normalize-v1)
+        python "$VISION_DIR/scripts/prd-normalize-v1.py" "$ROOT/$feature_dir"
         ;;
       *)
         die "Unknown handler=$handler in $skill_file"
@@ -112,7 +220,15 @@ case "$cmd" in
 
     spec="$ROOT/$feature_dir/feature.spec.md"
     out="$ROOT/$feature_dir/feature.tasks.md"
+    report="$ROOT/$feature_dir/feature.prd.report.json"
+
     [[ -f "$spec" ]] || die "Missing spec: $spec"
+
+    # v1.1: report-aware if present
+    local_has_report="false"
+    if [[ -f "$report" ]]; then
+      local_has_report="true"
+    fi
 
     cat > "$out" << EOF_TASKS
 # Feature Tasks (Generated)
@@ -120,6 +236,7 @@ case "$cmd" in
 ## Source
 - spec: $feature_dir/feature.spec.md
 - generated_at: $(date -u +"%Y-%m-%dT%H:%M:%SZ")
+- report_used: $local_has_report
 
 ## 0) Decomposition
 - Feature pack boundary: $feature_dir
@@ -128,6 +245,13 @@ case "$cmd" in
 ## 1) Planner
 - [ ] Confirm scope and acceptance criteria (from spec)
 - [ ] Identify edge cases and constraints
+EOF_TASKS
+
+    if [[ "$local_has_report" == "true" ]]; then
+      render_report_addons "$report" >> "$out"
+    fi
+
+    cat >> "$out" << EOF_TASKS
 
 ## 2) Design
 - [ ] Define tokens (color/typography/spacing) if UI exists
