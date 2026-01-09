@@ -5,16 +5,17 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 VISION_DIR="$ROOT/.vision"
 TEMPLATES="$VISION_DIR/templates"
 FEATURES="$ROOT/features"
+SKILLS_DIR="$VISION_DIR/agents/skills"
 
 usage () {
   cat << 'USAGE'
 vision <command> [args]
 
 Commands:
-  new-feature <FEAT-ID> <slug>    Create a new Feature Pack under /features
-  run-skill  <skill> <feature_dir> Run a skill (rule-based v0)
-  gen-tasks  <feature_dir>        Regenerate feature.tasks.md from feature.spec.md (rule-based v0)
-  gate                           Run vision gate (quality checks)
+  new-feature <FEAT-ID> <slug>        Create a new Feature Pack under /features
+  run-skill  <skill_id> <feature_dir> Run a skill via .vision/agents/skills/*.yaml (v1)
+  gen-tasks  <feature_dir>            Regenerate feature.tasks.md from feature.spec.md (rule-based v0)
+  gate                               Run vision gate (quality checks)
 
 Examples:
   vision new-feature FEAT-0002 onboarding-flow
@@ -24,6 +25,40 @@ Examples:
 USAGE
 }
 
+die () { echo "❌ $*" 1>&2; exit 1; }
+
+# Minimal YAML reader for "key: value" (top-level only).
+# Works for our v1 skill files (flat keys). Lists are not parsed by this helper.
+yaml_get () {
+  local file="$1" key="$2"
+  # match: key: value
+  # strip leading/trailing spaces, strip quotes
+  sed -n "s/^${key}:[[:space:]]*//p" "$file" \
+    | head -n 1 \
+    | sed 's/^"//; s/"$//; s/^'\''//; s/'\''$//'
+}
+
+skill_file_for_id () {
+  local skill_id="$1"
+  # Convention: skill.foo.bar -> foo.bar.yaml
+  local base="${skill_id#skill.}"
+  local candidate="$SKILLS_DIR/${base}.yaml"
+  if [[ -f "$candidate" ]]; then
+    echo "$candidate"
+    return 0
+  fi
+
+  # fallback: search by id: line
+  local found
+  found="$(grep -RIl --exclude-dir=".git" --include="*.yaml" "^id:[[:space:]]*$skill_id$" "$SKILLS_DIR" 2>/dev/null || true)"
+  if [[ -n "$found" ]]; then
+    echo "$found" | head -n 1
+    return 0
+  fi
+
+  return 1
+}
+
 cmd="${1:-}"
 shift || true
 
@@ -31,43 +66,54 @@ case "$cmd" in
   new-feature)
     feat_id="${1:-}"
     slug="${2:-}"
-    if [[ -z "$feat_id" || -z "$slug" ]]; then usage; exit 1; fi
+    [[ -n "$feat_id" && -n "$slug" ]] || { usage; exit 1; }
     mkdir -p "$FEATURES/${feat_id}-${slug}"
     cp "$TEMPLATES/feature/"* "$FEATURES/${feat_id}-${slug}/"
     echo "Created: $FEATURES/${feat_id}-${slug}"
     ;;
 
   run-skill)
-    skill="${1:-}"
+    skill_id="${1:-}"
     feature_dir="${2:-}"
-    if [[ -z "$skill" || -z "$feature_dir" ]]; then usage; exit 1; fi
+    [[ -n "$skill_id" && -n "$feature_dir" ]] || { usage; exit 1; }
 
-    case "$skill" in
-      skill.prd.normalize)
-        # v0: no-op normalizer (placeholder)
-        # Later: enforce required sections / lint PRD format
-        echo "OK: prd.normalize (v0 no-op) -> $feature_dir/feature.spec.md"
-        ;;
+    [[ -d "$SKILLS_DIR" ]] || die "Missing skills dir: $SKILLS_DIR"
+    skill_file="$(skill_file_for_id "$skill_id" || true)"
+    [[ -n "${skill_file:-}" ]] || die "Skill not found: $skill_id (expected $SKILLS_DIR/${skill_id#skill.}.yaml)"
 
-      skill.tasks.generate)
+    declared_id="$(yaml_get "$skill_file" "id")"
+    [[ "$declared_id" == "$skill_id" ]] || die "Skill id mismatch. arg=$skill_id file_id=$declared_id file=$skill_file"
+
+    handler="$(yaml_get "$skill_file" "handler")"
+    engine="$(yaml_get "$skill_file" "engine")"
+    [[ -n "$handler" ]] || die "Missing handler in $skill_file"
+    [[ -n "$engine" ]] || die "Missing engine in $skill_file"
+
+    # v1: only rule-based supported. LLM comes in Day 6.
+    [[ "$engine" == "rule-based" ]] || die "Unsupported engine=$engine (v1 supports rule-based only)"
+
+    case "$handler" in
+      gen-tasks)
         "$0" gen-tasks "$feature_dir"
         ;;
-
+      prd-noop)
+        # placeholder: PRD normalization will be implemented in Day 6
+        echo "OK: prd.normalize (v1 no-op) -> $feature_dir/feature.spec.md"
+        ;;
       *)
-        echo "Unknown skill: $skill"
-        exit 1
+        die "Unknown handler=$handler in $skill_file"
         ;;
     esac
     ;;
 
   gen-tasks)
     feature_dir="${1:-}"
-    if [[ -z "$feature_dir" ]]; then usage; exit 1; fi
+    [[ -n "$feature_dir" ]] || { usage; exit 1; }
+
     spec="$ROOT/$feature_dir/feature.spec.md"
     out="$ROOT/$feature_dir/feature.tasks.md"
-    if [[ ! -f "$spec" ]]; then echo "Missing spec: $spec"; exit 1; fi
+    [[ -f "$spec" ]] || die "Missing spec: $spec"
 
-    # v0 rule-based: keep predictable structure, no LLM yet
     cat > "$out" << EOF_TASKS
 # Feature Tasks (Generated)
 

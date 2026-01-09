@@ -1,11 +1,11 @@
 id: skill.prd.normalize
 name: Normalize PRD
+handler: prd-noop
+engine: rule-based
 inputs:
-  - feature_spec_path
+  - feature.spec.md
 outputs:
-  - feature_spec_path
-engine:
-  type: rule-based
+  - feature.spec.md
 constraints:
-  - required sections must exist
-  - empty sections must be flagged
+  - required sections must exist (future)
+  - empty sections must be flagged (future)
