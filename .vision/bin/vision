@@ -12,11 +12,13 @@ vision <command> [args]
 
 Commands:
   new-feature <FEAT-ID> <slug>    Create a new Feature Pack under /features
+  run-skill  <skill> <feature_dir> Run a skill (rule-based v0)
   gen-tasks  <feature_dir>        Regenerate feature.tasks.md from feature.spec.md (rule-based v0)
   gate                           Run vision gate (quality checks)
 
 Examples:
   vision new-feature FEAT-0002 onboarding-flow
+  vision run-skill skill.tasks.generate features/FEAT-0001-feature-pack-generator
   vision gen-tasks features/FEAT-0001-feature-pack-generator
   vision gate
 USAGE
@@ -33,6 +35,29 @@ case "$cmd" in
     mkdir -p "$FEATURES/${feat_id}-${slug}"
     cp "$TEMPLATES/feature/"* "$FEATURES/${feat_id}-${slug}/"
     echo "Created: $FEATURES/${feat_id}-${slug}"
+    ;;
+
+  run-skill)
+    skill="${1:-}"
+    feature_dir="${2:-}"
+    if [[ -z "$skill" || -z "$feature_dir" ]]; then usage; exit 1; fi
+
+    case "$skill" in
+      skill.prd.normalize)
+        # v0: no-op normalizer (placeholder)
+        # Later: enforce required sections / lint PRD format
+        echo "OK: prd.normalize (v0 no-op) -> $feature_dir/feature.spec.md"
+        ;;
+
+      skill.tasks.generate)
+        "$0" gen-tasks "$feature_dir"
+        ;;
+
+      *)
+        echo "Unknown skill: $skill"
+        exit 1
+        ;;
+    esac
     ;;
 
   gen-tasks)
