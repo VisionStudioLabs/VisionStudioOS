@@ -55,55 +55,48 @@ skill_file_for_id () {
   return 1
 }
 
+# JSON helpers (NO heredoc; stable on Git Bash)
+# json_get <file> <expr>
+# expr evaluated with dict 'd' (loaded json)
 json_get () {
-  # naive JSON getter using python (portable enough, no jq dependency)
-  # usage: json_get <file> <python_expr>
-  # example: json_get file.json 'd.get("health", {}).get("level", "")'
   local file="$1"
   local expr="$2"
-  python - <<PY
-import json,sys
-p=sys.argv[1]
-expr=sys.argv[2]
-with open(p,'r',encoding='utf-8') as f:
-  d=json.load(f)
+  python -c "import json; import sys;
+p=r'''$file''';
+expr=r'''$expr''';
+d=json.load(open(p,'r',encoding='utf-8'));
+v='';
 try:
-  v=eval(expr, {"d": d})
+  v=eval(expr, {'d': d})
 except Exception:
-  v=""
-if v is None:
-  v=""
+  v=''
+if v is None: v=''
 if isinstance(v,(dict,list)):
   import json as _j
-  print(_j.dumps(v))
+  print(_j.dumps(v, ensure_ascii=False))
 else:
-  print(str(v))
-PY "$file" "$expr"
+  print(str(v))"
 }
 
+# json_list <file> <expr> -> print list items line by line
 json_list () {
-  # print list items one per line (if field is a list)
   local file="$1"
   local expr="$2"
-  python - <<PY
-import json,sys
-p=sys.argv[1]
-expr=sys.argv[2]
-with open(p,'r',encoding='utf-8') as f:
-  d=json.load(f)
+  python -c "import json;
+p=r'''$file''';
+expr=r'''$expr''';
+d=json.load(open(p,'r',encoding='utf-8'));
+v=[]
 try:
-  v=eval(expr, {"d": d})
+  v=eval(expr, {'d': d})
 except Exception:
   v=[]
-if v is None:
-  v=[]
-if not isinstance(v, list):
+if v is None or not isinstance(v,list):
   v=[]
 for x in v:
-  if x is None:
+  if x is None: 
     continue
-  print(str(x))
-PY "$file" "$expr"
+  print(str(x))"
 }
 
 render_report_addons () {
@@ -111,11 +104,11 @@ render_report_addons () {
   # Outputs markdown to stdout.
   local report="$1"
 
-  local level score warn_count missing_count
+  local level score missing_count warn_count
   level="$(json_get "$report" 'd.get("health", {}).get("level", "")')"
   score="$(json_get "$report" 'd.get("health", {}).get("score", "")')"
-  warn_count="$(json_get "$report" 'd.get("health", {}).get("warnings", "")')"
   missing_count="$(json_get "$report" 'd.get("health", {}).get("missing_sections", "")')"
+  warn_count="$(json_get "$report" 'd.get("health", {}).get("warnings", "")')"
 
   echo ""
   echo "## PRD Quality (Auto)"
@@ -150,9 +143,8 @@ render_report_addons () {
   fi
 
   # Escalation rules
-  # If RED: enforce minimum PRD completeness tasks.
   if [[ "$level" == "red" ]]; then
-    echo "- [ ] (RED) Stop implementation until PRD placeholders are filled for: Problem, Users, Scope, Acceptance Criteria"
+    echo "- [ ] (RED) Stop implementation until PRD placeholders are filled (Problem/Users/Scope/AC)"
     echo "- [ ] (RED) Add minimum 3 Given/When/Then acceptance criteria"
     echo "- [ ] (RED) Define observability: logs + metrics (at least 3 each)"
     echo "- [ ] (RED) Define test plan: unit/integration/smoke with owners"
@@ -224,10 +216,9 @@ case "$cmd" in
 
     [[ -f "$spec" ]] || die "Missing spec: $spec"
 
-    # v1.1: report-aware if present
-    local_has_report="false"
+    report_used="false"
     if [[ -f "$report" ]]; then
-      local_has_report="true"
+      report_used="true"
     fi
 
     cat > "$out" << EOF_TASKS
@@ -236,7 +227,7 @@ case "$cmd" in
 ## Source
 - spec: $feature_dir/feature.spec.md
 - generated_at: $(date -u +"%Y-%m-%dT%H:%M:%SZ")
-- report_used: $local_has_report
+- report_used: $report_used
 
 ## 0) Decomposition
 - Feature pack boundary: $feature_dir
@@ -247,7 +238,7 @@ case "$cmd" in
 - [ ] Identify edge cases and constraints
 EOF_TASKS
 
-    if [[ "$local_has_report" == "true" ]]; then
+    if [[ "$report_used" == "true" ]]; then
       render_report_addons "$report" >> "$out"
     fi
 
