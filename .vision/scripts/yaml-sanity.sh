@@ -26,10 +26,10 @@ get_scalar () {
 count_list_under () {
   local file="$1" key="$2"
   awk -v k="$key" '
-    BEGIN{in=0;c=0}
-    $0 ~ "^[[:space:]]*"k":[[:space:]]*$" {in=1; next}
-    in==1 && $0 ~ "^[[:space:]]*[A-Za-z0-9_.-]+:[[:space:]]*" {in=0}
-    in==1 && $0 ~ "^[[:space:]]*-[[:space:]]+" {c++}
+    BEGIN{inside=0;c=0}
+    $0 ~ "^[[:space:]]*"k":[[:space:]]*$" {inside=1; next}
+    inside==1 && $0 ~ "^[[:space:]]*[A-Za-z0-9_.-]+:[[:space:]]*" {inside=0}
+    inside==1 && $0 ~ "^[[:space:]]*-[[:space:]]+" {c++}
     END{print c+0}
   ' "$file"
 }
@@ -37,10 +37,10 @@ count_list_under () {
 list_items_under () {
   local file="$1" key="$2"
   awk -v k="$key" '
-    BEGIN{in=0}
-    $0 ~ "^[[:space:]]*"k":[[:space:]]*$" {in=1; next}
-    in==1 && $0 ~ "^[[:space:]]*[A-Za-z0-9_.-]+:[[:space:]]*" {in=0}
-    in==1 && $0 ~ "^[[:space:]]*-[[:space:]]+" {
+    BEGIN{inside=0}
+    $0 ~ "^[[:space:]]*"k":[[:space:]]*$" {inside=1; next}
+    inside==1 && $0 ~ "^[[:space:]]*[A-Za-z0-9_.-]+:[[:space:]]*" {inside=0}
+    inside==1 && $0 ~ "^[[:space:]]*-[[:space:]]+" {
       sub(/^[[:space:]]*-[[:space:]]+/, "", $0);
       print $0
     }
@@ -53,7 +53,7 @@ check_skill () {
 
   has_key "$f" "id"      || fail "Skill missing 'id' in $f"
   has_key "$f" "name"    || fail "Skill missing 'name' in $f"
-  has_key "$f" "version" || fail "Skill missing 'version' in $f (required) -> add version: 1.0+"
+  has_key "$f" "version" || fail "Skill missing 'version' in $f (required)"
   has_key "$f" "engine"  || fail "Skill missing 'engine' in $f"
   has_key "$f" "handler" || fail "Skill missing 'handler' in $f"
   has_key "$f" "inputs"  || fail "Skill missing 'inputs' in $f"
@@ -94,18 +94,20 @@ check_role () {
 
   if [[ "$skills_count" -gt 0 ]]; then
     while read -r s; do
+      [[ -n "$s" ]] || continue
       [[ "$s" == skill.* ]] || fail "Role skills must start with skill.* in $f (got: $s)"
     done < <(list_items_under "$f" "skills")
   fi
 
   if [[ "$roles_count" -gt 0 ]]; then
     while read -r r; do
+      [[ -n "$r" ]] || continue
       [[ "$r" == role.* ]] || fail "Role roles must start with role.* in $f (got: $r)"
     done < <(list_items_under "$f" "roles")
   fi
 }
 
-# ---- Skills
+# Skills
 if [[ -d "$SKILLS_DIR" ]]; then
   shopt -s nullglob
   skills=("$SKILLS_DIR"/*.yaml)
@@ -118,7 +120,7 @@ else
   warn "Missing skills dir: $SKILLS_DIR"
 fi
 
-# ---- Roles
+# Roles
 if [[ -d "$ROLES_DIR" ]]; then
   shopt -s nullglob
   roles=("$ROLES_DIR"/*.yaml)
