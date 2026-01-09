@@ -14,21 +14,25 @@ vision <command> [args]
 Commands:
   new-feature <FEAT-ID> <slug>        Create a new Feature Pack under /features
   run-skill  <skill_id> <feature_dir> Run a skill via .vision/agents/skills/*.yaml (v1)
-  gen-tasks  <feature_dir>            Regenerate feature.tasks.md from PRD (+report-aware v1.1)
+  gen-tasks  [--force] [--strict] <feature_dir>
+                                      Generate feature.tasks.md from PRD (+report-aware)
+                                      - default: if PRD health is RED, lock implementation sections
+                                      - --force: generate full tasks even if RED
+                                      - --strict: exit non-zero when RED (useful in CI)
   gate                               Run vision gate (quality checks)
 
 Examples:
   vision new-feature FEAT-0002 onboarding-flow
   vision run-skill skill.prd.normalize features/FEAT-0001-feature-pack-generator
-  vision run-skill skill.tasks.generate features/FEAT-0001-feature-pack-generator
   vision gen-tasks features/FEAT-0001-feature-pack-generator
+  vision gen-tasks --force features/FEAT-0001-feature-pack-generator
+  vision gen-tasks --strict features/FEAT-0001-feature-pack-generator
   vision gate
 USAGE
 }
 
 die () { echo "❌ $*" 1>&2; exit 1; }
 
-# Minimal YAML reader for "key: value" (top-level only).
 yaml_get () {
   local file="$1" key="$2"
   sed -n "s/^${key}:[[:space:]]*//p" "$file" \
@@ -55,7 +59,6 @@ skill_file_for_id () {
   return 1
 }
 
-# Convert MSYS path (/d/...) -> Windows path (D:\...) for Windows Python.
 py_path () {
   local p="$1"
   if command -v cygpath >/dev/null 2>&1; then
@@ -65,9 +68,6 @@ py_path () {
   fi
 }
 
-# JSON helpers (safe key-path; no eval; stable quoting)
-# - json_get_kp <file> <key.path>  -> prints scalar or empty
-# - json_list_kp <file> <key.path> -> prints list items (one per line)
 json_get_kp () {
   local file="$1"
   local keypath="$2"
@@ -227,6 +227,17 @@ case "$cmd" in
     ;;
 
   gen-tasks)
+    force="false"
+    strict="false"
+
+    while [[ "${1:-}" == --* ]]; do
+      case "$1" in
+        --force) force="true"; shift;;
+        --strict) strict="true"; shift;;
+        *) die "Unknown option: $1";;
+      esac
+    done
+
     feature_dir="${1:-}"
     [[ -n "$feature_dir" ]] || { usage; exit 1; }
 
@@ -237,8 +248,11 @@ case "$cmd" in
     [[ -f "$spec" ]] || die "Missing spec: $spec"
 
     report_used="false"
+    prd_level="unknown"
     if [[ -f "$report" ]]; then
       report_used="true"
+      prd_level="$(json_get_kp "$report" 'health.level')"
+      prd_level="${prd_level:-unknown}"
     fi
 
     cat > "$out" << EOF_TASKS
@@ -248,6 +262,7 @@ case "$cmd" in
 - spec: $feature_dir/feature.spec.md
 - generated_at: $(date -u +"%Y-%m-%dT%H:%M:%SZ")
 - report_used: $report_used
+- prd_lock: $([[ "$report_used" == "true" && "$prd_level" == "red" && "$force" != "true" ]] && echo "true" || echo "false")
 
 ## 0) Decomposition
 - Feature pack boundary: $feature_dir
@@ -262,6 +277,28 @@ EOF_TASKS
       render_report_addons "$report" >> "$out"
     fi
 
+    # ---- RED LOCK ----
+    if [[ "$report_used" == "true" && "$prd_level" == "red" && "$force" != "true" ]]; then
+      cat >> "$out" << 'EOF_LOCK'
+
+## 🔒 Implementation Locked (Auto)
+PRD health is **RED**.
+Studio OS is blocking implementation tasks to prevent building on placeholders.
+
+To override:
+- run: `vision gen-tasks --force <feature_dir>`
+
+EOF_LOCK
+
+      echo "Generated: $out"
+      if [[ "$strict" == "true" ]]; then
+        echo "❌ PRD health is RED (strict mode)."
+        exit 2
+      fi
+      exit 0
+    fi
+
+    # ---- Full tasks (non-RED or forced) ----
     cat >> "$out" << EOF_TASKS
 
 ## 2) Design
