@@ -1,0 +1,39 @@
+﻿vision:
+  name: VisionStudioOS
+  version: 0.1.0
+  mode: local-snapshot
+
+gates:
+  enabled:
+    - env
+    - format
+    - secrets
+    - portability
+    - smoke
+
+paths:
+  ignore:
+    - ".git"
+    - "node_modules"
+    - "dist"
+    - "build"
+    - ".next"
+    - "__pycache__"
+
+portability:
+  policy: warn
+  blocked_import_hints:
+    - "aws-sdk"
+    - "@aws-sdk/"
+    - "boto3"
+    - "google-cloud-"
+    - "@google-cloud/"
+    - "azure-"
+    - "@azure/"
+
+security:
+  secret_patterns:
+    - "AKIA[0-9A-Z]{16}"
+    - "ASIA[0-9A-Z]{16}"
+    - "sk-[A-Za-z0-9]{20,}"
+    - "xox[baprs]-"
