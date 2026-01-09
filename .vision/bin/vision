@@ -56,7 +56,6 @@ skill_file_for_id () {
 }
 
 # Convert MSYS path (/d/...) -> Windows path (D:\...) for Windows Python.
-# If cygpath isn't available, keep original path.
 py_path () {
   local p="$1"
   if command -v cygpath >/dev/null 2>&1; then
@@ -66,44 +65,56 @@ py_path () {
   fi
 }
 
-# JSON helpers (NO heredoc; stable on Git Bash)
-json_get () {
+# JSON helpers (safe key-path; no eval; stable quoting)
+# - json_get_kp <file> <key.path>  -> prints scalar or empty
+# - json_list_kp <file> <key.path> -> prints list items (one per line)
+json_get_kp () {
   local file="$1"
-  local expr="$2"
+  local keypath="$2"
   local p
   p="$(py_path "$file")"
-  python -c "import json;
-p=r'''$p''';
-expr=r'''$expr''';
-d=json.load(open(p,'r',encoding='utf-8'));
-v='';
-try:
-  v=eval(expr, {'d': d})
-except Exception:
-  v=''
-if v is None: v=''
-if isinstance(v,(dict,list)):
-  import json as _j
-  print(_j.dumps(v, ensure_ascii=False))
+  python -c "import json
+p=r'''$p'''
+kp=r'''$keypath'''
+def get_kp(d, kp):
+  cur=d
+  for k in [x for x in kp.split('.') if x]:
+    if isinstance(cur, dict) and k in cur:
+      cur=cur[k]
+    else:
+      return None
+  return cur
+with open(p,'r',encoding='utf-8') as f:
+  d=json.load(f)
+v=get_kp(d, kp)
+if v is None:
+  print('')
+elif isinstance(v,(dict,list)):
+  print(json.dumps(v, ensure_ascii=False))
 else:
   print(str(v))"
 }
 
-json_list () {
+json_list_kp () {
   local file="$1"
-  local expr="$2"
+  local keypath="$2"
   local p
   p="$(py_path "$file")"
-  python -c "import json;
-p=r'''$p''';
-expr=r'''$expr''';
-d=json.load(open(p,'r',encoding='utf-8'));
-v=[]
-try:
-  v=eval(expr, {'d': d})
-except Exception:
-  v=[]
-if v is None or not isinstance(v,list):
+  python -c "import json
+p=r'''$p'''
+kp=r'''$keypath'''
+def get_kp(d, kp):
+  cur=d
+  for k in [x for x in kp.split('.') if x]:
+    if isinstance(cur, dict) and k in cur:
+      cur=cur[k]
+    else:
+      return None
+  return cur
+with open(p,'r',encoding='utf-8') as f:
+  d=json.load(f)
+v=get_kp(d, kp)
+if not isinstance(v, list):
   v=[]
 for x in v:
   if x is None:
@@ -115,10 +126,10 @@ render_report_addons () {
   local report="$1"
 
   local level score missing_count warn_count
-  level="$(json_get "$report" 'd.get(\"health\", {}).get(\"level\", \"\")')"
-  score="$(json_get "$report" 'd.get(\"health\", {}).get(\"score\", \"\")')"
-  missing_count="$(json_get "$report" 'd.get(\"health\", {}).get(\"missing_sections\", \"\")')"
-  warn_count="$(json_get "$report" 'd.get(\"health\", {}).get(\"warnings\", \"\")')"
+  level="$(json_get_kp "$report" 'health.level')"
+  score="$(json_get_kp "$report" 'health.score')"
+  missing_count="$(json_get_kp "$report" 'health.missing_sections')"
+  warn_count="$(json_get_kp "$report" 'health.warnings')"
 
   echo ""
   echo "## PRD Quality (Auto)"
@@ -135,7 +146,7 @@ render_report_addons () {
     [[ -n "$w" ]] || continue
     any_warn=1
     echo "- $w"
-  done < <(json_list "$report" 'd.get(\"warnings\", [])')
+  done < <(json_list_kp "$report" 'warnings')
   if [[ "$any_warn" -eq 0 ]]; then
     echo "- (none)"
   fi
@@ -147,7 +158,7 @@ render_report_addons () {
     [[ -n "$a" ]] || continue
     any_action=1
     echo "- [ ] $a"
-  done < <(json_list "$report" 'd.get(\"next_actions\", [])')
+  done < <(json_list_kp "$report" 'next_actions')
   if [[ "$any_action" -eq 0 ]]; then
     echo "- [ ] (none)"
   fi
