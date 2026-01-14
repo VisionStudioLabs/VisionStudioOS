@@ -54,3 +54,12 @@ features/**/test.plan.md
 
 # OS experimental scripts (임시 검사 도구)
 .vision/scripts/check-dup-required-headings.py
+
+# Vision generated artifacts
+.vision/runs/
+features/**/feature.tasks.md
+features/**/feature.fixups.md
+features/**/feature.prd.report.json
+features/**/design.*.md
+features/**/dev.*.md
+features/**/test.plan.md
