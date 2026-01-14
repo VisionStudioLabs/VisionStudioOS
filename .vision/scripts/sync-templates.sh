@@ -3,11 +3,15 @@ set -euo pipefail
 
 echo "Sync templates -> active OS files..."
 
-# Ensure dirs
 mkdir -p .vision/agents/skills
+mkdir -p .vision/agents/roles
+mkdir -p .vision/templates/skills
+mkdir -p .vision/templates/roles
 
-# Copy canonical templates (overwrite)
-cp .vision/templates/skills/tasks.generate.yaml .vision/agents/skills/tasks.generate.yaml
-cp .vision/templates/skills/prd.normalize.yaml .vision/agents/skills/prd.normalize.yaml
+# Skills: canonical templates -> agents
+cp .vision/templates/skills/*.yaml .vision/agents/skills/ 2>/dev/null || true
+
+# Roles: canonical templates -> agents
+cp .vision/templates/roles/*.yaml .vision/agents/roles/ 2>/dev/null || true
 
 echo "sync ok"

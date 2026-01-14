@@ -1,0 +1,12 @@
+id: skill.design.tokens.stub
+name: Design Tokens Stub
+version: "1.0"
+engine: rule-based
+handler: design.tokens.stub
+inputs:
+  - feature.spec.md
+outputs:
+  - design.tokens.md
+constraints:
+  - create minimal design tokens scaffold
+  - keep tokens reusable and consistent across screens

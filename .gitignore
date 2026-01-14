@@ -1,14 +1,56 @@
-﻿.DS_Store
+﻿# =========================
+# OS / Editor
+# =========================
+.DS_Store
+
+# =========================
+# Environment
+# =========================
 .env
 .env.*
 !.env.example
 
+# =========================
+# Node / Web
+# =========================
 node_modules/
 dist/
 build/
 .next/
 
+# =========================
+# Python
+# =========================
 __pycache__/
 *.pyc
+*.pyo
 
+# =========================
+# Logs
+# =========================
 *.log
+
+# =========================
+# Vision Studio OS (IMPORTANT)
+# =========================
+
+# Runtime artifacts (절대 커밋 금지)
+.vision/runs/
+
+# Generated reports & fixups (실행 결과물)
+features/**/feature.prd.report.json
+features/**/feature.fixups.md
+
+# Generated design / dev / test artifacts (샘플 제외 시)
+features/**/design.*.md
+features/**/dev.*.md
+features/**/test.plan.md
+
+# Backup / temp files
+*.bak
+*.bak*
+*.before_dedupe.bak
+*.fillplaceholders.bak
+
+# OS experimental scripts (임시 검사 도구)
+.vision/scripts/check-dup-required-headings.py

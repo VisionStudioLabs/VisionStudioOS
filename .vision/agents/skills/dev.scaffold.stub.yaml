@@ -1,0 +1,15 @@
+id: skill.dev.scaffold.stub
+name: Dev Scaffold Stub
+version: "1.0"
+engine: rule-based
+handler: dev.scaffold.stub
+inputs:
+  - feature.spec.md
+  - feature.tasks.md
+  - design.map.md
+  - design.tokens.md
+outputs:
+  - dev.scaffold.md
+constraints:
+  - propose minimal project structure and key modules
+  - avoid over-engineering; prefer first working end-to-end

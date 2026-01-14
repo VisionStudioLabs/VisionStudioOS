@@ -1,0 +1,13 @@
+id: skill.fixups.generate
+name: Fixups Generate
+version: "1.0"
+engine: rule-based
+handler: gen-fixups
+inputs:
+  - feature.spec.md
+  - feature.tasks.md
+outputs:
+  - feature.fixups.md
+constraints:
+  - generate fixups from feature.prd.report.json and related artifacts
+  - prioritize gaps, inconsistencies, and missing edge cases (P0/P1/P2)

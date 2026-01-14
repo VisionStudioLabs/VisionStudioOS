@@ -122,24 +122,176 @@ def normalize_whitespace(content: str) -> str:
     return out.strip() + "\n"
 
 
-def ensure_sections_append(content: str) -> Tuple[str, List[str]]:
+# --- [DEDUP REQUIRED SECTIONS] ---------------------------------------------
+def dedupe_required_sections(md: str, required_heads: list[str]) -> tuple[str, list[str]]:
     """
-    v1 behavior: keep existing content as-is, append missing sections with scaffolds at end.
-    Deterministic and safe for regeneration.
+    Keep only the FIRST occurrence of each required '## <Heading>' section.
+    If duplicates exist, delete the later ones (from its heading line to just before
+    the next '## ' heading).
+    Returns: (deduped_md, removed_headings)
     """
-    out = ensure_top_title(content)
-    missing: List[str] = []
+    lines = md.splitlines()
+    removed: list[str] = []
 
-    for title, scaffold in REQUIRED_SECTIONS:
-        if not section_exists(out, title):
-            missing.append(title)
-            out += f"\n## {title}\n"
-            for line in scaffold:
-                out += f"{line}\n"
-            out += "\n"
+    # Precompute all level-2 headings with their line indices.
+    # We treat "## " as a section boundary.
+    head_idxs: list[tuple[int, str]] = []
+    for i, line in enumerate(lines):
+        if line.startswith("## "):
+            head_idxs.append((i, line.strip()))
 
-    out = normalize_whitespace(out)
-    return out, missing
+    # Build a mapping: heading text -> list of occurrences indices in head_idxs
+    # e.g., "## Feature Meta" -> [3, 15]
+    from collections import defaultdict
+    occ = defaultdict(list)
+    for k, (i, h) in enumerate(head_idxs):
+        occ[h].append(k)
+
+    # Create a boolean keep mask for lines; default keep all
+    keep = [True] * len(lines)
+
+    for head in required_heads:
+        key = f"## {head}"
+        if key not in occ:
+            continue
+
+        # Keep the first occurrence, remove all later occurrences
+        ks = occ[key]
+        if len(ks) <= 1:
+            continue
+
+        for dup_k in ks[1:]:
+            start_line = head_idxs[dup_k][0]
+            # end at next heading or EOF
+            if dup_k + 1 < len(head_idxs):
+                end_line = head_idxs[dup_k + 1][0]
+            else:
+                end_line = len(lines)
+
+            for j in range(start_line, end_line):
+                keep[j] = False
+
+            removed.append(key)
+
+    deduped = "\n".join([ln for i, ln in enumerate(lines) if keep[i]]).rstrip() + "\n"
+    return deduped, removed
+# ---------------------------------------------------------------------------
+
+
+def ensure_sections_append(original: str) -> tuple[str, list[str]]:
+    """
+    Normalize PRD by ensuring required sections exist.
+
+    Fixes:
+    - Remove trailing empty placeholder template block (Feature Meta -> ... -> Test Plan) if present.
+    - Dedupe duplicated required sections (keep first).
+    - Determine section existence by header regex across the whole document (tolerant to spacing).
+    - Append placeholders only for truly missing sections.
+
+    Returns:
+      (normalized_text, missing_sections_added: list[str])
+    """
+    text = original
+
+    # Optional: ensure top title / whitespace normalization if you want.
+    # (Kept minimal: your pipeline is already stable without forcing title.)
+    # text = ensure_top_title(text)
+    # text = normalize_whitespace(text)
+
+    # 0) Dedupe required sections early (prevents template stacking)
+    required_headers = [
+        "Feature Meta",
+        "Problem / Why now",
+        "Users & Journey",
+        "Scope",
+        "User Stories",
+        "Acceptance Criteria",
+        "Non-Functional Requirements",
+        "Dependencies / Risks",
+        "Rollout Plan",
+        "Observability",
+        "Test Plan",
+    ]
+    text, _removed = dedupe_required_sections(text, required_headers)
+
+    # 1) Remove trailing empty placeholder template block if present
+    trailing_tpl = re.search(
+        r'(?ms)\n## Feature Meta\s*\n'
+        r'- id:\s*\n- owner:\s*\n- status:.*?\n'
+        r'\n## Problem / Why now\s*\n- problem:\s*\n- why_now:\s*\n'
+        r'\n## Users & Journey\s*\n- primary_user:\s*\n- primary_journey:\s*\n'
+        r'\n## Scope\s*\n### In Scope\s*\n-\s*\n### Out of Scope\s*\n-\s*\n'
+        r'\n## User Stories\s*\n- As a \.\.\. I want \.\.\. so that \.\.\.\s*\n'
+        r'\n## Acceptance Criteria\s*\n- Given \.\.\. When \.\.\. Then \.\.\.\s*\n'
+        r'\n## Non-Functional Requirements\s*\n- security:\s*\n- performance:\s*\n- portability:\s*\n'
+        r'\n## Dependencies / Risks\s*\n- dependencies:\s*\n- risks:\s*\n'
+        r'\n## Rollout Plan\s*\n- rollout_steps:\s*\n- rollback_plan:\s*\n'
+        r'\n## Observability\s*\n- logs:\s*\n- metrics:\s*\n'
+        r'\n## Test Plan\s*\n- unit_tests:\s*\n- integration_tests:\s*\n- smoke_tests:\s*\n?\Z',
+        text
+    )
+    if trailing_tpl:
+        text = text[:trailing_tpl.start()].rstrip() + "\n"
+
+    # 2) Missing sections detection
+    def has_header(h: str) -> bool:
+        return re.search(rf'(?m)^##\s+{re.escape(h)}\s*$', text) is not None
+
+    missing = [h for h in required_headers if not has_header(h)]
+    missing_sections_added = missing  # list[str]
+
+    # 3) Append canonical placeholder block if any missing
+    if missing_sections_added:
+        placeholder = """\n## Feature Meta
+- id:
+- owner:
+- status: draft | active | shipped | paused
+
+## Problem / Why now
+- problem:
+- why_now:
+
+## Users & Journey
+- primary_user:
+- primary_journey:
+
+## Scope
+### In Scope
+-
+### Out of Scope
+-
+
+## User Stories
+- As a ... I want ... so that ...
+
+## Acceptance Criteria
+- Given ... When ... Then ...
+
+## Non-Functional Requirements
+- security:
+- performance:
+- portability:
+
+## Dependencies / Risks
+- dependencies:
+- risks:
+
+## Rollout Plan
+- rollout_steps:
+- rollback_plan:
+
+## Observability
+- logs:
+- metrics:
+
+## Test Plan
+- unit_tests:
+- integration_tests:
+- smoke_tests:
+"""
+        text = text.rstrip() + "\n" + placeholder
+
+    return text, missing_sections_added
 
 
 def find_empty_key_values(content: str) -> List[Dict[str, str]]:

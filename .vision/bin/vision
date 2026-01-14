@@ -14,28 +14,39 @@ usage () {
 vision <command> [args]
 
 Commands:
-  new-feature <FEAT-ID> <slug>              Create a new Feature Pack under /features
-  run-skill  <skill_id> <feature_dir>       Run a skill via .vision/agents/skills/*.yaml (v1)
-  run-role   <role_id> <feature_dir>        Run a role (skills list) or pipeline role (roles list)
-  gen-tasks  <feature_dir> [--strict|--force]
-                                            Generate feature.tasks.md (report-aware + lock policy)
-  gen-fixups <feature_dir>                  Generate feature.fixups.md from PRD report
-  gate                                      Run vision gate (quality checks)
+  new-feature <FEAT-ID> <slug>             Create a new Feature Pack under /features
+
+  run-skill  <skill_id> <feature_dir>      Run a skill via .vision/agents/skills/*.yaml (YAML-driven)
+  run-role   <role_id>  <feature_dir>      Run a role (executes skills listed in role YAML)
+                                            - pipeline role can chain roles (Planner->Design->Dev->Test)
+
+  gen-tasks   <feature_dir> [--force|--strict]
+                                           Generate feature.tasks.md from feature.spec.md
+                                           - report-aware if feature.prd.report.json exists
+                                           - locks implementation tasks when PRD is RED (unless --force)
+  gen-fixups  <feature_dir>                Generate feature.fixups.md from feature.prd.report.json
+  gate                                     Run vision gate (quality checks)
 
 Examples:
   vision new-feature FEAT-0002 onboarding-flow
   vision run-skill skill.prd.normalize features/FEAT-0001-feature-pack-generator
-  vision run-role role.pipeline.pdd features/FEAT-0001-feature-pack-generator
-  vision gen-tasks features/FEAT-0001-feature-pack-generator --strict
+  vision run-role  role.pipeline.pdd  features/FEAT-0001-feature-pack-generator
+  vision gen-tasks features/FEAT-0001-feature-pack-generator
   vision gen-fixups features/FEAT-0001-feature-pack-generator
   vision gate
 USAGE
 }
 
 die () { echo "❌ $*" 1>&2; exit 1; }
+warn () { echo "⚠️  $*" 1>&2; }
 
-# ---- Path helpers (Git Bash on Windows friendly)
-to_winpath () {
+# --- portability helpers ------------------------------------------------------
+
+is_windows_gitbash () {
+  [[ -n "${MSYSTEM:-}" ]]
+}
+
+to_win_path () {
   local p="$1"
   if command -v cygpath >/dev/null 2>&1; then
     cygpath -w "$p"
@@ -44,27 +55,77 @@ to_winpath () {
   fi
 }
 
-now_utc () { date -u +"%Y-%m-%dT%H:%M:%SZ"; }
-ts_compact () { date -u +"%Y%m%d-%H%M%S"; }
+# --- run id (single run folder per top-level execution) -----------------------
 
-# ---- Minimal YAML reader (flat scalars)
+ensure_run_id () {
+  if [[ -n "${VISION_RUN_ID:-}" ]]; then
+    mkdir -p "$RUNS_DIR/$VISION_RUN_ID"
+    return 0
+  fi
+
+  mkdir -p "$RUNS_DIR"
+  local rid
+  rid="$(date -u +"%Y%m%d-%H%M%S")"
+  export VISION_RUN_ID="$rid"
+  mkdir -p "$RUNS_DIR/$VISION_RUN_ID"
+}
+
+# --- run artifact writer -------------------------------------------------------
+
+write_run_json () {
+  local kind="$1"          # skill|role
+  local id="$2"            # skill.tasks.generate
+  local feature_dir="$3"   # features/...
+  local status="$4"        # ok|warn|fail|noop
+  local message="${5:-}"
+
+  ensure_run_id
+
+  local outdir="$RUNS_DIR/$VISION_RUN_ID"
+  local ts_ms
+  ts_ms="$(python -c "import time; print(int(time.time()*1000))" 2>/dev/null || echo "$(date +%s)000")"
+  local fname="${kind}.${id}.${ts_ms}.json"
+  local out="$outdir/$fname"
+
+  python - <<'PY' "$out" "$kind" "$id" "$feature_dir" "$status" "$message"
+import json, sys, datetime
+out, kind, _id, feature_dir, status, message = sys.argv[1:]
+obj = {
+  "schema_version": "1.0",
+  "kind": kind,
+  "id": _id,
+  "feature_dir": feature_dir,
+  "status": status,
+  "message": message,
+  "written_at": datetime.datetime.now(datetime.UTC).isoformat().replace("+00:00", "Z"),
+}
+with open(out, "w", encoding="utf-8") as f:
+  json.dump(obj, f, indent=2, ensure_ascii=False)
+PY
+
+  echo "Run artifact: $out"
+}
+
+# --- YAML helpers --------------------------------------------------------------
+
 yaml_get () {
   local file="$1" key="$2"
   sed -n "s/^${key}:[[:space:]]*//p" "$file" \
     | head -n 1 \
-    | sed 's/^[[:space:]]*//; s/[[:space:]]*$//; s/^"//; s/"$//; s/^'\''//; s/'\''$//'
+    | sed 's/^"//; s/"$//; s/^'\''//; s/'\''$//'
 }
 
-# ---- YAML list reader (items under key:)
-# IMPORTANT: do NOT use awk variable name "in" (reserved). Use "inside".
 yaml_list_under () {
   local file="$1" key="$2"
-  awk -v k="$key" '
+  awk -v key="$key" '
     BEGIN{inside=0}
-    $0 ~ "^[[:space:]]*"k":[[:space:]]*$" {inside=1; next}
-    inside==1 && $0 ~ "^[[:space:]]*[A-Za-z0-9_.-]+:[[:space:]]*" {inside=0}
-    inside==1 && $0 ~ "^[[:space:]]*-[[:space:]]+" {
-      sub(/^[[:space:]]*-[[:space:]]+/, "", $0);
+    /^[A-Za-z0-9_.-]+:[[:space:]]*$/{
+      if ($1==key":") {inside=1; next}
+      if (inside==1) {exit}
+    }
+    inside==1 && $0 ~ /^[[:space:]]*-[[:space:]]+/{
+      sub(/^[[:space:]]*-[[:space:]]+/, "", $0)
+      gsub(/[[:space:]]+$/, "", $0)
       print $0
     }
   ' "$file"
@@ -75,12 +136,16 @@ skill_file_for_id () {
   local base="${skill_id#skill.}"
   local candidate="$SKILLS_DIR/${base}.yaml"
   if [[ -f "$candidate" ]]; then
-    echo "$candidate"; return 0
+    echo "$candidate"
+    return 0
   fi
 
   local found
   found="$(grep -RIl --exclude-dir=".git" --include="*.yaml" "^id:[[:space:]]*$skill_id$" "$SKILLS_DIR" 2>/dev/null || true)"
-  [[ -n "$found" ]] && { echo "$found" | head -n 1; return 0; }
+  if [[ -n "$found" ]]; then
+    echo "$found" | head -n 1
+    return 0
+  fi
   return 1
 }
 
@@ -89,54 +154,61 @@ role_file_for_id () {
   local base="${role_id#role.}"
   local candidate="$ROLES_DIR/${base}.yaml"
   if [[ -f "$candidate" ]]; then
-    echo "$candidate"; return 0
+    echo "$candidate"
+    return 0
   fi
 
   local found
   found="$(grep -RIl --exclude-dir=".git" --include="*.yaml" "^id:[[:space:]]*$role_id$" "$ROLES_DIR" 2>/dev/null || true)"
-  [[ -n "$found" ]] && { echo "$found" | head -n 1; return 0; }
+  if [[ -n "$found" ]]; then
+    echo "$found" | head -n 1
+    return 0
+  fi
   return 1
 }
 
-ensure_run_dir () {
-  local run_id="$1"
-  mkdir -p "$RUNS_DIR/$run_id"
-  echo "$RUNS_DIR/$run_id"
+json_get () {
+  local file="$1"
+  local path="$2"
+  [[ -f "$file" ]] || return 1
+
+  local f="$file"
+  if is_windows_gitbash; then
+    f="$(to_win_path "$file")"
+  fi
+
+  python - "$f" "$path" <<'PY'
+import json, sys
+f, path = sys.argv[1], sys.argv[2]
+with open(f, "r", encoding="utf-8") as fp:
+  obj = json.load(fp)
+
+cur = obj
+for part in path.split("."):
+  if isinstance(cur, dict) and part in cur:
+    cur = cur[part]
+  else:
+    print("")
+    sys.exit(0)
+
+if isinstance(cur, (list, dict)):
+  print(json.dumps(cur, ensure_ascii=False))
+else:
+  print(cur)
+PY
 }
 
-write_run_json () {
-  local out="$1"; shift
-  local run_id="$1"; shift
-  local rtype="$1"; shift
-  local rid="$1"; shift
-  local feature_dir="$1"; shift
-  local started_at="$1"; shift
-  local ended_at="$1"; shift
-  local duration_ms="$1"; shift
-  local status="$1"; shift
-  local exit_code="$1"; shift
-  local engine="${1:-}"; shift || true
-  local handler="${1:-}"; shift || true
-  local extra_json="${1:-}"; shift || true
+# --- normalize handler name (hyphen <-> dotted) --------------------------------
 
-  local py="$VISION_DIR/scripts/write-run-json.py"
-  [[ -f "$py" ]] || die "Missing: $py (required for run artifacts)"
-
-  python "$py" \
-    --out "$(to_winpath "$out")" \
-    --run_id "$run_id" \
-    --type "$rtype" \
-    --id "$rid" \
-    --feature_dir "$feature_dir" \
-    --started_at "$started_at" \
-    --ended_at "$ended_at" \
-    --duration_ms "$duration_ms" \
-    --status "$status" \
-    --exit_code "$exit_code" \
-    --engine "$engine" \
-    --handler "$handler" \
-    --extra_json "$extra_json" >/dev/null
+normalize_handler () {
+  # YAML handler을 두 스타일 모두 허용:
+  #   design-tokens-stub <-> design.tokens.stub
+  #   dev-scaffold-stub <-> dev.scaffold.stub
+  local h="$1"
+  echo "$h" | sed 's/\./-/g'
 }
+
+# --- commands -----------------------------------------------------------------
 
 cmd="${1:-}"
 shift || true
@@ -151,148 +223,18 @@ case "$cmd" in
     echo "Created: $FEATURES/${feat_id}-${slug}"
     ;;
 
-  run-skill)
-    skill_id="${1:-}"
-    feature_dir="${2:-}"
-    [[ -n "$skill_id" && -n "$feature_dir" ]] || { usage; exit 1; }
-
-    [[ -d "$SKILLS_DIR" ]] || die "Missing skills dir: $SKILLS_DIR"
-    skill_file="$(skill_file_for_id "$skill_id" || true)"
-    [[ -n "${skill_file:-}" ]] || die "Skill not found: $skill_id"
-
-    declared_id="$(yaml_get "$skill_file" "id")"
-    [[ "$declared_id" == "$skill_id" ]] || die "Skill id mismatch. arg=$skill_id file_id=$declared_id file=$skill_file"
-
-    handler="$(yaml_get "$skill_file" "handler")"
-    engine="$(yaml_get "$skill_file" "engine")"
-    version="$(yaml_get "$skill_file" "version")"
-    [[ -n "$handler" ]] || die "Missing handler in $skill_file"
-    [[ -n "$engine" ]] || die "Missing engine in $skill_file"
-    [[ -n "$version" ]] || die "Missing version in $skill_file"
-
-    run_id="$(ts_compact)"
-    run_dir="$(ensure_run_dir "$run_id")"
-    started_at="$(now_utc)"
-    start_ms="$(date +%s%3N 2>/dev/null || date +%s000)"
-
-    status="ok"
-    exit_code=0
-    extra="{}"
-
-    if [[ "$engine" != "rule-based" ]]; then
-      status="fail"; exit_code=2
-      extra="{\"error\":\"Unsupported engine\",\"engine\":\"$engine\"}"
-    else
-      case "$handler" in
-        gen-tasks)
-          "$0" gen-tasks "$feature_dir"
-          ;;
-        prd-noop)
-          echo "OK: prd.normalize (noop) -> $feature_dir/feature.spec.md"
-          ;;
-        prd-normalize-v1.py)
-          py="$VISION_DIR/scripts/prd-normalize-v1.py"
-          [[ -f "$py" ]] || die "Missing: $py"
-          python "$(to_winpath "$py")" "$feature_dir"
-          ;;
-        gen-fixups)
-          "$0" gen-fixups "$feature_dir"
-          ;;
-        *)
-          die "Unknown handler=$handler in $skill_file"
-          ;;
-      esac
-    fi
-
-    exit_code=$?
-    [[ "$exit_code" -eq 0 ]] || status="fail"
-
-    end_ms="$(date +%s%3N 2>/dev/null || date +%s000)"
-    ended_at="$(now_utc)"
-    duration_ms=$(( end_ms - start_ms ))
-
-    out="$run_dir/${skill_id}.json"
-    write_run_json "$out" "$run_id" "skill" "$skill_id" "$feature_dir" "$started_at" "$ended_at" "$duration_ms" "$status" "$exit_code" "$engine" "$handler" "$extra"
-    echo "Run artifact: $out"
-
-    [[ "$exit_code" -eq 0 ]] || exit "$exit_code"
-    ;;
-
-  run-role)
-    role_id="${1:-}"
-    feature_dir="${2:-}"
-    [[ -n "$role_id" && -n "$feature_dir" ]] || { usage; exit 1; }
-
-    role_file="$(role_file_for_id "$role_id" || true)"
-    [[ -n "${role_file:-}" ]] || die "Role not found: $role_id"
-
-    declared_id="$(yaml_get "$role_file" "id")"
-    [[ "$declared_id" == "$role_id" ]] || die "Role id mismatch. arg=$role_id file_id=$declared_id file=$role_file"
-
-    run_id="$(ts_compact)"
-    run_dir="$(ensure_run_dir "$run_id")"
-    started_at="$(now_utc)"
-    start_ms="$(date +%s%3N 2>/dev/null || date +%s000)"
-
-    status="ok"
-    exit_code=0
-    extra="{}"
-
-    roles_count="$(yaml_list_under "$role_file" "roles" | wc -l | tr -d ' ')"
-    skills_count="$(yaml_list_under "$role_file" "skills" | wc -l | tr -d ' ')"
-
-    if [[ "$roles_count" -gt 0 ]]; then
-      echo "Running pipeline role: $role_id"
-      while read -r subrole; do
-        [[ -n "$subrole" ]] || continue
-        "$0" run-role "$subrole" "$feature_dir" || { status="fail"; exit_code=$?; break; }
-      done < <(yaml_list_under "$role_file" "roles")
-    else
-      echo "Running role: $role_id"
-      if [[ "$skills_count" -gt 0 ]]; then
-        while read -r s; do
-          [[ -n "$s" ]] || continue
-          "$0" run-skill "$s" "$feature_dir" || { status="fail"; exit_code=$?; break; }
-        done < <(yaml_list_under "$role_file" "skills")
-      else
-        echo "(no skills) role is no-op: $role_id"
-      fi
-    fi
-
-    end_ms="$(date +%s%3N 2>/dev/null || date +%s000)"
-    ended_at="$(now_utc)"
-    duration_ms=$(( end_ms - start_ms ))
-
-    out="$run_dir/${role_id}.json"
-    write_run_json "$out" "$run_id" "role" "$role_id" "$feature_dir" "$started_at" "$ended_at" "$duration_ms" "$status" "$exit_code" "" "" "$extra"
-    echo "Run artifact: $out"
-
-    [[ "$exit_code" -eq 0 ]] || exit "$exit_code"
-    ;;
-
   gen-fixups)
     feature_dir="${1:-}"
     [[ -n "$feature_dir" ]] || { usage; exit 1; }
-    script="$VISION_DIR/scripts/gen-fixups.sh"
-    [[ -f "$script" ]] || die "Missing: $script"
-    bash "$script" "$feature_dir"
+    bash "$VISION_DIR/scripts/gen-fixups.sh" "$feature_dir"
     ;;
 
   gen-tasks)
     feature_dir="${1:-}"
     shift || true
-    [[ -n "$feature_dir" ]] || { usage; exit 1; }
+    mode="${1:-}" # --force / --strict
 
-    strict=0
-    force=0
-    while [[ "${1:-}" != "" ]]; do
-      case "$1" in
-        --strict) strict=1 ;;
-        --force)  force=1 ;;
-        *) die "Unknown option: $1" ;;
-      esac
-      shift || true
-    done
+    [[ -n "$feature_dir" ]] || { usage; exit 1; }
 
     spec="$ROOT/$feature_dir/feature.spec.md"
     out="$ROOT/$feature_dir/feature.tasks.md"
@@ -301,33 +243,33 @@ case "$cmd" in
     [[ -f "$spec" ]] || die "Missing spec: $spec"
 
     report_used=false
-    level="unknown"
-    score="unknown"
-    missing_sections="unknown"
-    warnings_count="unknown"
+    prd_level="unknown"
+    prd_score="unknown"
+    prd_missing="unknown"
+    prd_warn_count="unknown"
 
     if [[ -f "$report" ]]; then
       report_used=true
-      r_win="$(to_winpath "$report")"
-      level="$(python -c "import json;print(json.load(open(r'${r_win}',encoding='utf-8')).get('health',{}).get('level','unknown'))" 2>/dev/null || echo unknown)"
-      score="$(python -c "import json;print(json.load(open(r'${r_win}',encoding='utf-8')).get('health',{}).get('score','unknown'))" 2>/dev/null || echo unknown)"
-      missing_sections="$(python -c "import json;print(json.load(open(r'${r_win}',encoding='utf-8')).get('health',{}).get('missing_sections','unknown'))" 2>/dev/null || echo unknown)"
-      warnings_count="$(python -c "import json;print(len(json.load(open(r'${r_win}',encoding='utf-8')).get('warnings',[])))" 2>/dev/null || echo unknown)"
+      prd_level="$(json_get "$report" "health.level" || echo "unknown")"
+      prd_score="$(json_get "$report" "health.score" || echo "unknown")"
+      prd_missing="$(json_get "$report" "health.missing_sections" || echo "unknown")"
+      prd_warn_count="$(python - <<PY "$report"
+import json,sys
+p=sys.argv[1]
+with open(p,"r",encoding="utf-8") as f:
+  o=json.load(f)
+w=o.get("warnings",[])
+print(len(w) if isinstance(w,list) else 0)
+PY
+      2>/dev/null || echo "unknown")"
     fi
 
-    locked=0
-    if [[ "$level" == "red" && "$strict" -eq 1 && "$force" -eq 0 ]]; then
-      locked=1
-      echo "OK: locked"
-    fi
-
-    gen_at="$(now_utc)"
     cat > "$out" << EOF_TASKS
 # Feature Tasks (Generated)
 
 ## Source
 - spec: $feature_dir/feature.spec.md
-- generated_at: $gen_at
+- generated_at: $(date -u +"%Y-%m-%dT%H:%M:%SZ")
 - report_used: $report_used
 
 ## 0) Decomposition
@@ -340,84 +282,318 @@ case "$cmd" in
 
 ## PRD Quality (Auto)
 - report: $feature_dir/feature.prd.report.json
-- health.level: $level
-- health.score: $score
-- missing_sections: $missing_sections
-- warnings: $warnings_count
+- health.level: $prd_level
+- health.score: $prd_score
+- missing_sections: $prd_missing
+- warnings: $prd_warn_count
+
+## Notes / Warnings (Auto)
 EOF_TASKS
 
     if [[ -f "$report" ]]; then
-      r_win="$(to_winpath "$report")"
+      warnings_json="$(json_get "$report" "warnings" || echo "[]")"
+      python - <<'PY' "$warnings_json" >> "$out"
+import json, sys
+raw=sys.argv[1]
+try:
+  arr=json.loads(raw)
+except Exception:
+  arr=[]
+if not isinstance(arr,list): arr=[]
+if len(arr)==0:
+  print("- (none)")
+else:
+  for w in arr:
+    print(f"- {w}")
+PY
+    else
+      echo "- (none)" >> "$out"
+    fi
 
-      echo "" >> "$out"
-      echo "## Notes / Warnings (Auto)" >> "$out"
-      python -c "import json;d=json.load(open(r'${r_win}',encoding='utf-8'));w=d.get('warnings',[]);print('\n'.join(['- '+x for x in w]) if w else '- (none)')" >> "$out" 2>/dev/null || echo "- (parse error)" >> "$out"
+    cat >> "$out" << 'EOF_TASKS'
 
-      echo "" >> "$out"
-      echo "## 1.5) PRD Fixups (Auto)" >> "$out"
-      python -c "import json;d=json.load(open(r'${r_win}',encoding='utf-8'));na=d.get('next_actions',[]);print('\n'.join(['- [ ] '+x for x in na]) if na else '- [ ] (none)')" >> "$out" 2>/dev/null || echo "- [ ] (parse error)" >> "$out"
+## 1.5) PRD Fixups (Auto)
+EOF_TASKS
 
-      if [[ "$level" == "red" ]]; then
+    if [[ -f "$report" ]]; then
+      next_json="$(json_get "$report" "next_actions" || echo "[]")"
+      python - <<'PY' "$next_json" >> "$out"
+import json, sys
+raw=sys.argv[1]
+try:
+  arr=json.loads(raw)
+except Exception:
+  arr=[]
+if not isinstance(arr,list): arr=[]
+if len(arr)==0:
+  print("- [ ] (none)")
+else:
+  for a in arr:
+    print(f"- [ ] {a}")
+PY
+    else
+      echo "- [ ] (none)" >> "$out"
+    fi
+
+    if [[ "$prd_level" == "red" ]]; then
+      if [[ "$mode" == "--force" ]]; then
+        echo "- [ ] (FORCE) PRD is RED — proceeding anyway (risk accepted)" >> "$out"
+        echo "OK: forced"
+      else
         echo "- [ ] (RED) Stop implementation until PRD placeholders are filled (Problem/Users/Scope/AC)" >> "$out"
         echo "- [ ] (RED) Add minimum 3 Given/When/Then acceptance criteria" >> "$out"
         echo "- [ ] (RED) Define observability: logs + metrics (at least 3 each)" >> "$out"
         echo "- [ ] (RED) Define test plan: unit/integration/smoke with owners" >> "$out"
-      elif [[ "$level" == "yellow" ]]; then
-        echo "- [ ] (YELLOW) Fix critical PRD gaps before deep implementation" >> "$out"
-      elif [[ "$level" == "green" ]]; then
-        echo "- [ ] (GREEN) PRD quality OK — proceed" >> "$out"
+        echo "OK: locked"
       fi
+    else
+      echo "- [ ] (GREEN) PRD quality OK — proceed" >> "$out"
     fi
 
-    echo "" >> "$out"
-    echo "## 2) Design" >> "$out"
-    if [[ "$locked" -eq 1 ]]; then
-      echo "- [ ] (LOCKED) PRD is RED under --strict. Fix PRD first." >> "$out"
-    else
-      echo "- [ ] Define tokens (color/typography/spacing) if UI exists" >> "$out"
-      echo "- [ ] Create screen/component map" >> "$out"
+    if [[ "$mode" == "--strict" && "$prd_level" == "red" ]]; then
+      echo "Generated: $out"
+      die "--strict: PRD health is RED (fix PRD and re-run)"
     fi
 
-    echo "" >> "$out"
-    echo "## 3) Frontend" >> "$out"
-    if [[ "$locked" -eq 1 ]]; then
-      echo "- [ ] (LOCKED) PRD is RED under --strict. Fix PRD first." >> "$out"
-    else
-      echo "- [ ] Scaffold screens/routes" >> "$out"
-      echo "- [ ] Implement main flow + error states" >> "$out"
-      echo "- [ ] Add basic telemetry/logging at UI boundaries" >> "$out"
-    fi
+    cat >> "$out" << 'EOF_TASKS'
 
-    echo "" >> "$out"
-    echo "## 4) Backend" >> "$out"
-    if [[ "$locked" -eq 1 ]]; then
-      echo "- [ ] (LOCKED) PRD is RED under --strict. Fix PRD first." >> "$out"
-    else
-      echo "- [ ] Define schema/interfaces" >> "$out"
-      echo "- [ ] Implement APIs/services" >> "$out"
-      echo "- [ ] Add structured logs and explicit errors" >> "$out"
-    fi
 
-    echo "" >> "$out"
-    echo "## 5) Tests" >> "$out"
-    if [[ "$locked" -eq 1 ]]; then
-      echo "- [ ] (LOCKED) PRD is RED under --strict. Fix PRD first." >> "$out"
-    else
-      echo "- [ ] Unit tests for deterministic logic" >> "$out"
-      echo "- [ ] Integration tests for boundaries (API/storage/auth)" >> "$out"
-      echo "- [ ] Update smoke-test.sh if needed" >> "$out"
-    fi
+## 2) Design
+- [ ] Define tokens (color/typography/spacing) if UI exists
+- [ ] Create screen/component map
 
-    echo "" >> "$out"
-    echo "## 6) Ops" >> "$out"
-    if [[ "$locked" -eq 1 ]]; then
-      echo "- [ ] (LOCKED) PRD is RED under --strict. Fix PRD first." >> "$out"
-    else
-      echo "- [ ] Update release checklist/runbook if needed" >> "$out"
-      echo "- [ ] Add monitoring/alerts plan" >> "$out"
-    fi
+## 3) Frontend
+- [ ] Scaffold screens/routes
+- [ ] Implement main flow + error states
+- [ ] Add basic telemetry/logging at UI boundaries
+
+## 4) Backend
+- [ ] Define schema/interfaces
+- [ ] Implement APIs/services
+- [ ] Add structured logs and explicit errors
+
+## 5) Tests
+- [ ] Unit tests for deterministic logic
+- [ ] Integration tests for boundaries (API/storage/auth)
+- [ ] Update smoke-test.sh if needed
+
+## 6) Ops
+- [ ] Update release checklist/runbook if needed
+- [ ] Add monitoring/alerts plan
+EOF_TASKS
 
     echo "Generated: $out"
+    ;;
+
+  run-skill)
+    skill_id="${1:-}"
+    feature_dir="${2:-}"
+    [[ -n "$skill_id" && -n "$feature_dir" ]] || { usage; exit 1; }
+
+    [[ -d "$SKILLS_DIR" ]] || die "Missing skills dir: $SKILLS_DIR"
+    skill_file="$(skill_file_for_id "$skill_id" || true)"
+    [[ -n "${skill_file:-}" ]] || die "Skill not found: $skill_id (expected $SKILLS_DIR/${skill_id#skill.}.yaml)"
+
+    declared_id="$(yaml_get "$skill_file" "id")"
+    [[ "$declared_id" == "$skill_id" ]] || die "Skill id mismatch. arg=$skill_id file_id=$declared_id file=$skill_file"
+
+    handler="$(yaml_get "$skill_file" "handler")"
+    engine="$(yaml_get "$skill_file" "engine")"
+    [[ -n "$handler" ]] || die "Missing handler in $skill_file"
+    [[ -n "$engine" ]] || die "Missing engine in $skill_file"
+    [[ "$engine" == "rule-based" ]] || die "Unsupported engine=$engine (v1 supports rule-based only)"
+
+    ensure_run_id
+
+    # Normalize handler to hyphen style for switching
+    h="$(normalize_handler "$handler")"
+
+    case "$h" in
+      gen-tasks)
+        "$0" gen-tasks "$feature_dir"
+        write_run_json "skill" "$skill_id" "$feature_dir" "ok" "generated feature.tasks.md"
+        ;;
+
+      prd-normalize-v1-1|prd-normalize-v1)
+        script="$VISION_DIR/scripts/prd-normalize-v1.py"
+        [[ -f "$script" ]] || die "Missing script: $script"
+
+        abs_feature="$ROOT/$feature_dir"
+        arg="$abs_feature"
+        if is_windows_gitbash; then arg="$(to_win_path "$abs_feature")"; fi
+
+        python "$script" "$arg"
+        write_run_json "skill" "$skill_id" "$feature_dir" "ok" "normalized PRD + wrote feature.prd.report.json"
+        ;;
+
+      prd-noop)
+        echo "OK: prd.normalize (no-op) -> $feature_dir/feature.spec.md"
+        write_run_json "skill" "$skill_id" "$feature_dir" "noop" "prd normalize no-op"
+        ;;
+
+      gen-fixups|fixups-generate)
+        "$0" gen-fixups "$feature_dir"
+        write_run_json "skill" "$skill_id" "$feature_dir" "ok" "generated feature.fixups.md"
+        ;;
+
+      design-tokens-stub)
+        out="$ROOT/$feature_dir/design.tokens.md"
+        cat > "$out" <<'EOF_TOK'
+# Design Tokens (Stub)
+
+- Color palette:
+  - Primary:
+  - Neutral:
+  - Accent:
+- Typography:
+  - Font family:
+  - Scale (xs/sm/base/lg/xl/2xl):
+- Spacing scale:
+- Radius:
+- Shadows:
+- Breakpoints:
+
+(Replace stubs with real tokens.)
+EOF_TOK
+        echo "OK: design.tokens.stub -> $feature_dir/design.tokens.md"
+        write_run_json "skill" "$skill_id" "$feature_dir" "ok" "generated design.tokens.md stub"
+        ;;
+
+      design-map-stub)
+        out="$ROOT/$feature_dir/design.map.md"
+        cat > "$out" <<'EOF_MAP'
+# Design Map (Stub)
+
+## Screens
+- [ ] Screen list
+
+## Components
+- [ ] Component list
+
+## States
+- [ ] Loading / Empty / Error / Success
+
+## Navigation
+- [ ] Routes and transitions
+
+(Replace stubs with real mappings.)
+EOF_MAP
+        echo "OK: design.map.stub -> $feature_dir/design.map.md"
+        write_run_json "skill" "$skill_id" "$feature_dir" "ok" "generated design.map.md stub"
+        ;;
+
+      dev-scaffold-stub)
+        out="$ROOT/$feature_dir/dev.scaffold.md"
+        cat > "$out" <<'EOF_DEV'
+# Dev Scaffold (Stub)
+
+## Repo layout
+- [ ] packages/
+- [ ] apps/
+- [ ] services/
+
+## Interfaces
+- [ ] API contracts
+- [ ] DB schema
+
+## Implementation plan
+- [ ] Steps
+
+(Replace stubs with real scaffold plan.)
+EOF_DEV
+        echo "OK: dev.scaffold.stub -> $feature_dir/dev.scaffold.md"
+        write_run_json "skill" "$skill_id" "$feature_dir" "ok" "generated dev.scaffold.md stub"
+        ;;
+
+      dev-checklist-stub)
+        out="$ROOT/$feature_dir/dev.checklist.md"
+        cat > "$out" <<'EOF_CHK'
+# Dev Checklist (Stub)
+
+- [ ] Dependencies installed
+- [ ] Env vars defined
+- [ ] API endpoints implemented
+- [ ] Error handling done
+- [ ] Logs/metrics added
+- [ ] Unit tests added
+- [ ] Integration tests added
+
+(Replace stubs with project-specific checklist.)
+EOF_CHK
+        echo "OK: dev.checklist.stub -> $feature_dir/dev.checklist.md"
+        write_run_json "skill" "$skill_id" "$feature_dir" "ok" "generated dev.checklist.md stub"
+        ;;
+
+      test-plan-stub)
+        out="$ROOT/$feature_dir/test.plan.md"
+        cat > "$out" <<'EOF_TP'
+# Test Plan (Stub)
+
+## Unit
+- [ ] What logic is deterministic?
+
+## Integration
+- [ ] API/storage/auth boundaries
+
+## Smoke
+- [ ] Critical user path
+
+## Owners
+- [ ] Assign owners per suite
+
+(Replace stubs with real plan.)
+EOF_TP
+        echo "OK: test.plan.stub -> $feature_dir/test.plan.md"
+        write_run_json "skill" "$skill_id" "$feature_dir" "ok" "generated test.plan.md stub"
+        ;;
+
+      *)
+        die "Unknown handler=$handler in $skill_file"
+        ;;
+    esac
+    ;;
+
+  run-role)
+    role_id="${1:-}"
+    feature_dir="${2:-}"
+    [[ -n "$role_id" && -n "$feature_dir" ]] || { usage; exit 1; }
+
+    [[ -d "$ROLES_DIR" ]] || die "Missing roles dir: $ROLES_DIR"
+    role_file="$(role_file_for_id "$role_id" || true)"
+    [[ -n "${role_file:-}" ]] || die "Role not found: $role_id"
+
+    declared_id="$(yaml_get "$role_file" "id")"
+    [[ "$declared_id" == "$role_id" ]] || die "Role id mismatch. arg=$role_id file_id=$declared_id file=$role_file"
+
+    ensure_run_id
+
+    roles_list="$(yaml_list_under "$role_file" "roles" || true)"
+    if [[ -n "$roles_list" ]]; then
+      echo "Running pipeline role: $role_id"
+      while IFS= read -r child_role; do
+        [[ -n "$child_role" ]] || continue
+        "$0" run-role "$child_role" "$feature_dir"
+      done <<< "$roles_list"
+      write_run_json "role" "$role_id" "$feature_dir" "ok" "pipeline roles executed"
+      exit 0
+    fi
+
+    echo "Running role: $role_id"
+
+    skills_list="$(yaml_list_under "$role_file" "skills" || true)"
+    if [[ -z "$skills_list" ]]; then
+      echo "(no skills) role is no-op: $role_id"
+      write_run_json "role" "$role_id" "$feature_dir" "noop" "role has no skills"
+      exit 0
+    fi
+
+    while IFS= read -r s; do
+      [[ -n "$s" ]] || continue
+      echo "→ skill: $s"
+      "$0" run-skill "$s" "$feature_dir"
+    done <<< "$skills_list"
+
+    write_run_json "role" "$role_id" "$feature_dir" "ok" "role executed"
     ;;
 
   gate)

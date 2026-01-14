@@ -1,0 +1,8 @@
+id: role.pipeline.pdd
+name: Pipeline (Planner -> Designer -> Developer)
+version: "1.0"
+roles:
+  - role.planner
+  - role.designer
+  - role.developer
+  - role.tester

@@ -2,135 +2,163 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-VISION_DIR="$ROOT/.vision"
-SKILLS_DIR="$VISION_DIR/agents/skills"
-ROLES_DIR="$VISION_DIR/agents/roles"
+SKILLS_DIR="$ROOT/.vision/agents/skills"
+ROLES_DIR="$ROOT/.vision/agents/roles"
 
-echo "YAML sanity..."
-
-fail () { echo "❌ $*" 1>&2; exit 2; }
+die () { echo "❌ $*" 1>&2; exit 2; }
 warn () { echo "⚠️  $*" 1>&2; }
 
-trim () { sed 's/^[[:space:]]*//; s/[[:space:]]*$//'; }
+have_cmd () { command -v "$1" >/dev/null 2>&1; }
 
-has_key () {
+# flat yaml get
+yaml_get () {
   local file="$1" key="$2"
-  grep -Eq "^[[:space:]]*${key}:[[:space:]]*" "$file"
+  sed -n "s/^${key}:[[:space:]]*//p" "$file" \
+    | head -n 1 \
+    | sed 's/^"//; s/"$//; s/^'\''//; s/'\''$//'
 }
 
-get_scalar () {
-  local file="$1" key="$2"
-  sed -nE "s/^[[:space:]]*${key}:[[:space:]]*//p" "$file" | head -n 1 | trim
-}
-
-count_list_under () {
+# list under key
+yaml_list () {
   local file="$1" key="$2"
   awk -v k="$key" '
-    BEGIN{inside=0;c=0}
-    $0 ~ "^[[:space:]]*"k":[[:space:]]*$" {inside=1; next}
-    inside==1 && $0 ~ "^[[:space:]]*[A-Za-z0-9_.-]+:[[:space:]]*" {inside=0}
-    inside==1 && $0 ~ "^[[:space:]]*-[[:space:]]+" {c++}
-    END{print c+0}
-  ' "$file"
-}
-
-list_items_under () {
-  local file="$1" key="$2"
-  awk -v k="$key" '
-    BEGIN{inside=0}
-    $0 ~ "^[[:space:]]*"k":[[:space:]]*$" {inside=1; next}
-    inside==1 && $0 ~ "^[[:space:]]*[A-Za-z0-9_.-]+:[[:space:]]*" {inside=0}
-    inside==1 && $0 ~ "^[[:space:]]*-[[:space:]]+" {
-      sub(/^[[:space:]]*-[[:space:]]+/, "", $0);
-      print $0
+    BEGIN{inside=0; base=-1}
+    $0 ~ ("^"k":[[:space:]]*$") { inside=1; base=match($0,/[^ ]/)-1; next }
+    inside==1 {
+      ind=match($0,/[^ ]/)-1
+      if (ind <= base && $0 ~ "^[^#].*:[[:space:]]*") { inside=0; next }
+      if ($0 ~ "^[[:space:]]*-[[:space:]]+") {
+        sub(/^[[:space:]]*-[[:space:]]+/,"",$0)
+        print $0
+      }
     }
   ' "$file"
+}
+
+is_semverish () {
+  local v="$1"
+  [[ "$v" =~ ^[0-9]+\.[0-9]+$ ]]
 }
 
 check_skill () {
   local f="$1"
   echo "checking $f"
 
-  has_key "$f" "id"      || fail "Skill missing 'id' in $f"
-  has_key "$f" "name"    || fail "Skill missing 'name' in $f"
-  has_key "$f" "version" || fail "Skill missing 'version' in $f (required)"
-  has_key "$f" "engine"  || fail "Skill missing 'engine' in $f"
-  has_key "$f" "handler" || fail "Skill missing 'handler' in $f"
-  has_key "$f" "inputs"  || fail "Skill missing 'inputs' in $f"
-  has_key "$f" "outputs" || fail "Skill missing 'outputs' in $f"
+  local id name version engine handler
+  id="$(yaml_get "$f" "id")"
+  name="$(yaml_get "$f" "name")"
+  version="$(yaml_get "$f" "version")"
+  engine="$(yaml_get "$f" "engine")"
+  handler="$(yaml_get "$f" "handler")"
 
-  local id engine version
-  id="$(get_scalar "$f" "id")"
-  engine="$(get_scalar "$f" "engine")"
-  version="$(get_scalar "$f" "version")"
+  [[ -n "$id" ]] || die "Skill missing id: $f"
+  [[ "$id" =~ ^skill\. ]] || die "Skill id must start with skill.: $f (id=$id)"
+  [[ -n "$name" ]] || die "Skill missing name: $f (id=$id)"
+  [[ -n "$version" ]] || die "Skill missing version: $f (id=$id)"
+  is_semverish "$version" || die "Skill version must be x.y : $f (id=$id version=$version)"
+  [[ -n "$engine" ]] || die "Skill missing engine: $f (id=$id)"
+  [[ "$engine" == "rule-based" || "$engine" == "llm" ]] || die "Unsupported engine=$engine in $f (id=$id)"
+  [[ -n "$handler" ]] || die "Skill missing handler: $f (id=$id)"
 
-  [[ "$id" == skill.* ]] || fail "Skill id must start with 'skill.' in $f (got: $id)"
-  [[ "$engine" == "rule-based" || "$engine" == "llm" || "$engine" == "toolchain" ]] || fail "Invalid engine=$engine in $f"
-  [[ -n "$version" ]] || fail "Empty version in $f"
+  # inputs/outputs may be empty lists, but keys should exist (schema minimum)
+  grep -qE '^inputs:' "$f" || die "Skill missing inputs: $f (id=$id)"
+  grep -qE '^outputs:' "$f" || die "Skill missing outputs: $f (id=$id)"
+}
 
-  local in_count out_count
-  in_count="$(count_list_under "$f" "inputs")"
-  out_count="$(count_list_under "$f" "outputs")"
-  [[ "$in_count" -gt 0 ]] || fail "Skill inputs list empty in $f"
-  [[ "$out_count" -gt 0 ]] || fail "Skill outputs list empty in $f"
+role_file_by_id () {
+  local role_id="$1"
+  local base="${role_id#role.}"
+  local candidate="$ROLES_DIR/${base}.yaml"
+  if [[ -f "$candidate" ]]; then echo "$candidate"; return 0; fi
+  local found
+  found="$(grep -RIl --include="*.yaml" "^id:[[:space:]]*$role_id$" "$ROLES_DIR" 2>/dev/null || true)"
+  [[ -n "$found" ]] && { echo "$found" | head -n 1; return 0; }
+  return 1
+}
+
+skill_file_by_id () {
+  local skill_id="$1"
+  local base="${skill_id#skill.}"
+  local candidate="$SKILLS_DIR/${base}.yaml"
+  if [[ -f "$candidate" ]]; then echo "$candidate"; return 0; fi
+  local found
+  found="$(grep -RIl --include="*.yaml" "^id:[[:space:]]*$skill_id$" "$SKILLS_DIR" 2>/dev/null || true)"
+  [[ -n "$found" ]] && { echo "$found" | head -n 1; return 0; }
+  return 1
 }
 
 check_role () {
   local f="$1"
   echo "checking $f"
 
-  has_key "$f" "id" || fail "Role missing 'id' in $f"
-  local id
-  id="$(get_scalar "$f" "id")"
-  [[ "$id" == role.* ]] || fail "Role id must start with 'role.' in $f (got: $id)"
+  local id name version
+  id="$(yaml_get "$f" "id")"
+  name="$(yaml_get "$f" "name")"
+  version="$(yaml_get "$f" "version")"
 
-  local skills_count roles_count
-  skills_count="$(count_list_under "$f" "skills")"
-  roles_count="$(count_list_under "$f" "roles")"
+  [[ -n "$id" ]] || die "Role missing id: $f"
+  [[ "$id" =~ ^role\. ]] || die "Role id must start with role.: $f (id=$id)"
+  [[ -n "$name" ]] || die "Role missing name: $f (id=$id)"
+  [[ -n "$version" ]] || die "Role missing version: $f (id=$id)"
+  is_semverish "$version" || die "Role version must be x.y : $f (id=$id version=$version)"
 
-  if [[ "$skills_count" -eq 0 && "$roles_count" -eq 0 ]]; then
-    warn "Role has no skills/roles list (will be no-op): $f"
+  local roles_list skills_list
+  roles_list="$(yaml_list "$f" "roles" || true)"
+  skills_list="$(yaml_list "$f" "skills" || true)"
+
+  # Phase C rules:
+  # - pipeline role must have roles
+  # - core roles must have skills
+  # - every referenced role/skill must exist
+  if [[ "$id" == "role.pipeline.pdd" ]]; then
+    [[ -n "$roles_list" ]] || die "Pipeline role must define roles: $f"
+  else
+    case "$id" in
+      role.planner|role.designer|role.developer|role.tester)
+        [[ -n "$skills_list" ]] || die "Core role must define skills: $f (id=$id)"
+        ;;
+      *)
+        # non-core roles: allow empty but warn
+        if [[ -z "$skills_list" && -z "$roles_list" ]]; then
+          warn "Role has no skills/roles (no-op): $f"
+        fi
+        ;;
+    esac
   fi
 
-  if [[ "$skills_count" -gt 0 ]]; then
-    while read -r s; do
-      [[ -n "$s" ]] || continue
-      [[ "$s" == skill.* ]] || fail "Role skills must start with skill.* in $f (got: $s)"
-    done < <(list_items_under "$f" "skills")
+  # Validate referenced roles exist
+  if [[ -n "$roles_list" ]]; then
+    while IFS= read -r rid; do
+      [[ -n "$rid" ]] || continue
+      [[ "$rid" =~ ^role\. ]] || die "Role reference must start with role.: $f -> $rid"
+      role_file_by_id "$rid" >/dev/null || die "Referenced role not found: $rid (from $f)"
+    done <<< "$roles_list"
   fi
 
-  if [[ "$roles_count" -gt 0 ]]; then
-    while read -r r; do
-      [[ -n "$r" ]] || continue
-      [[ "$r" == role.* ]] || fail "Role roles must start with role.* in $f (got: $r)"
-    done < <(list_items_under "$f" "roles")
+  # Validate referenced skills exist
+  if [[ -n "$skills_list" ]]; then
+    while IFS= read -r sid; do
+      [[ -n "$sid" ]] || continue
+      [[ "$sid" =~ ^skill\. ]] || die "Skill reference must start with skill.: $f -> $sid"
+      skill_file_by_id "$sid" >/dev/null || die "Referenced skill not found: $sid (from $f)"
+    done <<< "$skills_list"
   fi
 }
 
+echo "YAML sanity..."
+
+[[ -d "$SKILLS_DIR" ]] || die "Missing skills dir: $SKILLS_DIR"
+[[ -d "$ROLES_DIR" ]] || die "Missing roles dir: $ROLES_DIR"
+
 # Skills
-if [[ -d "$SKILLS_DIR" ]]; then
-  shopt -s nullglob
-  skills=("$SKILLS_DIR"/*.yaml)
-  if [[ "${#skills[@]}" -eq 0 ]]; then
-    warn "No skill yaml found in $SKILLS_DIR"
-  else
-    for f in "${skills[@]}"; do check_skill "$f"; done
-  fi
-else
-  warn "Missing skills dir: $SKILLS_DIR"
-fi
+shopt -s nullglob
+for f in "$SKILLS_DIR"/*.yaml; do
+  check_skill "$f"
+done
 
 # Roles
-if [[ -d "$ROLES_DIR" ]]; then
-  shopt -s nullglob
-  roles=("$ROLES_DIR"/*.yaml)
-  if [[ "${#roles[@]}" -eq 0 ]]; then
-    warn "No role yaml found in $ROLES_DIR"
-  else
-    for f in "${roles[@]}"; do check_role "$f"; done
-  fi
-else
-  warn "Missing roles dir: $ROLES_DIR"
-fi
+for f in "$ROLES_DIR"/*.yaml; do
+  check_role "$f"
+done
 
 echo "yaml sanity ok"
