@@ -8,10 +8,23 @@ echo "== Vision Gate =="
 echo "Root: $ROOT"
 
 run () {
+  local name="$1"
+  local script="$2"
+
   echo ""
-  echo "-- [$1] --"
-  bash "$SCRIPTS/$2"
-  echo "OK: $1"
+  echo "-- [$name] --"
+
+  set +e
+  bash "$SCRIPTS/$script"
+  rc=$?
+  set -e
+
+  if [[ $rc -ne 0 ]]; then
+    echo "❌ FAIL: $name (exit=$rc)"
+    exit $rc
+  fi
+
+  echo "OK: $name"
 }
 
 # Order matters:
@@ -25,6 +38,7 @@ run "secrets" scan-secrets.sh
 run "portability" portability-check.sh
 run "yaml-sanity" yaml-sanity.sh
 run "fixups" fixups-check.sh
+run "shipped" shipped-check.sh
 run "smoke" smoke-test.sh
 
 echo ""
