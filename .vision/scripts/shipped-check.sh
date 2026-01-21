@@ -2,24 +2,22 @@
 set -euo pipefail
 
 # =============================================================================
-# Vision Studio OS - Shipped Check (A-Policy add-on)
-#
-# Purpose:
-# - Enforce "release discipline" when a feature is marked as shipped.
+# Vision Studio OS - Shipped Check (B: unified template + A-level enforcement)
 #
 # Inputs (per feature_dir):
 # - feature.spec.md          (reads Feature Meta: - status: shipped|active...)
 # - feature.prd.report.json  (must exist; prd.health.level must be green)
-# - shipped.md               (feature evidence file; must exist and have required checks)
+# - shipped.md               (evidence file; auto-generated from template if missing)
+# - vision/checks/template.shipped.md (single canonical template)
 #
 # Rules:
 # - If status != shipped: PASS (no-op)
 # - If status == shipped:
 #   1) PRD report MUST exist
 #   2) prd.health.level MUST be green
-#   3) <feature_dir>/shipped.md MUST exist
-#   4) shipped.md MUST have REQUIRED checklist items checked (marked - [x]) AND
-#      MUST include Evidence fields (Ship date / Owner / PR link)
+#   3) shipped.md MUST exist (auto-generate if missing, then FAIL with guidance)
+#   4) shipped.md MUST have REQUIRED checklist items checked (4 items)
+#   5) shipped.md MUST include Evidence fields (Ship Date / Owner / PR link), not TODO
 #
 # Exit codes:
 # - 0: PASS
@@ -48,6 +46,7 @@ abs_feature="$ROOT/$feature_dir"
 spec="$abs_feature/feature.spec.md"
 report="$abs_feature/feature.prd.report.json"
 shipped_file="$abs_feature/shipped.md"
+template="$ROOT/vision/checks/template.shipped.md"
 
 echo "Shipped Check: feature=$feature_dir"
 echo "Shipped Check: shipped.md=$feature_dir/shipped.md"
@@ -85,22 +84,41 @@ echo "- prd.health.score: $score"
 
 [[ "$level" == "green" ]] || fail "status=shipped requires prd.health.level=green (got $level)"
 
-# --- shipped.md evidence file must exist --------------------------------------
-[[ -f "$shipped_file" ]] || fail "status=shipped requires $feature_dir/shipped.md (evidence file) to exist"
+# --- shipped.md evidence file must exist (auto-generate from template) --------
+[[ -f "$template" ]] || die "Missing canonical template: $template"
 
-# --- Required checklist items -------------------------------------------------
-# We enforce presence of these exact markers in shipped.md:
-# - [x] PRD normalize ran (report exists)
-# - [x] PRD level green confirmed
-# - [x] Gate PASS recorded
-# - [x] Release evidence added (PR link)
-#
-# Note: We intentionally check specific lines using awk for portability.
-required_count=0
-checked_count=0
+if [[ ! -f "$shipped_file" ]]; then
+  mkdir -p "$(dirname "$shipped_file")"
+  cp "$template" "$shipped_file"
 
-# Count required items present (by label keyword)
-required_count="$(awk '
+  # Replace placeholders best-effort (portable)
+  sed -i "s|{{FEATURE_DIR}}|$feature_dir|g" "$shipped_file" 2>/dev/null || true
+
+  base="$(basename "$feature_dir")"
+  feat_id="$base"
+  if echo "$base" | grep -qE '^(FEAT-[0-9]+)-'; then
+    feat_id="$(echo "$base" | sed -nE 's/^(FEAT-[0-9]+)-.*$/\1/p')"
+    feat_name="$(echo "$base" | sed -nE 's/^FEAT-[0-9]+-(.*)$/\1/p' | tr '-' ' ')"
+  else
+    feat_name="$base"
+  fi
+  sed -i "s|{{FEATURE_ID}}|$feat_id|g" "$shipped_file" 2>/dev/null || true
+  sed -i "s|{{FEATURE_NAME}}|$feat_name|g" "$shipped_file" 2>/dev/null || true
+
+  echo ""
+  fail "status=shipped requires shipped.md evidence.
+Template generated: $feature_dir/shipped.md
+
+Next:
+1) Fill TODO fields:
+   - Ship Date / Owner / PR/Commit Link
+2) Check required items (- [x]) in 'Required Checklist'
+3) Re-run:
+   VISION_FEATURE_DIR=$feature_dir .vision/bin/vision gate"
+fi
+
+# --- Required checklist items (A-level strict) --------------------------------
+required_checked="$(awk '
   BEGIN{c=0}
   /\- \[[xX]\] Run PRD normalize/ {c++}
   /\- \[[xX]\] Confirm PRD health is green/ {c++}
@@ -109,20 +127,17 @@ required_count="$(awk '
   END{print c+0}
 ' "$shipped_file")"
 
-# Must meet all 4
-if [[ "$required_count" -lt 4 ]]; then
+if [[ "$required_checked" -lt 4 ]]; then
   echo "Shipped Check: shipped.md missing required checked items."
   echo "Required checked items:"
   echo "- [x] Run PRD normalize"
   echo "- [x] Confirm PRD health is green"
   echo "- [x] Vision Gate PASS"
   echo "- [x] Link PR/Commit"
-  fail "shipped.md requirements not satisfied (checked_required=$required_count/4)"
+  fail "shipped.md requirements not satisfied (checked_required=$required_checked/4)"
 fi
 
-# --- Required evidence fields -------------------------------------------------
-# Enforce these fields are filled (not left as TODO/empty):
-# Ship Date, Owner, PR/Commit Link
+# --- Required evidence fields (Ship Date / Owner / PR link) -------------------
 missing_fields=0
 
 # Ship Date
@@ -171,4 +186,3 @@ fi
 echo "OK: shipped-check -> shipped discipline verified"
 echo "Shipped Check: done"
 exit 0
-
