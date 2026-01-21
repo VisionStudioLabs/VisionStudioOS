@@ -1,20 +1,20 @@
 # Shipped Evidence - FEAT-0001 Feature Pack Generator
 
 ## Metadata
-- Ship Date: TODO (YYYY-MM-DD)
-- Owner: TODO
-- PR/Commit Link: TODO
+- Ship Date: 2026-01-21
+- Owner: Aion Kang
+- PR/Commit Link: 78cea71
 
 ## Required Checklist (must be checked for shipped)
-- [ ] Run PRD normalize (report generated)
-- [ ] Confirm PRD health is green
-- [ ] Vision Gate PASS (recorded)
-- [ ] Link PR/Commit (above)
+- [x] Run PRD normalize (report generated)
+- [x] Confirm PRD health is green
+- [x] Vision Gate PASS (recorded)
+- [x] Link PR/Commit (above)
 
 ## PRD Summary (paste minimal)
 - prd.health.level: green
-- prd.health.score: ___
-- warnings: ___
+- prd.health.score: 100
+- warnings: 0
 
 ## Gate Evidence (paste minimal)
 - gate command:
@@ -24,7 +24,6 @@
 
 ## Notes (optional)
 - Remaining fixups (if any):
-  - none / link to issue
+  - feature.fixups.md present (0/1 checked). Not required because PRD is green.
 - Rollback plan:
-  - TODO
-
+  - Revert commits that set `status: shipped` and remove shipped evidence if needed.

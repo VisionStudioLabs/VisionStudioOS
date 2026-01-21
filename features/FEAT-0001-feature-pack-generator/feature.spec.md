@@ -53,7 +53,7 @@ PRD 한 장을 입력하면 Feature Pack(Task/Scaffold)을 생성하는 Studio O
 ## Feature Meta
 - id: FEAT-0001-feature-pack-generator
 - owner: Aion Kang
-- status: active
+- status: shipped
 
 ## Problem / Why now
 - problem: PRD → 작업 분해 → 구조 설계를 매번 반복하며, YAML/handler 규약 불일치로 파이프라인이 자주 중단되어 수동 수정 비용이 발생한다.
