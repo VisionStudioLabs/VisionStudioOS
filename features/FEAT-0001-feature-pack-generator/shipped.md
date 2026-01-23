@@ -3,7 +3,7 @@
 ## Metadata
 - Ship Date: 2026-01-21
 - Owner: Aion Kang
-- PR/Commit Link: 78cea71
+- PR/Commit Link: 3fcd932
 
 ## Required Checklist (must be checked for shipped)
 - [x] Run PRD normalize (report generated)
