@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "== Pre-push: Vision Gate (repo) =="
+.vision/bin/vision gate
+
+# Determine upstream (best-effort)
+UPSTREAM="$(git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null || true)"
+if [[ -z "${UPSTREAM:-}" ]]; then
+  echo "== Pre-push: no upstream found; skipping feature-level gates =="
+  exit 0
+fi
+
+echo "== Pre-push: Vision Gate (changed features vs ${UPSTREAM}) =="
+
+mapfile -t FEATURES < <(
+  git diff --name-only "$UPSTREAM"...HEAD |
+  awk -F/ '/^features\/[^\/]+\// {print $1"/"$2}' |
+  sort -u
+)
+
+if [[ ${#FEATURES[@]} -eq 0 ]]; then
+  echo "No feature changes detected."
+  exit 0
+fi
+
+for f in "${FEATURES[@]}"; do
+  if [[ -d "$f" ]]; then
+    echo ""
+    echo "== Feature Gate: $f =="
+    VISION_FEATURE_DIR="$f" .vision/bin/vision gate
+  fi
+done
