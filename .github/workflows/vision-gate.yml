@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # diff를 위해 필요
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -25,3 +27,34 @@ jobs:
         run: |
           chmod +x .vision/bin/vision || true
           .vision/bin/vision gate
+
+      - name: Determine changed features
+        id: changed
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+            HEAD="${{ github.event.pull_request.head.sha }}"
+          else
+            BASE="${{ github.event.before }}"
+            HEAD="${{ github.sha }}"
+          fi
+
+          FEATURES=$(git diff --name-only "$BASE" "$HEAD" \
+            | awk -F/ '/^features\/[^\/]+\// {print $1"/"$2}' \
+            | sort -u | tr '\n' ' ')
+
+          echo "features=$FEATURES" >> "$GITHUB_OUTPUT"
+          echo "Changed features: $FEATURES"
+
+      - name: Run Vision Gate (changed features)
+        if: steps.changed.outputs.features != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in ${{ steps.changed.outputs.features }}; do
+            echo ""
+            echo "== Feature Gate: $f =="
+            VISION_FEATURE_DIR="$f" .vision/bin/vision gate
+          done
