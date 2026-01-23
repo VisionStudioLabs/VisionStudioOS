@@ -27,4 +27,3 @@
   - feature.fixups.md present (0/1 checked). Not required because PRD is green.
 - Rollback plan:
   - Revert commits that set `status: shipped` and remove shipped evidence if needed.
-
