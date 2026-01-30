@@ -1,0 +1,67 @@
+name: dev.scaffold
+version: "1.0"
+description: "Generate development scaffolds and code structure templates"
+
+risk:
+  level: medium
+  category: generation
+  justification: "Generates code templates and structure, requires validation"
+
+execution:
+  backend: local.sandbox
+  timeout: 60
+  memory_limit: 512MB
+  network: deny
+  
+permissions:
+  filesystem:
+    read:
+      - "feature.tasks.md"
+      - "design.tokens.md"
+      - "feature.spec.md"
+      - ".vision/templates/dev/"
+    write:
+      - "dev.scaffold.md"
+      - "dev.structure.json"
+  
+dependencies:
+  - python3
+  - json
+
+inputs:
+  required:
+    - name: feature.tasks.md
+      type: markdown
+      description: "Development tasks for scaffold generation"
+  optional:
+    - name: design.tokens.md
+      type: markdown
+      description: "Design system for UI components"
+    - name: feature.spec.md
+      type: markdown
+      description: "PRD context for business logic"
+
+outputs:
+  primary:
+    - name: dev.scaffold.md
+      type: markdown
+      description: "Development guidelines and code structure"
+  secondary:
+    - name: dev.structure.json
+      type: json
+      description: "Structured project organization data"
+
+validation:
+  required_sections:
+    - "Project Structure"
+    - "Component Templates"
+    - "Implementation Guidelines"
+  optional_sections:
+    - "API Services"
+    - "State Management"
+    - "Testing Structure"
+    
+quality_gates:
+  min_components: 2
+  max_components: 20
+  structure_depth: 4
