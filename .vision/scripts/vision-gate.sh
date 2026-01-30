@@ -41,5 +41,11 @@ run "fixups" fixups-check.sh
 run "shipped" shipped-check.sh
 run "smoke" smoke-test.sh
 
+# Generate standardized gate reports
+echo ""
+echo "-- [reports] --"
+python "$SCRIPTS/gate-report-aggregator.py"
+echo "OK: reports"
+
 echo ""
 echo "✅ PASS: Vision Gate"
