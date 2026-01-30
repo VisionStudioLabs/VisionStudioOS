@@ -332,12 +332,30 @@ v0.3 (Now) → v0.5 (Week 1) → v0.7 (Week 2) → v1.0 (Week 4)
   - ✅ Integration test: 24 checklist items, 5 categories, 3 quality gates
 - **Commit:** `235770c` - "feat: dev.checklist skill migration - Day 16 complete (8/14 skills)"
 
-#### 1.0.3 Ninth Skill Migration: orch.evaluate_quality (Day 17: 6시간) 🔄 IN PROGRESS
+#### 1.0.3 Ninth Skill Migration: orch.evaluate_quality (Day 17: 6시간) ✅ COMPLETED
 - **Owner:** Orchestrator
 - **Priority:** P1 (HIGH)
 - **Effort:** 6 hours
-- **Target Skills:** orch.evaluate_quality, orch.decide_next, orch.* (4개), 기타 1개
-- **Success Metrics:** 9/14 skills migrated (64%)
+- **Status:** ✅ DONE (2026-01-30)
+- **Evidence:**
+  - ✅ `skills/orch.evaluate_quality/SKILL.md`
+  - ✅ `skills/orch.evaluate_quality/policy.yaml`
+  - ✅ `skills/orch.evaluate_quality/scripts/generate.py`
+  - ✅ `skills/orch.evaluate_quality/tests/test_generate.ps1`
+  - ✅ Updated `.vision/agents/skills/orch.evaluate_quality.yaml`
+- **Success Metrics:**
+  - ✅ Skill documentation: 0% → 100%
+  - ✅ Test coverage: 0% → 80%
+  - ✅ 9/14 skills migrated (64%)
+  - ✅ Integration test: Quality evaluation with decision logic
+- **Commit:** `1f51cb3` - "feat: orch.evaluate_quality skill migration - Day 17 complete (9/14 skills)"
+
+#### 1.0.4 Tenth Skill Migration: orch.decide_next (Day 18: 6시간) 🔄 IN PROGRESS
+- **Owner:** Orchestrator
+- **Priority:** P1 (HIGH)
+- **Effort:** 6 hours
+- **Target Skills:** orch.decide_next, orch.* (3개), 기타 2개
+- **Success Metrics:** 10/14 skills migrated (71%)
 
 #### 1.0.2 Role Completion (Day 22-24: 3일)
 - **Owner:** All Roles

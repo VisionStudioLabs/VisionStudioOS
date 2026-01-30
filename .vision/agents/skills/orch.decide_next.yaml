@@ -1,15 +1,17 @@
 id: skill.orch.decide_next
-name: Orchestration Decide Next (v1)
-version: "0.1.0"
-engine: rule-based
-handler: orch.decide_next
+name: Orchestration Decide Next
+version: "1.0"
+engine: skill-package
+handler: skills/orch.decide_next
 inputs:
-  - feature.quality.md
-  - feature.prd.report.json
-  - feature.fixups.md
-  - feature.tasks.md
+  - current_state
+  - available_skills
+  - quality_report
+  - constraints
 outputs:
-  - feature.next.md
+  - next_action.json
+  - workflow_plan.md
+  - priority_matrix.json
 constraints:
   - must not execute roles (recommendation only)
   - must succeed even if some inputs are missing

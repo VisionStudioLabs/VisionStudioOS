@@ -1,0 +1,17 @@
+{
+  "decision_id": "decision_20260130_110049",
+  "current_state": "prd_complete",
+  "state_info": {
+    "phase": "planning",
+    "progress": 20
+  },
+  "selected_skill": "gen.tasks",
+  "confidence": 0.85,
+  "estimated_time": 120,
+  "reason": "State: prd_complete, Quality: 85",
+  "constraints_applied": {
+    "time_limit": 300,
+    "parallel": false
+  },
+  "decided_at": "2026-01-30T11:00:49.951236"
+}
