@@ -1,13 +1,16 @@
 id: skill.fixups.generate
 name: Fixups Generate
-version: "1.0"
-engine: rule-based
-handler: gen-fixups
+version: "2.0"
+engine: python-script
+handler: skills/fixups.generate/scripts/generate.py
 inputs:
+  - feature.prd.report.json
   - feature.spec.md
-  - feature.tasks.md
 outputs:
   - feature.fixups.md
+  - feature.quality.score.json
 constraints:
-  - generate fixups from feature.prd.report.json and related artifacts
-  - prioritize gaps, inconsistencies, and missing edge cases (P0/P1/P2)
+  - generate actionable quality improvement suggestions
+  - prioritize critical issues (P0), improvements (P1), best practices (P2)
+  - track quality trends over time
+  - skip generation for GREEN PRDs

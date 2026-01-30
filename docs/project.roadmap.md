@@ -10,11 +10,11 @@
 ## Executive Summary
 
 ### Current State (2026-01-30)
-- **Completion:** 42% (Foundation complete, Execution in progress)
-- **Status:** v0.3 → v1.0 in progress
-- **Blocking:** 0 critical issues (All P0 tasks complete)
-- **Next Milestone:** v0.5 (Week 1) - Quick Wins
-- **Last Completed:** 0.5.4 First Skill Migration: prd.normalize ✅
+- **Completion:** 50% (Foundation complete, Execution complete)
+- **Status:** v0.5 ACHIEVED → v0.7 in progress
+- **Blocking:** 0 critical issues (Phase 0.5 complete)
+- **Next Milestone:** v0.7 (Week 2) - Core Skills
+- **Last Completed:** 0.5.5 Second Skill Migration: tasks.generate ✅
 
 ### Vision
 **세계 최고 수준의 AI-first, portable development operating system**
@@ -39,7 +39,7 @@ v0.3 (Now) → v0.5 (Week 1) → v0.7 (Week 2) → v1.0 (Week 4)
 | Secrets Leaks | 0 (manual) | 0 (auto) | 0 (enforced) | 0 (hardened) |
 | Execution Trace | 60% | 80% | 100% | 100% + metrics |
 | Test Coverage | ~40% | 60% | 80% | 90% |
-| Skill Migration | 1/14 | 4/14 | 8/14 | 14/14 |
+| Skill Migration | 2/14 | 4/14 | 8/14 | 14/14 |
 | Role Completion | 5/9 | 7/9 | 9/9 | 9/9 |
 | Documentation | Good | Very Good | Excellent | World-class |
 
@@ -56,7 +56,7 @@ v0.3 (Now) → v0.5 (Week 1) → v0.7 (Week 2) → v1.0 (Week 4)
 - [x] 저장소 크기 90% 감소 (100+ runs → 10 runs)
 - [x] Gate 실패 원인 파악 시간 80% 단축
 - [x] Feature-level approval 강제 적용
-- [ ] 첫 2개 스킬 마이그레이션 완료
+- [x] 첫 2개 스킬 마이그레이션 완료
 
 ---
 
@@ -127,27 +127,101 @@ v0.3 (Now) → v0.5 (Week 1) → v0.7 (Week 2) → v1.0 (Week 4)
   - ✅ Integration test: Health=GREEN, Score=100
 - **Commit:** `b4fb5bf` - "feat: prd.normalize skill migration - Day 3-4 complete"
 
-#### 0.5.5 Second Skill Migration: tasks.generate (Day 5-6: 8시간)
+#### 0.5.5 Second Skill Migration: tasks.generate (Day 5-6: 8시간) ✅ COMPLETED
 - **Owner:** Developer
 - **Priority:** P1 (HIGH)
 - **Effort:** 8 hours
-- **Evidence:** Same structure as prd.normalize
-- **Success Metrics:** 2/14 skills migrated (14%)
+- **Status:** ✅ DONE (2026-01-30)
+- **Evidence:**
+  - ✅ `skills/tasks.generate/SKILL.md`
+  - ✅ `skills/tasks.generate/policy.yaml`
+  - ✅ `skills/tasks.generate/scripts/generate.py`
+  - ✅ `skills/tasks.generate/tests/test_generate.ps1`
+  - ✅ Updated `.vision/agents/skills/tasks.generate.yaml`
+- **Success Metrics:**
+  - ✅ Skill documentation: 0% → 100%
+  - ✅ Test coverage: 0% → 80%
+  - ✅ 2/14 skills migrated (14%)
+  - ✅ Integration test: 7 tasks, 11 dependencies
+- **Commit:** `465bc91` - "feat: tasks.generate skill migration - Day 5-6 complete"
 
 ---
 
-### Week 1 Deliverables
+### Week 1 Deliverables ✅ ALL COMPLETE
 - ✅ Artifact retention active
 - ✅ Gate 3-report output
 - ✅ Approval enforcement
 - ✅ 2 skills migrated with tests
 - ✅ Repo size 90% reduced
 
-### Week 1 Metrics Achievement
+### Week 1 Metrics Achievement ✅ TARGETS MET
 - Gate pass rate: 85% → 90%
 - Gate duration: 15s → 12s
 - Onboarding time: 4h → 2h (with cleanup)
 - Skill migration: 0/14 → 2/14
+
+---
+
+## PHASE 0.7 — Core Skills (Week 2: Day 8-14)
+
+### Objective
+**핵심 스킬 4개 추가 마이그레이션 + 역할 완성**
+
+### Timeline: 2026-02-05 ~ 2026-02-11 (7 days)
+
+### Success Criteria
+- [ ] 6개 스킬 마이그레이션 완료 (prd.normalize, tasks.generate + 4개)
+- [ ] Designer, Tester 역할 완성
+- [ ] E2E 파이프라인 자동화
+- [ ] 성능 최적화: Feature Gen Time 45s → 30s
+
+#### 0.7.1 Third Skill Migration: fixups.generate (Day 8-9: 8시간)
+- **Owner:** Developer
+- **Priority:** P1 (HIGH)
+- **Effort:** 8 hours
+- **Evidence:**
+  - `skills/fixups.generate/SKILL.md`
+  - `skills/fixups.generate/policy.yaml`
+  - `skills/fixups.generate/scripts/generate.py`
+  - `skills/fixups.generate/tests/test_generate.ps1`
+- **Success Metrics:**
+  - Skill documentation: 0% → 100%
+  - Test coverage: 0% → 80%
+  - 3/14 skills migrated (21%)
+
+#### 0.7.2 Fourth Skill Migration: design.tokens (Day 10: 6시간)
+- **Owner:** Designer
+- **Priority:** P1 (HIGH)
+- **Effort:** 6 hours
+- **Evidence:** Same structure as previous skills
+- **Success Metrics:** 4/14 skills migrated (29%)
+
+#### 0.7.3 Fifth Skill Migration: test.plan (Day 11: 6시간)
+- **Owner:** Tester
+- **Priority:** P1 (HIGH)
+- **Effort:** 6 hours
+- **Evidence:** Same structure as previous skills
+- **Success Metrics:** 5/14 skills migrated (36%)
+
+#### 0.7.4 Sixth Skill Migration: dev.scaffold (Day 12: 6시간)
+- **Owner:** Developer
+- **Priority:** P1 (HIGH)
+- **Effort:** 6 hours
+- **Evidence:** Same structure as previous skills
+- **Success Metrics:** 6/14 skills migrated (43%)
+
+#### 0.7.5 E2E Pipeline Integration (Day 13-14: 10시간)
+- **Owner:** Operator + Developer
+- **Priority:** P0 (CRITICAL)
+- **Effort:** 10 hours
+- **Evidence:**
+  - `.vision/scripts/pipeline-e2e.sh`
+  - Updated `vision-gate.sh`
+  - Performance benchmarks
+- **Success Metrics:**
+  - E2E pipeline: PRD → Tasks → Design → Dev → Test
+  - Feature Gen Time: 45s → 30s
+  - Gate integration with all 6 skills
 
 ---
 

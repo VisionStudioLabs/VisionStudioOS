@@ -1,0 +1,59 @@
+name: fixups.generate
+version: "1.0"
+description: "Generate actionable quality improvement suggestions for PRDs"
+
+risk:
+  level: low
+  category: analysis
+  justification: "Generates suggestions only, no destructive operations"
+
+execution:
+  backend: local.sandbox
+  timeout: 30
+  memory_limit: 256MB
+  network: deny
+  
+permissions:
+  filesystem:
+    read:
+      - "feature.prd.report.json"
+      - "feature.spec.md"
+      - ".vision/templates/fixups/"
+    write:
+      - "feature.fixups.md"
+      - "feature.quality.score.json"
+  
+dependencies:
+  - python3
+  - json
+
+inputs:
+  required:
+    - name: feature.prd.report.json
+      type: json
+      description: "PRD quality analysis results"
+  optional:
+    - name: feature.spec.md
+      type: markdown
+      description: "Original PRD document for context"
+
+outputs:
+  primary:
+    - name: feature.fixups.md
+      type: markdown
+      description: "Actionable quality improvement suggestions"
+  secondary:
+    - name: feature.quality.score.json
+      type: json
+      description: "Quality score tracking over time"
+
+validation:
+  fixup_categories:
+    - "Critical Issues"
+    - "Improvement Suggestions"
+    - "Best Practices"
+  priority_levels: ["P0", "P1", "P2"]
+  
+quality_gates:
+  min_fixups_for_red: 1
+  max_fixups_per_category: 10
