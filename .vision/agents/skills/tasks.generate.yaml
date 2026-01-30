@@ -1,12 +1,16 @@
 id: skill.tasks.generate
 name: Tasks Generate
-version: "1.0"
-engine: rule-based
-handler: gen-tasks
+version: "2.0"
+engine: python-script
+handler: skills/tasks.generate/scripts/generate.py
 inputs:
+  - feature.prd.report.json
   - feature.spec.md
 outputs:
   - feature.tasks.md
+  - feature.dependencies.json
 constraints:
-  - generate implementation tasks from feature.spec.md
-  - keep tasks ordered and scoped for iteration
+  - generate structured tasks from PRD analysis
+  - create dependency graph
+  - require GREEN PRD health status
+  - include priority and estimates

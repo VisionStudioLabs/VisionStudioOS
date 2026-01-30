@@ -1,0 +1,66 @@
+name: tasks.generate
+version: "1.0"
+description: "Generate structured task lists from PRD analysis"
+
+risk:
+  level: medium
+  category: generation
+  justification: "Creates files based on templates, requires validation"
+
+execution:
+  backend: local.sandbox
+  timeout: 60
+  memory_limit: 512MB
+  network: deny
+  
+permissions:
+  filesystem:
+    read:
+      - "feature.prd.report.json"
+      - "feature.spec.md"
+      - ".vision/templates/tasks/"
+    write:
+      - "feature.tasks.md"
+      - "feature.dependencies.json"
+  
+dependencies:
+  - python3
+  - json
+
+inputs:
+  required:
+    - name: feature.prd.report.json
+      type: json
+      description: "Normalized PRD analysis results"
+  optional:
+    - name: feature.spec.md
+      type: markdown
+      description: "Original PRD document"
+    - name: templates
+      type: directory
+      description: "Task generation templates"
+
+outputs:
+  primary:
+    - name: feature.tasks.md
+      type: markdown
+      description: "Structured task list with priorities"
+  secondary:
+    - name: feature.dependencies.json
+      type: json
+      description: "Task dependency graph"
+
+validation:
+  required_task_types:
+    - "Planning"
+    - "Development"
+    - "Testing"
+  task_format:
+    - id_pattern: "^[A-Z]+-\\d{3}$"
+    - status_format: "- [ ]"
+    - priority_levels: ["P0", "P1", "P2", "P3"]
+    
+quality_gates:
+  min_tasks: 3
+  max_tasks: 50
+  require_dependencies: true
