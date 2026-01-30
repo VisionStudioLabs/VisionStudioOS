@@ -296,12 +296,30 @@ v0.3 (Now) → v0.5 (Week 1) → v0.7 (Week 2) → v1.0 (Week 4)
 - [ ] World-class 성능 달성: Feature Gen Time < 20s
 - [ ] 전체 시스템 통합 테스트
 
-#### 1.0.1 Remaining Skills Migration (Day 15-21: 7일)
-- **Owner:** Developer + Designer + Tester
+#### 1.0.1 Seventh Skill Migration: design.map (Day 15: 6시간) ✅ COMPLETED
+- **Owner:** Designer
 - **Priority:** P1 (HIGH)
-- **Effort:** 7 days
-- **Target Skills:** design.map, dev.checklist, orch.* (6개), 기타 2개
-- **Success Metrics:** 14/14 skills migrated (100%)
+- **Effort:** 6 hours
+- **Status:** ✅ DONE (2026-01-30)
+- **Evidence:**
+  - ✅ `skills/design.map/SKILL.md`
+  - ✅ `skills/design.map/policy.yaml`
+  - ✅ `skills/design.map/scripts/generate.py`
+  - ✅ `skills/design.map/tests/test_generate.ps1`
+  - ✅ Updated `.vision/agents/skills/design.map.stub.yaml`
+- **Success Metrics:**
+  - ✅ Skill documentation: 0% → 100%
+  - ✅ Test coverage: 0% → 80%
+  - ✅ 7/14 skills migrated (50%)
+  - ✅ Integration test: 2 components mapped, 3 flow steps
+- **Commit:** `feat: design.map skill migration - Day 15 complete (7/14 skills)`
+
+#### 1.0.2 Eighth Skill Migration: dev.checklist (Day 16: 6시간) 🔄 IN PROGRESS
+- **Owner:** Developer
+- **Priority:** P1 (HIGH)
+- **Effort:** 6 hours
+- **Target Skills:** dev.checklist, orch.* (6개), 기타 1개
+- **Success Metrics:** 8/14 skills migrated (57%)
 
 #### 1.0.2 Role Completion (Day 22-24: 3일)
 - **Owner:** All Roles

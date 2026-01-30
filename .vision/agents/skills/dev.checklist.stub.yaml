@@ -1,13 +1,17 @@
-id: skill.dev.checklist.stub
-name: Dev Checklist Stub
+id: skill.dev.checklist
+name: Dev Checklist
 version: "1.0"
-engine: rule-based
-handler: dev.checklist.stub
+engine: skill-package
+handler: skills/dev.checklist
 inputs:
-  - feature.spec.md
-  - dev.scaffold.md
+  - project_type
+  - tech_stack
+  - complexity
+  - security_level
 outputs:
-  - dev.checklist.md
+  - checklist.json
+  - checklist.md
+  - quality_gates.json
 constraints:
   - make checklist actionable and sequential
   - include quality and release readiness checks
