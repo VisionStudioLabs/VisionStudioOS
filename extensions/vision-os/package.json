@@ -1,0 +1,179 @@
+{
+  "name": "vision-os",
+  "displayName": "Vision OS",
+  "description": "AI-first development operating system - Perfect IDE integration",
+  "version": "4.0.0",
+  "publisher": "visionstudio",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": ["Other", "Programming Languages"],
+  "keywords": ["ai", "development", "automation", "prd", "pipeline"],
+  "activationEvents": ["workspaceContains:**/.vision"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "vision.createFeature",
+        "title": "Vision: Create Feature",
+        "icon": "$(add)",
+        "category": "Vision"
+      },
+      {
+        "command": "vision.normalize",
+        "title": "Vision: Normalize PRD",
+        "icon": "$(check)",
+        "category": "Vision"
+      },
+      {
+        "command": "vision.runPipeline",
+        "title": "Vision: Run Pipeline",
+        "icon": "$(play)",
+        "category": "Vision"
+      },
+      {
+        "command": "vision.runGate",
+        "title": "Vision: Run Gate",
+        "icon": "$(shield)",
+        "category": "Vision"
+      },
+      {
+        "command": "vision.checkHealth",
+        "title": "Vision: Check Health",
+        "icon": "$(pulse)",
+        "category": "Vision"
+      },
+      {
+        "command": "vision.rollback",
+        "title": "Vision: Rollback",
+        "icon": "$(history)",
+        "category": "Vision"
+      },
+      {
+        "command": "vision.showDashboard",
+        "title": "Vision: Show Dashboard",
+        "icon": "$(dashboard)",
+        "category": "Vision"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "vision.normalize",
+        "key": "ctrl+shift+v n",
+        "mac": "cmd+shift+v n",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "vision.runPipeline",
+        "key": "ctrl+shift+v p",
+        "mac": "cmd+shift+v p",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "vision.runGate",
+        "key": "ctrl+shift+v g",
+        "mac": "cmd+shift+v g"
+      },
+      {
+        "command": "vision.createFeature",
+        "key": "ctrl+shift+v c",
+        "mac": "cmd+shift+v c"
+      },
+      {
+        "command": "vision.rollback",
+        "key": "ctrl+shift+v r",
+        "mac": "cmd+shift+v r"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "when": "resourceFilename == feature.spec.md",
+          "command": "vision.normalize",
+          "group": "vision@1"
+        },
+        {
+          "when": "resourceFilename == feature.spec.md",
+          "command": "vision.runPipeline",
+          "group": "vision@2"
+        }
+      ],
+      "editor/context": [
+        {
+          "when": "resourceFilename == feature.spec.md",
+          "command": "vision.normalize",
+          "group": "vision@1"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "vision-os",
+          "title": "Vision OS",
+          "icon": "resources/vision-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "vision-os": [
+        {
+          "id": "visionFeatures",
+          "name": "Features"
+        },
+        {
+          "id": "visionRuns",
+          "name": "Runs"
+        },
+        {
+          "id": "visionSnapshots",
+          "name": "Snapshots"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Vision OS",
+      "properties": {
+        "vision.autoNormalize": {
+          "type": "boolean",
+          "default": true,
+          "description": "Auto-normalize PRD on save"
+        },
+        "vision.notificationsEnabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show desktop notifications"
+        },
+        "vision.pythonPath": {
+          "type": "string",
+          "default": "python",
+          "description": "Path to Python interpreter"
+        },
+        "vision.debounceTime": {
+          "type": "number",
+          "default": 2000,
+          "description": "File watcher debounce time (ms)"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile",
+    "test": "node ./out/test/runTest.js",
+    "lint": "eslint src --ext ts"
+  },
+  "devDependencies": {
+    "@types/node": "^18.0.0",
+    "@types/vscode": "^1.80.0",
+    "@typescript-eslint/eslint-plugin": "^5.0.0",
+    "@typescript-eslint/parser": "^5.0.0",
+    "eslint": "^8.0.0",
+    "typescript": "^5.0.0"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^8.1.0"
+  }
+}

@@ -1,7 +1,0 @@
-id: role.planner
-name: Planner
-version: "1.0"
-skills:
-  - skill.prd.normalize
-  - skill.tasks.generate
-  - skill.fixups.generate

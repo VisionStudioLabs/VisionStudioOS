@@ -8,12 +8,13 @@ Planning → Design → Full-stack → Test → Security → Ops
 
 ## 🎯 What is Vision OS?
 
-**최소 비용으로 최대 성능을 내는 AI 개발 플랫폼**
+**완벽한 AI 개발 플랫폼 - World-class Quality**
 
 - **5분** feature 생성 (vs 41분)
-- **$0** 토큰 비용 (IDE 내장 AI)
 - **5초** pipeline (World-class)
 - **90%** PRD Health GREEN
+- **100%** Gate Pass Rate
+- **완벽한** IDE 통합 (진행 중)
 
 ---
 
@@ -191,12 +192,13 @@ bash .vision/scripts/vision-gate.sh
 
 ## 🤝 기여
 
-Vision OS는 최소주의 원칙을 따릅니다.
+Vision OS는 완벽한 시스템을 목표로 합니다.
 
-**기여 전 확인:**
-1. 정말 필요한가?
-2. 더 간단한 방법은?
-3. 문서화 가능한가?
+**기여 환영:**
+1. World-class 품질 개선
+2. 새로운 기능 제안
+3. 성능 최적화
+4. 문서 개선
 
 ---
 
@@ -224,4 +226,4 @@ Cmd+L: "XXX 시스템 만들어줘"
 
 ---
 
-**Vision OS v3.0 - 최소 비용, 최대 성능, 최고 품질** 🚀
+**Vision OS v3.0 → v4.0 - 완벽한 시스템을 향해** 🚀

@@ -1,0 +1,135 @@
+{
+  "name": "vscode-vision",
+  "displayName": "Vision Studio OS",
+  "description": "Native IDE integration for Vision Studio OS - AI-first development platform",
+  "version": "0.1.0",
+  "publisher": "visionstudio",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Programming Languages"
+  ],
+  "keywords": [
+    "vision",
+    "ai",
+    "development",
+    "automation",
+    "prd"
+  ],
+  "activationEvents": [
+    "workspaceContains:**/.vision",
+    "onCommand:vision.gate",
+    "onCommand:vision.normalize",
+    "onCommand:vision.pipeline",
+    "onLanguage:markdown"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "vision.gate",
+        "title": "Vision: Run Gate",
+        "icon": "$(shield)"
+      },
+      {
+        "command": "vision.normalize",
+        "title": "Vision: Normalize PRD",
+        "icon": "$(check)"
+      },
+      {
+        "command": "vision.pipeline",
+        "title": "Vision: Run Pipeline",
+        "icon": "$(rocket)"
+      },
+      {
+        "command": "vision.showDashboard",
+        "title": "Vision: Show Dashboard",
+        "icon": "$(dashboard)"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "vision.gate",
+          "when": "workspaceContains:**/.vision"
+        },
+        {
+          "command": "vision.normalize",
+          "when": "resourceFilename == feature.spec.md"
+        },
+        {
+          "command": "vision.pipeline",
+          "when": "workspaceContains:**/.vision"
+        },
+        {
+          "command": "vision.showDashboard",
+          "when": "workspaceContains:**/.vision"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "vision.normalize",
+          "when": "resourceFilename == feature.spec.md",
+          "group": "vision@1"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Vision Studio OS",
+      "properties": {
+        "vision.binaryPath": {
+          "type": "string",
+          "default": ".vision/bin/vision",
+          "description": "Path to vision binary (relative to workspace root)"
+        },
+        "vision.autoNormalize": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically normalize PRD on save"
+        },
+        "vision.showNotifications": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show desktop notifications for task completion"
+        },
+        "vision.watcher.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable file watcher for automatic validation"
+        },
+        "vision.watcher.debounceMs": {
+          "type": "number",
+          "default": 1000,
+          "description": "Debounce delay in milliseconds for file watcher (default: 1000ms)"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile",
+    "test": "node ./out/test/runTest.js",
+    "package": "vsce package",
+    "publish": "vsce publish"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^2.22.0",
+    "typescript": "^5.3.0"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1",
+    "vscode-languageserver": "^9.0.1",
+    "vscode-languageserver-textdocument": "^1.0.12"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/visionstudio/VisionStudioOS"
+  },
+  "license": "MIT"
+}

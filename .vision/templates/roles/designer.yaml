@@ -1,6 +1,0 @@
-id: role.designer
-name: Designer
-version: "1.0"
-skills:
-  - skill.design.tokens.stub
-  - skill.design.map.stub

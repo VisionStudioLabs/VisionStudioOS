@@ -1,5 +1,0 @@
-id: role.tester
-name: Tester
-version: "1.0"
-skills:
-  - skill.test.plan.stub
