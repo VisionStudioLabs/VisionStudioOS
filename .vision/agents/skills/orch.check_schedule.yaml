@@ -1,0 +1,16 @@
+id: skill.orch.check_schedule
+name: Orchestration Check Schedule
+version: "0.1.0"
+engine: rule-based
+handler: orch.check_schedule
+inputs:
+  - feature.plan.md
+  - feature.tasks.md
+  - shipped.md
+outputs:
+  - feature.schedule.md
+constraints:
+  - do not estimate with false precision
+  - prefer simple risk flags (on-track / at-risk / unknown)
+  - must succeed even if inputs are missing
+  - no external dependencies

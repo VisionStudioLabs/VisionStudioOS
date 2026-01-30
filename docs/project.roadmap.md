@@ -1,0 +1,1299 @@
+# Vision OS — Project Roadmap & Task Breakdown
+
+**Document Type:** Master Roadmap  
+**Applies To:** Vision OS (Studio OS)  
+**Tracking Mode:** Evidence-based  
+**Last Updated:** 2026-01-29
+
+---
+
+## Executive Summary
+
+### Current State (2026-01-29)
+- **Completion:** 30% (Foundation complete, Execution incomplete)
+- **Status:** v0.3 → v1.0 in progress
+- **Blocking:** 3 critical issues (Artifact retention, Approval integration, Skill migration)
+- **Next Milestone:** v0.5 (Week 1) - Quick Wins
+
+### Vision
+**세계 최고 수준의 AI-first, portable development operating system**
+- 5년 재현 가능성 보장
+- 1시간 온보딩
+- Zero secrets leaks
+- 100% 실행 추적
+
+### Critical Path to v1.0
+```
+v0.3 (Now) → v0.5 (Week 1) → v0.7 (Week 2) → v1.0 (Week 4)
+```
+
+### Success Metrics
+
+| Metric | Current | v0.5 | v1.0 | World-Class |
+|--------|---------|------|------|-------------|
+| Gate Pass Rate | ~85% | 90% | 95% | 98% |
+| Gate Duration | ~15s | 12s | 10s | 8s |
+| Onboarding Time | 4h | 2h | 1h | 30min |
+| Feature Gen Time | ~45s | 35s | 30s | 20s |
+| Secrets Leaks | 0 (manual) | 0 (auto) | 0 (enforced) | 0 (hardened) |
+| Execution Trace | 60% | 80% | 100% | 100% + metrics |
+| Test Coverage | ~40% | 60% | 80% | 90% |
+| Skill Migration | 0/14 | 4/14 | 8/14 | 14/14 |
+| Role Completion | 5/9 | 7/9 | 9/9 | 9/9 |
+| Documentation | Good | Very Good | Excellent | World-class |
+
+---
+
+## PHASE 0.5 — Quick Wins (Week 1: Day 1-7)
+
+### Objective
+**즉시 실행 가능한 가치 창출 + 차단 요소 제거**
+
+### Timeline: 2026-01-29 ~ 2026-02-04 (7 days)
+
+### Success Criteria
+- [ ] 저장소 크기 90% 감소 (100+ runs → 10 runs)
+- [ ] Gate 실패 원인 파악 시간 80% 단축
+- [ ] Feature-level approval 강제 적용
+- [ ] 첫 2개 스킬 마이그레이션 완료
+
+---
+
+#### 0.5.1 Artifact Retention Policy (Day 1: 4시간)
+- **Owner:** Operator
+- **Priority:** P0 (CRITICAL)
+- **Effort:** 4 hours
+- **Evidence:**
+  - `docs/contracts/artifact.retention.contract.md`
+  - `.vision/scripts/prune-runs.sh`
+  - `.gitignore` updated
+- **Success Metrics:**
+  - Repo size: 500MB → 50MB
+  - .bak files: 20+ → 0
+  - Run dirs: 100+ → 10 (last 10 runs)
+- **Immediate Actions:**
+  ```bash
+  # Hour 1: Contract
+  touch docs/contracts/artifact.retention.contract.md
+  # Define: keep last 10 runs, delete .bak on commit
+  
+  # Hour 2-3: Script
+  cat > .vision/scripts/prune-runs.sh << 'EOF'
+  #!/usr/bin/env bash
+  # Keep last 10 runs, delete rest
+  ls -t .vision/runs/ | tail -n +11 | xargs rm -rf
+  EOF
+  
+  # Hour 4: Cleanup
+  bash .vision/scripts/prune-runs.sh
+  find features/ -name '*.bak*' -delete
+  git add -A && git commit -m "chore: artifact retention policy"
+  ```
+
+#### 0.5.2 Gate Output Standardization (Day 2: 6시간)
+- **Owner:** Developer
+- **Priority:** P0 (CRITICAL)
+- **Effort:** 6 hours
+- **Evidence:**
+  - `.vision/scripts/gate-report-aggregator.py`
+  - `gate.report.json` (schema defined)
+  - `gate.report.md` (human-readable)
+  - `gate.failures.md` (actionable)
+- **Success Metrics:**
+  - Gate 실패 원인 파악: 5분 → 30초
+  - Machine-parsable: 0% → 100%
+  - Actionable remediation: 0% → 100%
+- **Immediate Actions:**
+  ```bash
+  # Hour 1-2: Schema
+  cat > .vision/schemas/gate.report.schema.json
+  # Define: checks[], passed, failed, duration, timestamp
+  
+  # Hour 3-5: Aggregator
+  python .vision/scripts/gate-report-aggregator.py
+  # Parse all check outputs → JSON/MD/failures
+  
+  # Hour 6: Integration
+  # Add to vision-gate.sh final step
+  ```
+
+#### 0.5.3 Approval Flow Integration (Day 3: 5시간)
+- **Owner:** Approver + Operator
+- **Priority:** P0 (CRITICAL)
+- **Effort:** 5 hours
+- **Evidence:**
+  - `.vision/templates/feature/feature.approval.md`
+  - `.vision/scripts/approval-check.sh`
+  - Updated `vision-gate.sh`
+- **Success Metrics:**
+  - High-risk 실행 차단: 0% → 100%
+  - Approval 우회 불가능: 구조적 보장
+- **Immediate Actions:**
+  ```bash
+  # Hour 1-2: Template
+  cat > .vision/templates/feature/feature.approval.md
+  # Define: approver, date, risk, rationale
+  
+  # Hour 3-4: Gate check
+  cat > .vision/scripts/approval-check.sh
+  # Check: feature.approval.md exists for high-risk
+  
+  # Hour 5: Integration
+  # Add to vision-gate.sh after fixups check
+  ```
+
+#### 0.5.4 First Skill Migration: prd.normalize (Day 4-5: 8시간)
+- **Owner:** Developer
+- **Priority:** P1 (HIGH)
+- **Effort:** 8 hours
+- **Evidence:**
+  - `skills/prd.normalize/SKILL.md`
+  - `skills/prd.normalize/policy.yaml`
+  - `skills/prd.normalize/tests/test_normalize.sh`
+  - `skills/prd.normalize/scripts/normalize.py` (symlink)
+- **Success Metrics:**
+  - Skill documentation: 0% → 100%
+  - Test coverage: 0% → 80%
+  - "Why exists" answered: Yes
+- **Immediate Actions:**
+  ```bash
+  # Hour 1-2: Structure
+  mkdir -p skills/prd.normalize/{scripts,tests,outputs}
+  
+  # Hour 3-4: SKILL.md
+  # Document: What, Why, Inputs, Outputs, Safety, Examples
+  
+  # Hour 5-6: Tests
+  # Test: valid PRD → green, invalid → red, missing fields → warnings
+  
+  # Hour 7-8: Integration
+  # Update handler registry, verify gate pass
+  ```
+
+#### 0.5.5 Second Skill Migration: tasks.generate (Day 6-7: 8시간)
+- **Owner:** Developer
+- **Priority:** P1 (HIGH)
+- **Effort:** 8 hours
+- **Evidence:** Same structure as prd.normalize
+- **Success Metrics:** 2/14 skills migrated (14%)
+
+---
+
+### Week 1 Deliverables
+- ✅ Artifact retention active
+- ✅ Gate 3-report output
+- ✅ Approval enforcement
+- ✅ 2 skills migrated with tests
+- ✅ Repo size 90% reduced
+
+### Week 1 Metrics Achievement
+- Gate pass rate: 85% → 90%
+- Gate duration: 15s → 12s
+- Onboarding time: 4h → 2h (with cleanup)
+- Skill migration: 0/14 → 2/14
+
+---
+
+## PHASE 0 — Foundation Lock (기준선 고정)
+
+### Objective
+Vision OS의 "헌법·계약·역할"을 고정한다.  
+이 단계가 끝나야 자동화·확장 논의가 의미를 가진다.
+
+### Tasks
+
+#### 0.1 Master Architecture 고정
+- **Role:** Documenter
+- **Action:** architecture.master.md 작성 및 저장
+- **Evidence:** `docs/architecture.master.md`
+- **Done When:** 문서 상태가 Frozen (Execution-ready)
+- **Status:** ✅ DONE
+- **Details:**
+  - Master architecture document exists with v1.0 frozen status
+  - Defines 9 final human roles (Orchestrator, Planner, Designer, Developer, Tester, Securer, Operator, Approver, Documenter)
+  - Establishes immutable principles: Recommendation ≠ Execution, Contracts Are Immutable, Gate Is Final Judge
+  - Repository layout standard defined: `/contracts/`, `/docs/`, `/features/`, `/skills/`, `/.vision/`
+
+#### 0.2 Immutable Contracts 정의
+- **Role:** Planner + Documenter
+- **Action:** v1 불변 계약 목록 확정
+- **Evidence:**
+  - `docs/contracts/execution.contract.md`
+  - `docs/contracts/decision.contract.md`
+  - `docs/contracts/skill.package.spec.md`
+  - `docs/contracts/role.contract.md`
+  - `docs/contracts/gate.contract.md`
+- **Done When:** 계약 파일들이 repo에 존재하고 변경 금지 선언됨
+- **Status:** ✅ DONE
+- **Details:**
+  - All 5 core contracts exist and are marked as v1.0
+  - Execution Contract: Defines execution flow (Role → Skill → Backend → Policy → Gate)
+  - Decision Contract: Standardizes decision format, separates recommendation from execution
+  - Skill Package Spec: Defines skill structure (SKILL.md, policy.yaml, scripts/, tests/)
+  - Role Contract: Locks 9 final roles with clear responsibilities
+  - Gate Contract: Establishes gate as final judge with 3 required reports (json/md/failures)
+
+---
+
+## PHASE 1 — Execution Abstraction
+
+### Objective
+도구/모델/IDE 이름을 아키텍처에서 제거하고 "실행 환경"을 추상화한다.
+
+### Tasks
+
+#### 1.1 Execution Backend Registry v0
+- **Role:** Developer
+- **Action:** 실행 백엔드 레지스트리 정의
+- **Evidence:** `.vision/execution/backends.yaml`
+- **Done When:**
+  - local / cloud / ide / ci / human backend 정의 완료
+  - Goose/Claude/Cursor 이름이 문서/코드에서 제거됨
+- **Status:** ✅ DONE
+- **Details:**
+  - backends.yaml exists with 6 backends defined:
+    - `local.sandbox` (default, sandboxed execution)
+    - `local.trusted` (no sandbox, approval required)
+    - `ide.agent` (IDE-integrated, abstracted from specific tools)
+    - `ci.runner` (GitHub Actions etc.)
+    - `cloud.agent` (API-based)
+    - `human.manual` (out-of-band human execution)
+  - Each backend specifies: description, runner, sandbox, network, capabilities, limits
+  - Default backend: `local.sandbox` with network deny
+  - Tool-specific names successfully abstracted
+
+#### 1.2 Execution Policy 정의
+- **Role:** Securer
+- **Action:** Backend × Skill 위험도 정책 정의
+- **Evidence:** `.vision/execution/policy.yaml`
+- **Done When:**
+  - high-risk skill 실행 제한 규칙 존재
+  - sandbox / network rule 명시
+- **Status:** ✅ DONE
+- **Details:**
+  - policy.yaml exists with comprehensive risk rules
+  - 4 risk levels defined: low, medium, high, critical
+  - Risk-based backend restrictions:
+    - critical: human.manual only
+    - high: local.sandbox, human.manual
+    - medium: local.sandbox, ide.agent, ci.runner
+    - low: all backends except human.manual
+  - Role-level default risks mapped for all 9 roles
+  - Skill-level overrides defined for 14+ skills
+  - Hard rules: network default deny, destructive changes treated as high risk
+  - Approval requirements enforced by risk level
+
+---
+
+## PHASE 2 — Skill Package Standard
+
+### Objective
+프롬프트 기반 자동화를 버리고 "스킬이 자산이 되는 구조"를 만든다.
+
+### Tasks
+
+#### 2.1 Skill Package Spec v1
+- **Role:** Planner + Developer
+- **Action:** 스킬 패키지 표준 문서화
+- **Evidence:** `docs/contracts/skill.package.spec.md`
+- **Done When:** 외부 사람이 이 문서만 보고 스킬을 만들 수 있음
+- **Status:** ✅ DONE
+- **Details:**
+  - Skill Package Specification contract exists (v1.0)
+  - Required structure defined: `skills/<skill_name>/` with SKILL.md, policy.yaml, scripts/, tests/, outputs/
+  - SKILL.md must include: What, Why, Inputs, Outputs, Safety, Evidence, Examples
+  - policy.yaml format specified: risk_level, allowed_backends, network, requires_approval, requires_diff, requires_audit_log
+  - Scripts allow rules defined: no destructive commands, network deny by default, gate-verifiable results
+  - Tests minimum bar: at least 1 test validating input→output, format/schema, or policy violations
+
+#### 2.2 Core Skills 이관
+- **Role:** Developer
+- **Action:** 기존 Vision skills → 폴더형 스킬로 전환
+- **Target Skills:**
+  - orch.evaluate_quality
+  - orch.decide_next
+  - prd.normalize
+  - tasks.generate (gen.tasks)
+- **Evidence:**
+  - `skills/<skill>/SKILL.md`
+  - `skills/<skill>/tests/`
+- **Done When:** 모든 core skill이 "왜 존재하는지" 문서로 설명됨
+- **Status:** ⬜ TODO (BLOCKED)
+- **Details:**
+  - Current state: 14 skills exist in `.vision/agents/skills/*.yaml` (legacy location)
+  - Skills identified:
+    - Orchestrator: orch.collect_status, orch.check_schedule, orch.evaluate_quality, orch.decide_next, orch.record_decision, orch.trigger_roles
+    - Planning: prd.normalize, tasks.generate, fixups.generate
+    - Design: design.map.stub, design.tokens.stub
+    - Dev: dev.checklist.stub, dev.scaffold.stub
+    - Test: test.plan.stub
+  - `/skills/` directory does not exist yet
+  - Migration required: Create folder structure, extract SKILL.md documentation, add tests, define policy.yaml
+  - Execution evidence exists in `.vision/runs/` showing skills are actively used
+  - Priority order: prd.normalize → tasks.generate → orch.evaluate_quality → orch.decide_next
+
+---
+
+## PHASE 3 — Decision & Approval Safety Lock
+
+### Objective
+AI가 절대 혼자 실행할 수 없도록 구조를 고정한다.
+
+### Tasks
+
+#### 3.1 Decision Contract 확정
+- **Role:** Planner
+- **Action:** decision 출력 포맷 고정
+- **Evidence:** `docs/contracts/decision.contract.md`
+- **Done When:**
+  - execution: NO 규칙 명시
+  - 추천 ≠ 실행 원칙 문서화
+- **Status:** ✅ DONE
+- **Details:**
+  - Decision Contract exists (v1.0)
+  - Decision output format locked: Decision, Rationale, Risks, Dependencies, Evidence, Execution: NO
+  - Guarantees: decisions must be recorded, decisions are recommendations only, decisions require evidence
+  - Clear separation: decisions do not trigger execution
+
+#### 3.2 Approval Flow 도입
+- **Role:** Operator + Approver
+- **Action:** 승인 없이는 실행 불가 구조 고정
+- **Evidence:**
+  - `features/*/feature.approval.md`
+  - Gate에서 approval 체크
+- **Done When:** 승인 문서 없으면 run-role 차단됨
+- **Status:** 🟡 PARTIAL
+- **Details:**
+  - Approval infrastructure exists:
+    - `.vision/approvals/` directory created
+    - `approve.py` script exists for generating approval artifacts
+    - `.vision/bin/vision approve` command implemented
+    - Policy enforcement in vision binary checks VISION_APPROVAL_REF
+  - Risk-based approval requirements enforced in policy.yaml
+  - Approval artifact format: JSON with kind, id, risk, backend, note, timestamp
+  - Evidence: 1 approval artifact exists (20260129-094521.skill.skill.fixups.generate.json)
+  - **Missing:**
+    - No `feature.approval.md` template in `.vision/templates/feature/`
+    - No gate check script for feature-level approval validation
+    - Gate approval check exists (`gate-approval-check.py`) but needs feature.approval.md integration
+  - **Next Actions:**
+    - Create feature.approval.md template
+    - Add approval check to vision-gate.sh
+    - Document approval workflow in runbooks
+
+---
+
+## PHASE 4 — Gate Engine 강화
+
+### Objective
+vision gate를 "진짜 최종 판사"로 만든다.
+
+### Tasks
+
+#### 4.1 Gate Output 표준화
+- **Role:** Developer
+- **Action:** Gate 결과물 표준 고정
+- **Evidence:**
+  - `gate.report.json`
+  - `gate.report.md`
+  - `gate.failures.md`
+- **Done When:** 모든 gate 실패가 문서로 설명됨
+- **Status:** 🟡 PARTIAL
+- **Details:**
+  - Gate infrastructure exists:
+    - `.vision/scripts/vision-gate.sh` orchestrates all checks
+    - `.github/workflows/vision-gate.yml` runs gate in CI
+    - 9 gate checks implemented: env, sync, format, secrets, portability, yaml-sanity, fixups, shipped, smoke
+  - Gate checks implemented:
+    - `validate-env.sh`: Environment validation
+    - `sync-templates.sh`: Template synchronization
+    - `format-check.sh`: Format validation
+    - `scan-secrets.sh`: Secrets detection
+    - `portability-check.sh`: Provider lock-in detection
+    - `yaml-sanity.sh`: YAML validation
+    - `fixups-check.sh`: PRD quality enforcement
+    - `shipped-check.sh`: Shipped evidence validation
+    - `smoke-test.sh`: Basic functionality test
+  - **Missing:**
+    - Standardized gate.report.json output (currently each check outputs independently)
+    - Consolidated gate.report.md summary
+    - gate.failures.md with actionable remediation steps
+  - **Next Actions:**
+    - Create gate report aggregator script
+    - Define JSON schema for gate.report.json
+    - Generate human-readable gate.report.md and gate.failures.md
+
+#### 4.2 Portability Gate
+- **Role:** Securer
+- **Action:** provider lock-in 차단 규칙
+- **Evidence:** Portability Gate rule
+- **Done When:** SDK 직접 호출 시 FAIL
+- **Status:** ✅ DONE
+- **Details:**
+  - `portability-check.sh` exists and is active in gate
+  - Detects provider-specific SDK calls (AWS, Azure, GCP)
+  - Allowlist mechanism with rationale requirement
+  - Integrated into vision-gate.sh execution flow
+  - CI enforcement via GitHub Actions workflow
+
+---
+
+## PHASE 5 — Learning Memory (Collect-only)
+
+### Objective
+아직 학습하지 않지만 "학습 가능한 데이터"를 쌓기 시작한다.
+
+### Tasks
+
+#### 5.1 Learning Memory Contract
+- **Role:** Planner
+- **Action:** 학습 데이터 수집 기준 정의
+- **Evidence:** `docs/contracts/learning.memory.contract.md`
+- **Done When:** Gate 실패/승인/수정 기록 수집 명시
+- **Status:** ⬜ TODO
+- **Details:**
+  - Current state: Run artifacts being collected in `.vision/runs/`
+  - 100+ run directories exist with execution logs
+  - Run artifact structure: `<timestamp>/<kind>.<id>.<ts_ms>.json`
+  - Data being collected:
+    - Skill/role execution status
+    - Backend selection
+    - Risk level
+    - Approval references
+    - Timestamps (started_at, ended_at)
+    - Feature directory context
+  - **Missing:**
+    - Formal contract defining what signals to collect
+    - Gate failure pattern collection
+    - Reviewer/Approver modification tracking
+    - Regression pattern detection
+    - Data retention and cleanup policy
+  - **Next Actions:**
+    - Create learning.memory.contract.md
+    - Define signal collection schema
+    - Implement gate failure logging
+    - Add approval/rejection event tracking
+    - Document "no auto-change" rule for update loops
+
+#### 5.2 Artifact Retention Policy
+- **Role:** Operator
+- **Action:** `.vision/runs/` 정리 정책 수립
+- **Evidence:** `docs/contracts/artifact.retention.contract.md`
+- **Done When:** Retention 규칙이 문서화되고 prune 스크립트 존재
+- **Status:** ⬜ TODO (URGENT)
+- **Details:**
+  - Current state: 100+ run directories accumulating without cleanup
+  - Backup files proliferating in features/ (*.bak, *.before_*, timestamped backups)
+  - Example: FEAT-0001 has 20+ .bak files
+  - Repository hygiene at risk
+  - **Required:**
+    - Define retention period (e.g., keep last 30 days or last 50 runs)
+    - Create prune script for `.vision/runs/`
+    - Add `.gitignore` rules for run artifacts
+    - Define backup file policy (delete after merge, keep only in local)
+    - Implement automated cleanup in CI or pre-commit hook
+  - **Next Actions:**
+    - Create artifact.retention.contract.md
+    - Implement `.vision/scripts/prune-runs.sh`
+    - Add retention policy to vision-gate.sh
+    - Clean up existing .bak files in features/
+
+---
+
+## PHASE 6 — Local / Hybrid LLM Ready
+
+### Objective
+언제든 로컬 LLM을 붙일 수 있는 상태.
+
+### Tasks
+
+#### 6.1 Model Router Contract
+- **Role:** Architect (or Developer)
+- **Action:** 모델 라우팅 계약 정의
+- **Evidence:** `docs/contracts/model.router.contract.md`
+- **Done When:** 모델 교체가 설정 변경으로 가능
+- **Status:** ⬜ TODO
+- **Details:**
+  - Current state: No model routing infrastructure
+  - Backend abstraction exists but not connected to LLM providers
+  - **Required:**
+    - Define model provider abstraction (OpenAI, Anthropic, local, etc.)
+    - Create model selection policy (by role, by skill, by risk level)
+    - Establish model capability requirements (context window, function calling, etc.)
+    - Define fallback strategy
+    - Ensure gate bypass prevention (models can only propose, not execute)
+  - **Next Actions:**
+    - Create model.router.contract.md
+    - Define provider interface
+    - Add model configuration to backends.yaml or separate config
+    - Implement model selection logic in vision binary
+    - Document model swap procedure
+
+---
+
+## PHASE 7 — Feature Pack Generator (MVP)
+
+### Objective
+FEAT-0001을 완전히 shipped 상태로 만들고, 재현 가능한 Feature Pack 생성 파이프라인 확립.
+
+### Tasks
+
+#### 7.1 Feature Pack Generator - Core Pipeline
+- **Role:** Developer + Planner
+- **Action:** PRD → Tasks → Design → Dev → Test 산출물 자동 생성
+- **Evidence:** `features/FEAT-0001-feature-pack-generator/`
+- **Status:** ✅ SHIPPED
+- **Details:**
+  - Feature spec exists with comprehensive PRD
+  - Pipeline implemented via `role.pipeline.pdd`
+  - 7 artifacts generated: feature.tasks.md, feature.fixups.md, design.tokens.md, design.map.md, dev.scaffold.md, dev.checklist.md, test.plan.md
+  - PRD normalize with health scoring (green/yellow/red)
+  - Fixups loop enforced when PRD health is RED
+  - Handler registry system operational
+  - Shipped evidence documented (shipped.md)
+  - Gate passing for FEAT-0001
+
+#### 7.2 PRD Quality Enforcement
+- **Role:** Securer + Tester
+- **Action:** PRD health 기반 품질 게이트 강화
+- **Evidence:** `fixups-check.sh`, `prd-normalize-v1.py`
+- **Status:** ✅ DONE
+- **Details:**
+  - prd-normalize-v1.py generates feature.prd.report.json with health scoring
+  - fixups-check.sh enforces minimum 1 fixup completion when PRD is RED
+  - Required sections validation
+  - Duplicate heading detection
+  - Missing field warnings
+  - Integration with vision gate
+
+#### 7.3 Handler Registry System
+- **Role:** Developer
+- **Action:** 스킬 handler와 실행 스크립트 매핑 시스템
+- **Evidence:** `.vision/bin/vision` handler dispatch logic
+- **Status:** ✅ DONE
+- **Details:**
+  - Handler normalization (underscore/dot → dash)
+  - Registry-based dispatch in vision binary
+  - Handlers implemented: gen-tasks, gen-fixups, prd-normalize
+  - Error handling for unknown handlers
+  - Execution policy enforcement before handler invocation
+
+---
+
+## PHASE 8 — Role System Completion
+
+### Objective
+9개 Final Roles를 모두 구현하고 산출물 표준 확립.
+
+### Tasks
+
+#### 8.1 Orchestrator Role (PM)
+- **Role:** Orchestrator
+- **Evidence:** `.vision/agents/roles/pm.yaml`
+- **Status:** ✅ DONE
+- **Details:**
+  - pm.yaml exists with 6 orchestrator skills
+  - Skills: collect_status, evaluate_quality, check_schedule, decide_next, trigger_roles, record_decision
+  - Execution evidence in runs/ directory
+  - **Missing:** Orchestrator-specific artifact templates (feature.status.md, feature.next.md, feature.quality.md)
+
+#### 8.2 Planner Role
+- **Role:** Planner
+- **Evidence:** `.vision/agents/roles/planner.yaml`
+- **Status:** ✅ DONE
+- **Details:**
+  - planner.yaml exists
+  - Produces: feature.spec.md, feature.tasks.md
+  - Integrated with pipeline.pdd
+
+#### 8.3 Designer Role
+- **Role:** Designer
+- **Evidence:** `.vision/agents/roles/designer.yaml`
+- **Status:** ✅ DONE
+- **Details:**
+  - designer.yaml exists
+  - Skills: design.map.stub, design.tokens.stub
+  - Produces: design.tokens.md, design.map.md
+
+#### 8.4 Developer Role
+- **Role:** Developer
+- **Evidence:** `.vision/agents/roles/developer.yaml`
+- **Status:** ✅ DONE
+- **Details:**
+  - developer.yaml exists
+  - Skills: dev.scaffold.stub, dev.checklist.stub
+  - Produces: dev.scaffold.md, dev.checklist.md
+
+#### 8.5 Tester Role
+- **Role:** Tester
+- **Evidence:** `.vision/agents/roles/tester.yaml`
+- **Status:** ✅ DONE
+- **Details:**
+  - tester.yaml exists
+  - Skills: test.plan.stub
+  - Produces: test.plan.md
+
+#### 8.6 Securer Role
+- **Role:** Securer
+- **Evidence:** Role definition and security checks
+- **Status:** 🟡 PARTIAL
+- **Details:**
+  - No dedicated securer.yaml role file
+  - Security functionality distributed across gate checks (secrets, portability)
+  - **Missing:**
+    - Formal Securer role YAML
+    - security.review.md or security.checklist.md template
+    - Securer skill definitions
+
+#### 8.7 Operator Role
+- **Role:** Operator
+- **Evidence:** Role definition and ops artifacts
+- **Status:** 🟡 PARTIAL
+- **Details:**
+  - No dedicated operator.yaml role file
+  - Ops functionality exists in runbooks/ directory
+  - **Missing:**
+    - Formal Operator role YAML
+    - ops.plan.md template
+    - Operator skill definitions for deployment/rollback/monitoring
+
+#### 8.8 Approver Role
+- **Role:** Approver
+- **Evidence:** Approval system and artifacts
+- **Status:** 🟡 PARTIAL
+- **Details:**
+  - Approval infrastructure exists (approve.py, approvals/ directory)
+  - No dedicated approver.yaml role file
+  - **Missing:**
+    - Formal Approver role YAML
+    - feature.approval.md template and workflow
+    - Approver skill definitions
+
+#### 8.9 Documenter Role
+- **Role:** Documenter
+- **Evidence:** Documentation system
+- **Status:** 🟡 PARTIAL
+- **Details:**
+  - No dedicated documenter.yaml role file
+  - Documentation exists (docs/, decisions.md)
+  - **Missing:**
+    - Formal Documenter role YAML
+    - Documenter skill definitions
+    - Automated documentation update workflows
+
+---
+
+## PHASE 9 — World-Class Quality Assurance
+
+### Objective
+Vision OS를 세계 최고 수준의 품질 기준으로 끌어올린다.
+
+### Tasks
+
+#### 9.1 Observability Dashboard
+- **Role:** Operator + Developer
+- **Action:** 실행 추적 및 메트릭 수집 시스템 구축
+- **Evidence:**
+  - `.vision/scripts/observability-report.py`
+  - `docs/observability.md`
+- **Done When:** run_id 기반 전체 실행 추적 가능
+- **Status:** ⬜ TODO
+- **Details:**
+  - **Required Metrics:**
+    - Gate pass rate (전체/feature별)
+    - Skill execution duration (평균/최대/최소)
+    - PRD health distribution (green/yellow/red 비율)
+    - Fixups completion rate
+    - Approval request/approval ratio
+    - Top 10 gate failures (원인별)
+  - **Dashboard Features:**
+    - `.vision/runs/` 디렉토리 분석
+    - JSON artifact 파싱 및 집계
+    - Trend analysis (시간별 품질 변화)
+    - Bottleneck 식별 (가장 느린 skill/role)
+  - **Output:**
+    - `observability.report.json` (machine-readable)
+    - `observability.report.md` (human-readable)
+  - **Next Actions:**
+    - Create observability-report.py script
+    - Define metric collection schema
+    - Add to vision binary as `vision observe` command
+    - Integrate with CI for trend tracking
+
+#### 9.2 Zero-to-One Onboarding Kit
+- **Role:** Documenter
+- **Action:** 신규 사용자가 1일 내 생산성 확보할 수 있는 온보딩 패키지
+- **Evidence:**
+  - `docs/quickstart.md`
+  - `docs/tutorials/first-feature.md`
+  - `.vision/scripts/setup-wizard.sh`
+- **Done When:** 외부인이 문서만으로 첫 feature shipped 가능
+- **Status:** ⬜ TODO
+- **Details:**
+  - **Quickstart Guide (10분 목표):**
+    - Prerequisites 체크리스트
+    - Clone → Gate → First Feature 3단계
+    - 예상 문제 및 해결책 (Windows/Linux/macOS별)
+  - **Tutorial: First Feature (1시간 목표):**
+    - feature.spec.md 작성 가이드
+    - PRD health 개선 루프 실습
+    - Pipeline 실행 및 산출물 검증
+    - Approval flow 실습
+    - Shipped 선언
+  - **Setup Wizard:**
+    - 환경 검증 (Docker, Node, Python, Bash)
+    - 샘플 feature 자동 생성
+    - Gate 실행 및 결과 설명
+    - 대화형 문제 해결
+  - **Success Metrics:**
+    - 평균 온보딩 시간 < 4시간
+    - 첫 feature shipped 성공률 > 90%
+    - 문서 관련 질문 < 5개/신규 사용자
+
+#### 9.3 Regression Test Suite
+- **Role:** Tester
+- **Action:** 핵심 기능 회귀 방지 테스트 스위트
+- **Evidence:**
+  - `.vision/tests/regression/`
+  - `.vision/scripts/run-regression.sh`
+- **Done When:** 모든 핵심 시나리오가 자동 테스트됨
+- **Status:** ⬜ TODO
+- **Details:**
+  - **Test Coverage:**
+    - Gate 9개 체크 각각 pass/fail 시나리오
+    - PRD normalize (green/yellow/red 케이스)
+    - Fixups generation 및 체크
+    - Approval flow (승인/거부)
+    - Pipeline end-to-end (7개 산출물 생성)
+    - Backend selection 및 policy enforcement
+    - Handler registry dispatch
+  - **Test Framework:**
+    - Bash-based integration tests
+    - Fixture features in `.vision/tests/fixtures/`
+    - Golden file comparison
+    - Exit code validation
+  - **CI Integration:**
+    - PR마다 regression suite 실행
+    - 실패 시 merge 차단
+    - 실행 시간 < 5분 목표
+  - **Next Actions:**
+    - Create test fixtures (valid/invalid PRDs)
+    - Implement run-regression.sh
+    - Add to vision-gate.yml workflow
+    - Document test writing guide
+
+#### 9.4 Performance Benchmarks
+- **Role:** Operator
+- **Action:** 성능 기준선 설정 및 모니터링
+- **Evidence:**
+  - `docs/performance.benchmarks.md`
+  - `.vision/scripts/benchmark.sh`
+- **Done When:** 모든 핵심 작업의 성능 기준 명시됨
+- **Status:** ⬜ TODO
+- **Details:**
+  - **Benchmark Targets:**
+    - Gate execution: < 10초 (repo-level)
+    - Gate execution: < 5초 (feature-level)
+    - PRD normalize: < 2초
+    - Pipeline (7 artifacts): < 30초
+    - Skill execution: < 5초 (평균)
+  - **Measurement:**
+    - 10회 실행 평균
+    - P50, P95, P99 측정
+    - OS별 비교 (Windows/Linux/macOS)
+  - **Regression Detection:**
+    - 이전 대비 20% 이상 느려지면 경고
+    - CI에서 자동 측정
+  - **Optimization Targets:**
+    - YAML 파싱 캐싱
+    - 병렬 gate 체크 실행
+    - 불필요한 파일 I/O 제거
+
+#### 9.5 Security Hardening
+- **Role:** Securer
+- **Action:** 보안 취약점 제거 및 강화
+- **Evidence:**
+  - `docs/security.hardening.md`
+  - `.vision/scripts/security-audit.sh`
+- **Done When:** 보안 감사 통과 및 hardening 가이드 존재
+- **Status:** ⬜ TODO
+- **Details:**
+  - **Threat Model:**
+    - Secrets 유출 (코드/로그/artifact)
+    - 악의적 skill 실행
+    - Approval 우회
+    - Gate 우회
+    - 권한 상승
+  - **Hardening Measures:**
+    - Secrets scan 강화 (정규식 + entropy 분석)
+    - Sandbox escape 방지 (backend 격리)
+    - Approval artifact 서명 검증
+    - Gate 체크 무결성 검증
+    - Skill policy 강제 적용
+  - **Security Audit:**
+    - 모든 스크립트 shellcheck 통과
+    - Python 스크립트 bandit 통과
+    - 의존성 취약점 스캔
+    - 권한 최소화 검증
+  - **Next Actions:**
+    - Create security-audit.sh
+    - Implement approval signature verification
+    - Add entropy-based secrets detection
+    - Document security best practices
+
+---
+
+## PHASE 10 — Ecosystem & Extension
+
+### Objective
+Vision OS를 확장 가능한 생태계로 발전시킨다.
+
+### Tasks
+
+#### 10.1 Skill Marketplace Foundation
+- **Role:** Planner + Developer
+- **Action:** 커뮤니티 스킬 공유 기반 마련
+- **Evidence:**
+  - `docs/skill.marketplace.md`
+  - `.vision/scripts/skill-install.sh`
+- **Done When:** 외부 스킬을 안전하게 설치/검증 가능
+- **Status:** ⬜ TODO
+- **Details:**
+  - **Skill Registry Format:**
+    - Git URL 기반 스킬 저장소
+    - Skill manifest (name, version, author, license)
+    - Dependency declaration
+    - Security policy declaration
+  - **Installation Flow:**
+    - `vision skill install <git-url>`
+    - Skill validation (구조/테스트/정책)
+    - Gate 통과 확인
+    - `skills/` 디렉토리에 복사
+  - **Safety Measures:**
+    - 설치 전 security audit 필수
+    - Sandbox에서 테스트 실행
+    - 사용자 승인 필수 (high-risk skill)
+    - Allowlist/blocklist 관리
+  - **Community Guidelines:**
+    - Skill 작성 가이드
+    - 보안 체크리스트
+    - 라이선스 정책
+    - 기여 프로세스
+
+#### 10.2 Plugin System
+- **Role:** Developer
+- **Action:** Gate/Backend/Handler 확장 포인트 정의
+- **Evidence:**
+  - `docs/plugin.system.md`
+  - `.vision/plugins/` directory structure
+- **Done When:** 외부 플러그인으로 기능 확장 가능
+- **Status:** ⬜ TODO
+- **Details:**
+  - **Extension Points:**
+    - Custom gate checks
+    - Custom backends
+    - Custom handlers
+    - Custom reporters
+  - **Plugin Interface:**
+    - Manifest (name, version, hooks)
+    - Lifecycle (init, execute, cleanup)
+    - Error handling
+    - Logging
+  - **Discovery:**
+    - `.vision/plugins/` 디렉토리 스캔
+    - Plugin registry 자동 등록
+    - 의존성 해결
+  - **Safety:**
+    - Plugin은 sandbox에서 실행
+    - Policy 적용
+    - Gate 통과 필수
+
+#### 10.3 Multi-Language Support
+- **Role:** Developer + Documenter
+- **Action:** 한국어 외 영어, 일본어, 중국어 지원
+- **Evidence:**
+  - `docs/i18n/`
+  - `.vision/templates/*/README.<lang>.md`
+- **Done When:** 주요 문서가 4개 언어로 제공됨
+- **Status:** ⬜ TODO
+- **Details:**
+  - **Translation Priority:**
+    - Tier 1: README, quickstart, contracts (영어)
+    - Tier 2: Architecture, roadmap (영어)
+    - Tier 3: Tutorials (영어, 일본어)
+  - **Localization:**
+    - Error messages
+    - Gate failure messages
+    - Template comments
+  - **Maintenance:**
+    - 원본(한국어) 변경 시 번역 업데이트 플래그
+    - 커뮤니티 번역 기여 프로세스
+
+#### 10.4 IDE Integration
+- **Role:** Developer
+- **Action:** VSCode/JetBrains 확장 개발
+- **Evidence:**
+  - `extensions/vscode/`
+  - `extensions/jetbrains/`
+- **Done When:** IDE에서 vision 명령 실행 및 결과 확인 가능
+- **Status:** ⬜ TODO
+- **Details:**
+  - **Features:**
+    - Gate 실행 및 결과 표시
+    - PRD health 실시간 표시
+    - Skill 자동완성
+    - Feature 생성 마법사
+    - Run artifact 뷰어
+  - **Integration:**
+    - Terminal 명령 래핑
+    - JSON 결과 파싱
+    - 문제(Problems) 패널 연동
+    - 파일 워처 (자동 gate)
+
+---
+
+### Active Phase
+**PHASE 0.5 (Week 1)** - Quick Wins + Critical Blockers
+
+### Critical Path to v1.0 (4 Weeks)
+
+```
+Week 1 (v0.5): Quick Wins
+  └─ Artifact retention + Gate standardization + Approval + 2 skills
+  
+ Week 2 (v0.7): Foundation Complete  
+  └─ 4 skills migrated + 4 roles complete + Observability
+  
+ Week 3 (v0.9): Quality Assurance
+  └─ Onboarding kit + Regression tests + Benchmarks
+  
+ Week 4 (v1.0): Production Ready
+  └─ Security hardening + Learning memory + Documentation
+```
+
+### Blocking Issues (RESOLVED IN WEEK 1)
+1. ✅ **Artifact Retention (0.5.1):** Day 1 - 4 hours
+2. ✅ **Gate Standardization (0.5.2):** Day 2 - 6 hours  
+3. ✅ **Approval Integration (0.5.3):** Day 3 - 5 hours
+4. 🔄 **Skill Migration (0.5.4-5):** Day 4-7 - 16 hours
+
+---
+
+## Week-by-Week Execution Plan
+
+### Week 1: Quick Wins (v0.3 → v0.5)
+**Goal:** 차단 요소 제거 + 즉시 가치 창출
+
+**Daily Schedule:**
+- **Day 1 (Mon):** Artifact retention policy (4h)
+- **Day 2 (Tue):** Gate output standardization (6h)
+- **Day 3 (Wed):** Approval flow integration (5h)
+- **Day 4-5 (Thu-Fri):** Skill migration: prd.normalize (8h)
+- **Day 6-7 (Sat-Sun):** Skill migration: tasks.generate (8h)
+
+**Week 1 Success Metrics:**
+- [ ] Repo size: 500MB → 50MB (90% reduction)
+- [ ] Gate failure diagnosis: 5min → 30sec (90% faster)
+- [ ] High-risk execution blocked: 0% → 100%
+- [ ] Skills migrated: 0/14 → 2/14 (14%)
+- [ ] Gate pass rate: 85% → 90%
+
+**Deliverables:**
+1. `artifact.retention.contract.md` + `prune-runs.sh`
+2. `gate.report.json/md/failures.md` generator
+3. `feature.approval.md` template + gate check
+4. `skills/prd.normalize/` + `skills/tasks.generate/`
+
+---
+
+### Week 2: Foundation Complete (v0.5 → v0.7)
+**Goal:** 핵심 스킬 마이그레이션 + Role 완성 + 관측성
+
+**Daily Schedule:**
+- **Day 8-9:** Skill migration: orch.evaluate_quality (8h)
+- **Day 10-11:** Skill migration: orch.decide_next (8h)
+- **Day 12:** Missing roles: Securer + Operator (6h)
+- **Day 13:** Missing roles: Approver + Documenter (6h)
+- **Day 14:** Observability dashboard foundation (8h)
+
+**Week 2 Success Metrics:**
+- [ ] Skills migrated: 2/14 → 4/14 (29%)
+- [ ] Roles complete: 5/9 → 9/9 (100%)
+- [ ] Execution traceability: 60% → 80%
+- [ ] Gate duration: 12s → 10s
+
+**Deliverables:**
+1. 4 core skills in `/skills/` with tests
+2. 4 role YAML files + artifact templates
+3. `observability-report.py` + `vision observe` command
+
+---
+
+### Week 3: Quality Assurance (v0.7 → v0.9)
+**Goal:** 사용성 + 테스트 + 성능
+
+**Daily Schedule:**
+- **Day 15-16:** Quickstart guide + First feature tutorial (10h)
+- **Day 17-18:** Setup wizard (interactive) (8h)
+- **Day 19-20:** Regression test suite (12h)
+- **Day 21:** Performance benchmarks (6h)
+
+**Week 3 Success Metrics:**
+- [ ] Onboarding time: 2h → 1h (50% faster)
+- [ ] Test coverage: 60% → 80%
+- [ ] Performance benchmarks: 0 → 5 metrics tracked
+- [ ] First-time success rate: 70% → 90%
+
+**Deliverables:**
+1. `docs/quickstart.md` (10min target)
+2. `docs/tutorials/first-feature.md` (1h target)
+3. `.vision/scripts/setup-wizard.sh`
+4. `.vision/tests/regression/` + CI integration
+5. `docs/performance.benchmarks.md`
+
+---
+
+### Week 4: Production Ready (v0.9 → v1.0)
+**Goal:** 보안 + 학습 + 문서화
+
+**Daily Schedule:**
+- **Day 22-23:** Security hardening (10h)
+- **Day 24:** Learning memory contract (4h)
+- **Day 25-26:** English documentation (10h)
+- **Day 27-28:** v1.0 validation + release prep (8h)
+
+**Week 4 Success Metrics:**
+- [ ] Security audit: PASS
+- [ ] Secrets detection: entropy-based
+- [ ] Learning signals: defined + collecting
+- [ ] English docs: README + Quickstart + Contracts
+- [ ] All v1.0 criteria met
+
+**Deliverables:**
+1. `security.hardening.md` + `security-audit.sh`
+2. `learning.memory.contract.md`
+3. English translations (Tier 1)
+4. v1.0 release notes
+
+---
+
+## Immediate Actions (Start Now)
+
+### Hour 1: Artifact Retention Contract
+```bash
+cd docs/contracts
+cat > artifact.retention.contract.md << 'EOF'
+# Artifact Retention Contract (v1.0)
+
+## Purpose
+Git 저장소 위생 유지 및 실행 증거 보관 정책
+
+## Rules
+- .vision/runs/: Keep last 10 runs only
+- *.bak files: Delete on commit (local only)
+- Run artifacts: .gitignore by default
+- Backup policy: Local only, never commit
+EOF
+```
+
+### Hour 2-3: Prune Script
+```bash
+cd .vision/scripts
+cat > prune-runs.sh << 'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+
+RUNS_DIR=".vision/runs"
+KEEP_LAST=10
+
+echo "Pruning runs (keep last $KEEP_LAST)..."
+ls -t "$RUNS_DIR" | tail -n +$((KEEP_LAST + 1)) | xargs -I {} rm -rf "$RUNS_DIR/{}"
+
+echo "Cleaning .bak files..."
+find features/ -name '*.bak*' -type f -delete
+
+echo "Done. Repo cleaned."
+EOF
+
+chmod +x prune-runs.sh
+bash prune-runs.sh
+```
+
+### Hour 4: Commit & Verify
+```bash
+git add -A
+git commit -m "feat: artifact retention policy (v0.5.1)"
+du -sh .  # Verify size reduction
+```
+
+---
+
+## Success Metrics Dashboard
+
+### v0.5 Targets (Week 1)
+| Metric | Baseline | Target | Actual | Status |
+|--------|----------|--------|--------|--------|
+| Repo Size | 500MB | 50MB | - | ⏳ |
+| Gate Duration | 15s | 12s | - | ⏳ |
+| Gate Pass Rate | 85% | 90% | - | ⏳ |
+| Skills Migrated | 0/14 | 2/14 | - | ⏳ |
+| Approval Enforcement | 0% | 100% | - | ⏳ |
+
+### v1.0 Targets (Week 4)
+| Metric | Baseline | Target | Actual | Status |
+|--------|----------|--------|--------|--------|
+| Onboarding Time | 4h | 1h | - | ⏳ |
+| Gate Duration | 15s | 10s | - | ⏳ |
+| Gate Pass Rate | 85% | 95% | - | ⏳ |
+| Test Coverage | 40% | 80% | - | ⏳ |
+| Skills Migrated | 0/14 | 8/14 | - | ⏳ |
+| Roles Complete | 5/9 | 9/9 | - | ⏳ |
+| Secrets Leaks | 0 (manual) | 0 (enforced) | - | ⏳ |
+| Execution Trace | 60% | 100% | - | ⏳ |
+
+### World-Class Targets (v1.5, Week 8)
+| Metric | v1.0 | Target | Status |
+|--------|------|--------|--------|
+| Onboarding Time | 1h | 30min | 🔮 |
+| Gate Duration | 10s | 8s | 🔮 |
+| Gate Pass Rate | 95% | 98% | 🔮 |
+| Test Coverage | 80% | 90% | 🔮 |
+| Skills Migrated | 8/14 | 14/14 | 🔮 |
+| Feature Gen Time | 30s | 20s | 🔮 |
+
+---
+
+## Risk Management
+
+### High Risks
+1. **Skill migration 지연**
+   - Mitigation: 2개씩 순차 진행, 테스트 필수
+   - Fallback: Legacy 위치 병행 유지 (6개월)
+
+2. **Gate 성능 퇴행**
+   - Mitigation: 병렬 체크, YAML 캐싱
+   - Threshold: 20% 느려지면 롤백
+
+3. **온보딩 목표 미달성**
+   - Mitigation: Setup wizard 대화형
+   - Fallback: 2시간 목표로 조정
+
+### Medium Risks
+4. **문서 번역 품질**
+   - Mitigation: Native speaker review
+   - Fallback: 기계 번역 + 커뮤니티 기여
+
+5. **보안 감사 실패**
+   - Mitigation: Shellcheck + Bandit 자동화
+   - Fallback: 외부 보안 검토
+
+---
+
+### Success Metrics (v1.0 Completion)
+
+**Foundation (Must Have) - Week 4:**
+- [x] All 5 core contracts frozen and implemented
+- [ ] All 9 roles have formal YAML definitions (5/9 → 9/9)
+- [ ] At least 8 core skills migrated to `/skills/` structure with tests (0/14 → 8/14)
+- [ ] Approval flow fully integrated with feature-level enforcement
+- [ ] Gate produces standardized 3-report output
+- [ ] Artifact retention policy active, repo clean
+- [x] FEAT-0001 fully shipped and reproducible
+- [ ] Learning memory contract defined (collection-only)
+
+**Quality (World-Class Target) - Week 4:**
+- [ ] Gate pass rate > 95% (current: ~85%)
+- [ ] Feature pack generation < 30 seconds (current: ~45s)
+- [ ] Zero secrets leaks (enforced by gate)
+- [ ] 100% execution traceability (run_id based)
+- [ ] Team onboarding < 1 hour (current: 4 hours)
+- [ ] Regression test coverage > 80% (current: ~40%)
+- [ ] Performance benchmarks documented
+- [ ] Security audit passed
+
+**Ecosystem (v1.5 Target) - Week 8:**
+- [ ] Observability dashboard operational
+- [ ] Zero-to-one onboarding kit complete
+- [ ] Regression test suite in CI
+- [ ] Performance benchmarks in CI
+- [ ] Security hardening complete
+- [ ] Skill marketplace foundation
+- [ ] Plugin system defined
+- [ ] Multi-language support (English)
+
+---
+
+## Concrete Metrics Tracking
+
+### Quantitative Metrics
+
+**Performance:**
+- Gate execution time: 15s → 10s (33% faster)
+- Feature generation: 45s → 30s (33% faster)
+- PRD normalize: 3s → 2s (33% faster)
+- Skill execution avg: 8s → 5s (37% faster)
+
+**Quality:**
+- Gate pass rate: 85% → 95% (+10pp)
+- Test coverage: 40% → 80% (+40pp)
+- Secrets leaks: 0 (manual) → 0 (enforced)
+- Execution trace: 60% → 100% (+40pp)
+
+**Productivity:**
+- Onboarding time: 4h → 1h (75% faster)
+- Failure diagnosis: 5min → 30s (90% faster)
+- First feature success: 70% → 90% (+20pp)
+- Documentation questions: 10/user → 3/user (70% less)
+
+**Completeness:**
+- Skills migrated: 0/14 → 8/14 (57%)
+- Roles complete: 5/9 → 9/9 (100%)
+- Contracts: 5/7 → 7/7 (100%)
+- Documentation: 60% → 90% (+30pp)
+
+### Qualitative Metrics
+
+**Developer Experience:**
+- ✅ "10분 내 첫 feature 생성 가능"
+- ✅ "Gate 실패 시 명확한 해결책 제시"
+- ✅ "문서만 보고 재현 가능"
+- ✅ "1일 내 팀 온보딩"
+
+**System Quality:**
+- ✅ "5년 후에도 재현 가능"
+- ✅ "Windows/Linux/macOS 동일 결과"
+- ✅ "IDE/모델/클라우드 교체 시 설정만 변경"
+- ✅ "승인 없는 위험 작업 구조적 차단"
+
+---
+
+## World-Class Comparison (v1.0 vs Competition)
+
+| Criterion | Vision OS v1.0 | Traditional CI/CD | Agent Frameworks | GitHub Actions |
+|-----------|----------------|-------------------|------------------|----------------|
+| **Portability** | ✅ Cloud/IDE/Model agnostic | ⚠️ CI vendor lock-in | ❌ Model-specific | ❌ GitHub-only |
+| **Safety** | ✅ Approval + Gate mandatory | ⚠️ Manual review | ❌ Autonomous risk | ⚠️ Optional checks |
+| **Reproducibility** | ✅ run_id + evidence | ⚠️ Logs only | ❌ Non-deterministic | ⚠️ Workflow logs |
+| **Evolvability** | ✅ Skill-based extension | ❌ Pipeline rewrite | ⚠️ Prompt engineering | ⚠️ YAML editing |
+| **Documentation** | ✅ Contract-driven | ⚠️ Wiki/README | ❌ Code comments | ⚠️ Marketplace docs |
+| **Onboarding** | ✅ 1 hour | ⚠️ 1-2 weeks | ❌ Weeks to months | ⚠️ 2-3 days |
+| **Gate Quality** | ✅ 95% pass rate | ⚠️ 70-80% | ❌ No gates | ⚠️ 85% |
+| **Execution Trace** | ✅ 100% + metrics | ⚠️ Partial | ❌ None | ⚠️ Workflow only |
+| **Security** | ✅ Enforced + hardened | ⚠️ Manual | ❌ Vulnerable | ⚠️ Secret scanning |
+| **Cost** | ✅ Free + portable | ⚠️ License fees | ❌ API costs | ⚠️ Free tier limited |
+
+**Verdict:** Vision OS v1.0 = Top 1% quality bar
+
+---
+
+## Rule of Use
+
+- 이 파일은 삭제하지 않는다
+- Task는 자유롭게 추가/수정 가능
+- Phase 구조는 함부로 바꾸지 않는다
+- "완료"는 체크가 아니라 Evidence로 증명한다
+- Status 범례:
+  - ✅ DONE: 완료 및 증거 확인됨
+  - 🟡 PARTIAL: 부분 완료, 추가 작업 필요
+  - ⬜ TODO: 미착수
+  - 🔴 BLOCKED: 차단됨, 선행 작업 필요

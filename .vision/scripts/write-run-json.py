@@ -22,11 +22,12 @@ def main():
     p.add_argument("--feature_dir", default="")
     p.add_argument("--run_id", default="")
     p.add_argument("--parent_run_id", default="")
-    p.add_argument("--status", default="ok")  # ok|fail
+    p.add_argument("--status", default="ok")  # ok|fail|warn|noop
     p.add_argument("--exit_code", default="0")
     p.add_argument("--started_at", default="")
     p.add_argument("--ended_at", default="")
     p.add_argument("--children_json", default="[]")
+    p.add_argument("--meta_json", default="{}")  # <-- NEW
 
     args = p.parse_args()
 
@@ -36,6 +37,13 @@ def main():
             children = []
     except Exception:
         children = []
+
+    try:
+        meta = json.loads(args.meta_json)
+        if not isinstance(meta, dict):
+            meta = {}
+    except Exception:
+        meta = {}
 
     doc = {
         "schema": "vision.run.v1",
@@ -54,6 +62,7 @@ def main():
         "started_at": args.started_at or None,
         "ended_at": args.ended_at or None,
         "children": children,
+        "meta": meta,  # <-- NEW
     }
 
     ensure_dir(args.artifact)

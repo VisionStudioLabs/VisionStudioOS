@@ -1,0 +1,63 @@
+version: v0
+
+defaults:
+  backend: local.sandbox
+  network: deny
+
+backends:
+  local.sandbox:
+    description: Local sandboxed execution (recommended default)
+    runner: shell
+    sandbox: required
+    network: deny
+    capabilities: [read, write, exec, diff, audit]
+    limits:
+      max_runtime_sec: 1800
+      max_output_kb: 2048
+
+  local.trusted:
+    description: Local execution without sandbox (explicit approval required)
+    runner: shell
+    sandbox: none
+    network: deny
+    capabilities: [read, write, exec, diff, audit]
+    limits:
+      max_runtime_sec: 1800
+      max_output_kb: 2048
+
+  ide.agent:
+    description: IDE-integrated agent (Cursor/others abstracted)
+    runner: ide
+    sandbox: managed
+    network: deny
+    capabilities: [read, write, diff, audit]
+    limits:
+      max_runtime_sec: 1200
+      max_output_kb: 1024
+
+  ci.runner:
+    description: CI runner (GitHub Actions etc.)
+    runner: ci
+    sandbox: managed
+    network: deny
+    capabilities: [read, exec, diff, audit]
+    limits:
+      max_runtime_sec: 1200
+      max_output_kb: 2048
+
+  cloud.agent:
+    description: Cloud-based agent (read/write only by default)
+    runner: api
+    sandbox: managed
+    network: deny
+    capabilities: [read, write, diff, audit]
+    limits:
+      max_runtime_sec: 900
+      max_output_kb: 1024
+
+  human.manual:
+    description: Human execution after approval (out-of-band)
+    runner: human
+    sandbox: n/a
+    network: n/a
+    capabilities: [all]

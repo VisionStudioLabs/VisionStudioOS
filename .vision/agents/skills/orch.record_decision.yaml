@@ -1,0 +1,19 @@
+id: skill.orch.record_decision
+name: Orchestration Record Decision
+version: "0.1.0"
+engine: rule-based
+handler: orch.record_decision
+inputs:
+  - feature.status.md
+  - feature.quality.md
+  - feature.schedule.md
+  - feature.next.md
+  - feature.trigger.md
+outputs:
+  - feature.plan.md
+constraints:
+  - append-only: do not delete existing content
+  - do not modify other artifacts
+  - must be human-readable and auditable
+  - never block pipeline execution
+  - must succeed even if inputs are missing

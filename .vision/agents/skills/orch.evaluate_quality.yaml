@@ -1,0 +1,16 @@
+id: skill.orch.evaluate_quality
+name: Orchestration Evaluate Quality (v1)
+version: "0.1.0"
+engine: rule-based
+handler: orch.evaluate_quality
+inputs:
+  - feature.prd.report.json
+  - feature.fixups.md
+  - feature.tasks.md
+outputs:
+  - feature.quality.md
+constraints:
+  - read-only: do not modify existing artifacts except outputs
+  - must succeed even if some inputs are missing
+  - produce a human-readable, auditable decision summary
+  - no external network access

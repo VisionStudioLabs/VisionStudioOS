@@ -1,0 +1,14 @@
+id: skill.orch.trigger_roles
+name: Orchestration Trigger Roles
+version: "0.1.0"
+engine: rule-based
+handler: orch.trigger_roles
+inputs:
+  - feature.next.md
+outputs:
+  - feature.trigger.md
+constraints:
+  - do not run roles in v0 (write trigger intent only)
+  - never call external services
+  - must succeed even if inputs are missing
+  - keep trigger list explicit and minimal

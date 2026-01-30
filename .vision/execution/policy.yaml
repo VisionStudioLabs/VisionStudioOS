@@ -1,0 +1,104 @@
+version: v0
+
+defaults:
+  backend: local.sandbox
+  network: deny
+
+# Risk classes: low / medium / high / critical
+risk_rules:
+  critical:
+    allowed_backends: [human.manual]
+    requires:
+      approval: true
+      audit: true
+      diff: true
+    network: deny
+
+  high:
+    allowed_backends: [local.sandbox, human.manual]
+    requires:
+      approval: true
+      audit: true
+      diff: true
+    network: deny
+
+  medium:
+    allowed_backends: [local.sandbox, ide.agent, ci.runner]
+    requires:
+      approval: false
+      audit: true
+      diff: true
+    network: deny
+
+  low:
+    allowed_backends: [local.sandbox, ide.agent, ci.runner, cloud.agent]
+    requires:
+      approval: false
+      audit: true
+      diff: true
+    network: deny
+
+# Role-level default risk (Vision OS Final Roles 기준)
+roles:
+  Orchestrator:
+    risk: medium
+  Planner:
+    risk: medium
+  Designer:
+    risk: low
+  Developer:
+    risk: high
+  Tester:
+    risk: medium
+  Securer:
+    risk: high
+  Operator:
+    risk: high
+  Approver:
+    risk: critical
+  Documenter:
+    risk: low
+
+# Skill-level overrides
+# - key는 "skill file stem" 기준
+#   예: .vision/agents/skills/prd.normalize.yaml -> prd.normalize
+skills:
+  orch.collect_status:
+    risk: low
+  orch.check_schedule:
+    risk: low
+  orch.evaluate_quality:
+    risk: medium
+  orch.record_decision:
+    risk: medium
+  orch.trigger_roles:
+    risk: high
+  orch.decide_next:
+    risk: medium
+
+  prd.normalize:
+    risk: medium
+  tasks.generate:
+    risk: medium
+  fixups.generate:
+    risk: high
+
+  design.map.stub:
+    risk: low
+  design.tokens.stub:
+    risk: low
+  dev.checklist.stub:
+    risk: low
+  dev.scaffold.stub:
+    risk: medium
+  test.plan.stub:
+    risk: medium
+
+hard_rules:
+  network:
+    default: deny
+    allowlist_required: true
+    rationale_required: true
+
+  destructive_change:
+    treat_as_risk: high

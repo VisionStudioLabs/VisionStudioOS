@@ -31,35 +31,33 @@ __pycache__/
 *.log
 
 # =========================
-# Vision Studio OS (IMPORTANT)
+# Vision Studio OS (CRITICAL)
 # =========================
 
-# Runtime artifacts (절대 커밋 금지)
+# --- Runtime artifacts (절대 커밋 금지) ---
 .vision/runs/
 
-# Generated reports & fixups (실행 결과물)
+# --- Generated reports (자동 생성, 원본 아님) ---
 features/**/feature.prd.report.json
+
+# --- Generated fixups (자동 생성, 원본 아님) ---
 features/**/feature.fixups.md
 
-# Generated design / dev / test artifacts (샘플 제외 시)
+# --- Generated tasks (Feature Factory 산출물) ---
+features/**/feature.tasks.md
+
+# --- Generated design/dev/test artifacts ---
 features/**/design.*.md
 features/**/dev.*.md
 features/**/test.plan.md
 
-# Backup / temp files
+# --- OS experimental / local-only scripts ---
+.vision/scripts/check-dup-required-headings.py
+
+# =========================
+# Backup / Temp
+# =========================
 *.bak
 *.bak*
 *.before_dedupe.bak
 *.fillplaceholders.bak
-
-# OS experimental scripts (임시 검사 도구)
-.vision/scripts/check-dup-required-headings.py
-
-# Vision generated artifacts
-.vision/runs/
-features/**/feature.tasks.md
-features/**/feature.fixups.md
-features/**/feature.prd.report.json
-features/**/design.*.md
-features/**/dev.*.md
-features/**/test.plan.md

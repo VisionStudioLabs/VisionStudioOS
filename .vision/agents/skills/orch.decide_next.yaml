@@ -1,0 +1,17 @@
+id: skill.orch.decide_next
+name: Orchestration Decide Next (v1)
+version: "0.1.0"
+engine: rule-based
+handler: orch.decide_next
+inputs:
+  - feature.quality.md
+  - feature.prd.report.json
+  - feature.fixups.md
+  - feature.tasks.md
+outputs:
+  - feature.next.md
+constraints:
+  - must not execute roles (recommendation only)
+  - must succeed even if some inputs are missing
+  - write recommendation + reason + risks clearly
+  - no external network access

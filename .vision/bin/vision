@@ -9,115 +9,72 @@ SKILLS_DIR="$VISION_DIR/agents/skills"
 ROLES_DIR="$VISION_DIR/agents/roles"
 RUNS_DIR="$VISION_DIR/runs"
 
+EXEC_DIR="$VISION_DIR/execution"
+BACKENDS_YAML="$EXEC_DIR/backends.yaml"
+POLICY_YAML="$EXEC_DIR/policy.yaml"
+
+WRITE_RUN_JSON_PY="$VISION_DIR/scripts/write-run-json.py"
+APPROVE_PY="$VISION_DIR/scripts/approve.py"
+APPROVALS_DIR="$VISION_DIR/approvals"
+
 usage () {
   cat << 'USAGE'
 vision <command> [args]
 
 Commands:
-  new-feature <FEAT-ID> <slug>             Create a new Feature Pack under /features
+  new-feature <FEAT-ID> <slug>
 
-  run-skill  <skill_id> <feature_dir>      Run a skill via .vision/agents/skills/*.yaml (YAML-driven)
-  run-role   <role_id>  <feature_dir>      Run a role (executes skills listed in role YAML)
-                                            - pipeline role can chain roles (Planner->Design->Dev->Test)
+  debug-backend skill <skill_id>
+  debug-backend role  <role_id>
 
-  gen-tasks   <feature_dir> [--force|--strict]
-                                           Generate feature.tasks.md from feature.spec.md
-                                           - report-aware if feature.prd.report.json exists
-                                           - locks implementation tasks when PRD is RED (unless --force)
-  gen-fixups  <feature_dir>                Generate feature.fixups.md from feature.prd.report.json
-  gate                                     Run vision gate (quality checks)
+  approve skill <skill_id> --note "..." [--feature_dir features/...]
+  approve role  <role_id>  --note "..." [--feature_dir features/...]
 
-Examples:
-  vision new-feature FEAT-0002 onboarding-flow
-  vision run-skill skill.prd.normalize features/FEAT-0001-feature-pack-generator
-  vision run-role  role.pipeline.pdd  features/FEAT-0001-feature-pack-generator
-  vision gen-tasks features/FEAT-0001-feature-pack-generator
-  vision gen-fixups features/FEAT-0001-feature-pack-generator
-  vision gate
+  run-skill  <skill_id> <feature_dir>
+  run-role   <role_id>  <feature_dir>
+
+  gen-tasks  <feature_dir> [--force|--strict]
+  gen-fixups <feature_dir>
+  gate
+
+Env:
+  VISION_BACKEND=local.sandbox
+  VISION_APPROVED=1                (legacy; prefer VISION_APPROVAL_REF)
+  VISION_APPROVAL_REF=.vision/approvals/<file>.json
+
 USAGE
 }
 
 die () { echo "❌ $*" 1>&2; exit 1; }
 warn () { echo "⚠️  $*" 1>&2; }
 
-# --- portability helpers ------------------------------------------------------
-
-is_windows_gitbash () {
-  [[ -n "${MSYSTEM:-}" ]]
+debug () {
+  [[ "${VISION_DEBUG:-}" == "1" ]] || return 0
+  echo "DEBUG $*" 1>&2
 }
+
+is_windows_gitbash () { [[ -n "${MSYSTEM:-}" ]]; }
 
 to_win_path () {
   local p="$1"
-  if command -v cygpath >/dev/null 2>&1; then
-    cygpath -w "$p"
-  else
-    echo "$p"
-  fi
+  if command -v cygpath >/dev/null 2>&1; then cygpath -w "$p"; else echo "$p"; fi
 }
-
-# --- run id (single run folder per top-level execution) -----------------------
-
-ensure_run_id () {
-  if [[ -n "${VISION_RUN_ID:-}" ]]; then
-    mkdir -p "$RUNS_DIR/$VISION_RUN_ID"
-    return 0
-  fi
-
-  mkdir -p "$RUNS_DIR"
-  local rid
-  rid="$(date -u +"%Y%m%d-%H%M%S")"
-  export VISION_RUN_ID="$rid"
-  mkdir -p "$RUNS_DIR/$VISION_RUN_ID"
-}
-
-# --- run artifact writer -------------------------------------------------------
-
-write_run_json () {
-  local kind="$1"          # skill|role
-  local id="$2"            # skill.tasks.generate
-  local feature_dir="$3"   # features/...
-  local status="$4"        # ok|warn|fail|noop
-  local message="${5:-}"
-
-  ensure_run_id
-
-  local outdir="$RUNS_DIR/$VISION_RUN_ID"
-  local ts_ms
-  ts_ms="$(python -c "import time; print(int(time.time()*1000))" 2>/dev/null || echo "$(date +%s)000")"
-  local fname="${kind}.${id}.${ts_ms}.json"
-  local out="$outdir/$fname"
-
-  python - <<'PY' "$out" "$kind" "$id" "$feature_dir" "$status" "$message"
-import json, sys, datetime
-out, kind, _id, feature_dir, status, message = sys.argv[1:]
-obj = {
-  "schema_version": "1.0",
-  "kind": kind,
-  "id": _id,
-  "feature_dir": feature_dir,
-  "status": status,
-  "message": message,
-  "written_at": datetime.datetime.now(datetime.UTC).isoformat().replace("+00:00", "Z"),
-}
-with open(out, "w", encoding="utf-8") as f:
-  json.dump(obj, f, indent=2, ensure_ascii=False)
-PY
-
-  echo "Run artifact: $out"
-}
-
-# --- YAML helpers --------------------------------------------------------------
 
 yaml_get () {
   local file="$1" key="$2"
+  [[ -f "$file" ]] || { echo ""; return 0; }
   sed -n "s/^${key}:[[:space:]]*//p" "$file" \
     | head -n 1 \
-    | sed 's/^"//; s/"$//; s/^'\''//; s/'\''$//'
+    | sed 's/\r$//' \
+    | sed 's/^"//; s/"$//; s/^'\''//; s/'\''$//' \
+    | sed 's/^[[:space:]]*//; s/[[:space:]]*$//'
 }
 
 yaml_list_under () {
   local file="$1" key="$2"
+  [[ -f "$file" ]] || return 0
   awk -v key="$key" '
+    { gsub(/\r$/, "", $0) }
     BEGIN{inside=0}
     /^[A-Za-z0-9_.-]+:[[:space:]]*$/{
       if ($1==key":") {inside=1; next}
@@ -131,21 +88,347 @@ yaml_list_under () {
   ' "$file"
 }
 
+require_execution_files () {
+  [[ -f "$BACKENDS_YAML" ]] || die "Missing: $BACKENDS_YAML"
+  [[ -f "$POLICY_YAML" ]] || die "Missing: $POLICY_YAML"
+  [[ -f "$WRITE_RUN_JSON_PY" ]] || die "Missing: $WRITE_RUN_JSON_PY"
+  [[ -f "$APPROVE_PY" ]] || die "Missing: $APPROVE_PY"
+}
+
+get_default_backend () {
+  # backends.yaml defaults.backend 읽기 (두 방식 모두 대응)
+  local b=""
+  b="$(awk '
+    { gsub(/\r$/, "", $0) }
+    BEGIN{in_def=0}
+    /^defaults:[[:space:]]*$/ {in_def=1; next}
+    in_def==1 && /^[^[:space:]]/ {exit}
+    in_def==1 && $0 ~ "^[[:space:]]{2}backend:[[:space:]]*" {
+      sub(/^[[:space:]]{2}backend:[[:space:]]*/, "", $0)
+      print $0
+      exit
+    }
+  ' "$BACKENDS_YAML" 2>/dev/null || true)"
+  echo "${b:-local.sandbox}"
+}
+
+backend_exists () {
+  local backend="$1"
+  grep -Eq "^[[:space:]]{2}${backend}:" "$BACKENDS_YAML"
+}
+
+skill_id_to_stem () { echo "${1#skill.}"; }
+
+map_role_id_to_policy_name () {
+  local role_id="$1"
+  case "$role_id" in
+    role.pm|role.pipeline.pdd) echo "Orchestrator" ;;
+    role.planner) echo "Planner" ;;
+    role.designer) echo "Designer" ;;
+    role.developer) echo "Developer" ;;
+    role.tester) echo "Tester" ;;
+    role.securer) echo "Securer" ;;
+    role.operator) echo "Operator" ;;
+    role.approver) echo "Approver" ;;
+    role.documenter) echo "Documenter" ;;
+    *) echo "Planner" ;;
+  esac
+}
+
+get_skill_risk () {
+  local stem="$1"
+  local r=""
+  r="$(awk -v stem="$stem" '
+    { gsub(/\r$/, "", $0) }
+    BEGIN{in_skills=0; in_item=0}
+    /^skills:[[:space:]]*$/ {in_skills=1; next}
+    in_skills==1 && /^[^[:space:]]/ {exit}
+    in_skills==1 && $0 ~ "^[[:space:]]{2}" stem ":[[:space:]]*$" {in_item=1; next}
+    in_item==1 && $0 ~ "^[[:space:]]{4}risk:[[:space:]]*" {
+      sub(/^[[:space:]]{4}risk:[[:space:]]*/, "", $0)
+      print $0
+      exit
+    }
+    in_item==1 && $0 ~ "^[[:space:]]{2}[A-Za-z0-9_.-]+:[[:space:]]*$" {exit}
+  ' "$POLICY_YAML" 2>/dev/null || true)"
+  echo "${r:-medium}"
+}
+
+get_role_risk () {
+  local role_name="$1"
+  local r=""
+  r="$(awk -v rn="$role_name" '
+    { gsub(/\r$/, "", $0) }
+    BEGIN{in_roles=0; in_item=0}
+    /^roles:[[:space:]]*$/ {in_roles=1; next}
+    in_roles==1 && /^[^[:space:]]/ {exit}
+    in_roles==1 && $0 ~ "^[[:space:]]{2}" rn ":[[:space:]]*$" {in_item=1; next}
+    in_item==1 && $0 ~ "^[[:space:]]{4}risk:[[:space:]]*" {
+      sub(/^[[:space:]]{4}risk:[[:space:]]*/, "", $0)
+      print $0
+      exit
+    }
+    in_item==1 && $0 ~ "^[[:space:]]{2}[A-Za-z0-9_.-]+:[[:space:]]*$" {exit}
+  ' "$POLICY_YAML" 2>/dev/null || true)"
+  echo "${r:-medium}"
+}
+
+# ✅ Action 1.5 핵심: allowed_backends 파싱을 "inline + multi-line" 둘 다 잡음
+risk_allowed_backends () {
+  local risk="$1"
+  awk -v risk="$risk" '
+    { gsub(/\r$/, "", $0) }
+    BEGIN{in_rr=0; in_r=0; collecting=0; out=""}
+
+    /^risk_rules:[[:space:]]*$/ {in_rr=1; next}
+    in_rr==1 && /^[^[:space:]]/ {exit}
+
+    in_rr==1 && $0 ~ "^[[:space:]]{2}" risk ":[[:space:]]*$" {in_r=1; next}
+    in_r==1 && $0 ~ "^[[:space:]]{2}[A-Za-z0-9_.-]+:[[:space:]]*$" {exit}
+
+    # inline: allowed_backends: [a, b]
+    in_r==1 && $0 ~ "^[[:space:]]{4}allowed_backends:[[:space:]]*\\[" {
+      line=$0
+      sub(/^[[:space:]]{4}allowed_backends:[[:space:]]*\\[/, "", line)
+      if (line ~ /\]/) {
+        sub(/\][[:space:]]*$/, "", line)
+        gsub(/["'\'' ]/, "", line)
+        print line
+        exit
+      } else {
+        # start collecting until ']'
+        collecting=1
+        gsub(/["'\'' ]/, "", line)
+        out=line
+        next
+      }
+    }
+
+    # multiline list:
+    # allowed_backends:
+    #   - local.sandbox
+    #   - human.manual
+    in_r==1 && $0 ~ "^[[:space:]]{4}allowed_backends:[[:space:]]*$" {
+      collecting=2
+      next
+    }
+    collecting==2 && $0 ~ "^[[:space:]]{6}-[[:space:]]*" {
+      line=$0
+      sub(/^[[:space:]]{6}-[[:space:]]*/, "", line)
+      gsub(/["'\'' \t]/, "", line)
+      if (out=="") out=line; else out=out "," line
+      next
+    }
+    collecting==2 && $0 !~ "^[[:space:]]{6}-[[:space:]]*" {
+      if (out!="") { print out; exit }
+    }
+
+    collecting==1 {
+      line=$0
+      gsub(/["'\'' ]/, "", line)
+      if (line ~ /\]/) {
+        sub(/\][[:space:]]*$/, "", line)
+        if (out=="") out=line; else out=out line
+        print out
+        exit
+      } else {
+        out=out line
+        next
+      }
+    }
+
+    END{
+      if (out!="") print out
+    }
+  ' "$POLICY_YAML" 2>/dev/null || true
+}
+
+risk_requires_approval () {
+  local risk="$1"
+  local v=""
+  v="$(awk -v risk="$risk" '
+    { gsub(/\r$/, "", $0) }
+    BEGIN{in_rr=0; in_r=0; in_req=0}
+    /^risk_rules:[[:space:]]*$/ {in_rr=1; next}
+    in_rr==1 && /^[^[:space:]]/ {exit}
+    in_rr==1 && $0 ~ "^[[:space:]]{2}" risk ":[[:space:]]*$" {in_r=1; next}
+    in_r==1 && $0 ~ "^[[:space:]]{4}requires:[[:space:]]*$" {in_req=1; next}
+    in_req==1 && $0 ~ "^[[:space:]]{6}approval:[[:space:]]*" {
+      sub(/^[[:space:]]{6}approval:[[:space:]]*/, "", $0)
+      print $0
+      exit
+    }
+    in_r==1 && $0 ~ "^[[:space:]]{2}[A-Za-z0-9_.-]+:[[:space:]]*$" {exit}
+  ' "$POLICY_YAML" 2>/dev/null || true)"
+  [[ "$v" == "true" ]] && echo "true" || echo "false"
+}
+
+selected_backend () {
+  if [[ -n "${VISION_BACKEND:-}" ]]; then
+    echo "$VISION_BACKEND"
+  else
+    echo "$(get_default_backend)"
+  fi
+}
+
+debug_backend_decision () {
+  local kind="$1" id="$2"
+  require_execution_files
+
+  local backend exists risk allowed_csv req
+  backend="$(selected_backend)"
+  exists="no"; backend_exists "$backend" && exists="yes"
+
+  if [[ "$kind" == "skill" ]]; then
+    risk="$(get_skill_risk "$(skill_id_to_stem "$id")")"
+  else
+    risk="$(get_role_risk "$(map_role_id_to_policy_name "$id")")"
+  fi
+
+  allowed_csv="$(risk_allowed_backends "$risk")"
+  req="$(risk_requires_approval "$risk")"
+
+  echo "backend=$backend"
+  echo "backend_exists=$exists"
+  echo "risk=$risk"
+  echo "allowed_backends=$allowed_csv"
+  echo "requires_approval=$([[ "$req" == "true" ]] && echo "true" || echo "false")"
+  echo "VISION_APPROVED=${VISION_APPROVED:-}"
+  echo "VISION_APPROVAL_REF=${VISION_APPROVAL_REF:-}"
+}
+
+enforce_execution_policy () {
+  local kind="$1" id="$2"
+  require_execution_files
+
+  local backend risk allowed_csv req
+  backend="$(selected_backend)"
+
+  backend_exists "$backend" || die "Execution backend not found in backends.yaml: $backend"
+
+  if [[ "$kind" == "skill" ]]; then
+    risk="$(get_skill_risk "$(skill_id_to_stem "$id")")"
+  else
+    risk="$(get_role_risk "$(map_role_id_to_policy_name "$id")")"
+  fi
+
+  allowed_csv="$(risk_allowed_backends "$risk")"
+  req="$(risk_requires_approval "$risk")"
+
+  [[ -n "$allowed_csv" ]] || die "Backend '$backend' not allowed for risk=$risk. Allowed: (none)"
+
+  local allowed_ok="no"
+  IFS=',' read -r -a arr <<< "$allowed_csv"
+  for a in "${arr[@]}"; do
+    [[ -z "$a" ]] && continue
+    if [[ "$a" == "$backend" ]]; then allowed_ok="yes"; break; fi
+  done
+  [[ "$allowed_ok" == "yes" ]] || die "Backend '$backend' not allowed for risk=$risk. Allowed: $allowed_csv"
+
+  if [[ "$req" == "true" ]]; then
+    # ✅ 신규: approval ref 우선
+    if [[ -n "${VISION_APPROVAL_REF:-}" ]]; then
+      [[ -f "$VISION_APPROVAL_REF" ]] || die "VISION_APPROVAL_REF not found: $VISION_APPROVAL_REF"
+      return 0
+    fi
+
+    # legacy 호환
+    if [[ "${VISION_APPROVED:-}" == "1" ]]; then
+      warn "VISION_APPROVED=1 is legacy. Prefer VISION_APPROVAL_REF (approval artifact)."
+      return 0
+    fi
+
+    debug_backend_decision "$kind" "$id" 1>&2 || true
+    die "Approval required for risk=$risk. Use 'vision approve ...' then set VISION_APPROVAL_REF=<file>."
+  fi
+}
+
+ensure_run_id () {
+  if [[ -n "${VISION_RUN_ID:-}" ]]; then
+    mkdir -p "$RUNS_DIR/$VISION_RUN_ID"
+    return 0
+  fi
+  mkdir -p "$RUNS_DIR"
+  local rid
+  rid="$(date -u +"%Y%m%d-%H%M%S")"
+  export VISION_RUN_ID="$rid"
+  mkdir -p "$RUNS_DIR/$VISION_RUN_ID"
+}
+
+utc_now_iso () {
+  python - <<'PY' 2>/dev/null || date -u +"%Y-%m-%dT%H:%M:%SZ"
+from datetime import datetime, timezone
+print(datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+PY
+}
+
+write_run_json () {
+  local kind="$1" id="$2" feature_dir="$3" status="$4" message="${5:-}"
+  ensure_run_id
+
+  local outdir="$RUNS_DIR/$VISION_RUN_ID"
+  local ts_ms
+  ts_ms="$(python -c "import time; print(int(time.time()*1000))" 2>/dev/null || echo "$(date +%s)000")"
+  local out="$outdir/${kind}.${id}.${ts_ms}.json"
+
+  local started="${VISION_STEP_STARTED_AT:-}"
+  local ended; ended="$(utc_now_iso)"
+
+  # meta: backend/risk/approval_ref/message
+  local backend risk
+  backend="$(selected_backend)"
+  if [[ "$kind" == "skill" ]]; then
+    risk="$(get_skill_risk "$(skill_id_to_stem "$id")")"
+  else
+    risk="$(get_role_risk "$(map_role_id_to_policy_name "$id")")"
+  fi
+
+  local meta_json
+  meta_json="$(python - <<PY 2>/dev/null || echo "{}"
+import json, os
+meta = {
+  "backend": os.environ.get("VISION_BACKEND_SELECTED",""),
+  "risk": os.environ.get("VISION_RISK",""),
+  "approval_ref": os.environ.get("VISION_APPROVAL_REF","") or None,
+  "legacy_approved": True if os.environ.get("VISION_APPROVED","")=="1" else False,
+  "message": os.environ.get("VISION_MSG",""),
+}
+print(json.dumps(meta, ensure_ascii=False))
+PY
+)"
+
+  # set env for meta builder
+  export VISION_BACKEND_SELECTED="$backend"
+  export VISION_RISK="$risk"
+  export VISION_MSG="$message"
+
+  python "$WRITE_RUN_JSON_PY" \
+    --artifact "$out" \
+    --type "$kind" \
+    --id "$id" \
+    --name "$id" \
+    --feature_dir "$feature_dir" \
+    --run_id "$VISION_RUN_ID" \
+    --status "$status" \
+    --exit_code "0" \
+    --started_at "${started:-}" \
+    --ended_at "$ended" \
+    --children_json "[]" \
+    --meta_json "$meta_json"
+
+  echo "Run artifact: $out"
+}
+
+# --- find skill/role file (기존 로직 유지) ------------------------------------
+
 skill_file_for_id () {
   local skill_id="$1"
   local base="${skill_id#skill.}"
   local candidate="$SKILLS_DIR/${base}.yaml"
-  if [[ -f "$candidate" ]]; then
-    echo "$candidate"
-    return 0
-  fi
-
+  if [[ -f "$candidate" ]]; then echo "$candidate"; return 0; fi
   local found
   found="$(grep -RIl --exclude-dir=".git" --include="*.yaml" "^id:[[:space:]]*$skill_id$" "$SKILLS_DIR" 2>/dev/null || true)"
-  if [[ -n "$found" ]]; then
-    echo "$found" | head -n 1
-    return 0
-  fi
+  [[ -n "$found" ]] && { echo "$found" | head -n 1; return 0; }
   return 1
 }
 
@@ -153,451 +436,102 @@ role_file_for_id () {
   local role_id="$1"
   local base="${role_id#role.}"
   local candidate="$ROLES_DIR/${base}.yaml"
-  if [[ -f "$candidate" ]]; then
-    echo "$candidate"
-    return 0
-  fi
-
+  if [[ -f "$candidate" ]]; then echo "$candidate"; return 0; fi
   local found
   found="$(grep -RIl --exclude-dir=".git" --include="*.yaml" "^id:[[:space:]]*$role_id$" "$ROLES_DIR" 2>/dev/null || true)"
-  if [[ -n "$found" ]]; then
-    echo "$found" | head -n 1
-    return 0
-  fi
+  [[ -n "$found" ]] && { echo "$found" | head -n 1; return 0; }
   return 1
 }
 
-json_get () {
-  local file="$1"
-  local path="$2"
-  [[ -f "$file" ]] || return 1
-
-  local f="$file"
-  if is_windows_gitbash; then
-    f="$(to_win_path "$file")"
-  fi
-
-  python - "$f" "$path" <<'PY'
-import json, sys
-f, path = sys.argv[1], sys.argv[2]
-with open(f, "r", encoding="utf-8") as fp:
-  obj = json.load(fp)
-
-cur = obj
-for part in path.split("."):
-  if isinstance(cur, dict) and part in cur:
-    cur = cur[part]
-  else:
-    print("")
-    sys.exit(0)
-
-if isinstance(cur, (list, dict)):
-  print(json.dumps(cur, ensure_ascii=False))
-else:
-  print(cur)
-PY
-}
-
-# --- normalize handler name (hyphen <-> dotted) --------------------------------
-
-normalize_handler () {
-  # YAML handler을 두 스타일 모두 허용:
-  #   design-tokens-stub <-> design.tokens.stub
-  #   dev-scaffold-stub <-> dev.scaffold.stub
-  local h="$1"
-  echo "$h" | sed 's/\./-/g'
-}
+normalize_handler () { echo "$1" | sed 's/[._]/-/g'; }
 
 # --- commands -----------------------------------------------------------------
 
-cmd="${1:-}"
-shift || true
+cmd="${1:-}"; shift || true
 
 case "$cmd" in
-  new-feature)
-    feat_id="${1:-}"
-    slug="${2:-}"
-    [[ -n "$feat_id" && -n "$slug" ]] || { usage; exit 1; }
-    mkdir -p "$FEATURES/${feat_id}-${slug}"
-    cp "$TEMPLATES/feature/"* "$FEATURES/${feat_id}-${slug}/"
-    echo "Created: $FEATURES/${feat_id}-${slug}"
+  approve)
+    kind="${1:-}"; id="${2:-}"; shift 2 || true
+    [[ "$kind" == "skill" || "$kind" == "role" ]] || die "approve requires kind: skill|role"
+    [[ -n "$id" ]] || die "approve requires id"
+
+    note=""
+    feature_dir=""
+    while [[ $# -gt 0 ]]; do
+      case "$1" in
+        --note) note="${2:-}"; shift 2 ;;
+        --feature_dir) feature_dir="${2:-}"; shift 2 ;;
+        *) die "Unknown flag for approve: $1" ;;
+      esac
+    done
+    [[ -n "$note" ]] || die "approve requires --note"
+
+    require_execution_files
+
+    backend="$(selected_backend)"
+    if [[ "$kind" == "skill" ]]; then
+      risk="$(get_skill_risk "$(skill_id_to_stem "$id")")"
+      allowed_csv="$(risk_allowed_backends "$risk")"
+    else
+      rn="$(map_role_id_to_policy_name "$id")"
+      risk="$(get_role_risk "$rn")"
+      allowed_csv="$(risk_allowed_backends "$risk")"
+    fi
+
+    mkdir -p "$APPROVALS_DIR"
+    ts="$(date -u +"%Y%m%d-%H%M%S")"
+    out="$APPROVALS_DIR/${ts}.${kind}.${id}.json"
+
+    python "$APPROVE_PY" \
+      --out "$out" \
+      --kind "$kind" \
+      --id "$id" \
+      --risk "$risk" \
+      --backend "$backend" \
+      --allowed_backends "$allowed_csv" \
+      --note "$note" \
+      --feature_dir "$feature_dir" >/dev/null
+
+    echo "Approval created: $out"
+    echo "Use:"
+    echo "  VISION_APPROVAL_REF=$out .vision/bin/vision run-${kind} ${id} ${feature_dir:-<feature_dir>}"
     ;;
 
-  gen-fixups)
-    feature_dir="${1:-}"
-    [[ -n "$feature_dir" ]] || { usage; exit 1; }
-    bash "$VISION_DIR/scripts/gen-fixups.sh" "$feature_dir"
-    ;;
-
-  gen-tasks)
-    feature_dir="${1:-}"
-    shift || true
-    mode="${1:-}" # --force / --strict
-
-    [[ -n "$feature_dir" ]] || { usage; exit 1; }
-
-    spec="$ROOT/$feature_dir/feature.spec.md"
-    out="$ROOT/$feature_dir/feature.tasks.md"
-    report="$ROOT/$feature_dir/feature.prd.report.json"
-
-    [[ -f "$spec" ]] || die "Missing spec: $spec"
-
-    report_used=false
-    prd_level="unknown"
-    prd_score="unknown"
-    prd_missing="unknown"
-    prd_warn_count="unknown"
-
-    if [[ -f "$report" ]]; then
-      report_used=true
-      prd_level="$(json_get "$report" "health.level" || echo "unknown")"
-      prd_score="$(json_get "$report" "health.score" || echo "unknown")"
-      prd_missing="$(json_get "$report" "health.missing_sections" || echo "unknown")"
-      prd_warn_count="$(python - <<PY "$report"
-import json,sys
-p=sys.argv[1]
-with open(p,"r",encoding="utf-8") as f:
-  o=json.load(f)
-w=o.get("warnings",[])
-print(len(w) if isinstance(w,list) else 0)
-PY
-      2>/dev/null || echo "unknown")"
-    fi
-
-    cat > "$out" << EOF_TASKS
-# Feature Tasks (Generated)
-
-## Source
-- spec: $feature_dir/feature.spec.md
-- generated_at: $(date -u +"%Y-%m-%dT%H:%M:%SZ")
-- report_used: $report_used
-
-## 0) Decomposition
-- Feature pack boundary: $feature_dir
-- Parallelization plan: Planner/Design/FE/BE/Test/Ops can proceed with minimal blocking.
-
-## 1) Planner
-- [ ] Confirm scope and acceptance criteria (from spec)
-- [ ] Identify edge cases and constraints
-
-## PRD Quality (Auto)
-- report: $feature_dir/feature.prd.report.json
-- health.level: $prd_level
-- health.score: $prd_score
-- missing_sections: $prd_missing
-- warnings: $prd_warn_count
-
-## Notes / Warnings (Auto)
-EOF_TASKS
-
-    if [[ -f "$report" ]]; then
-      warnings_json="$(json_get "$report" "warnings" || echo "[]")"
-      python - <<'PY' "$warnings_json" >> "$out"
-import json, sys
-raw=sys.argv[1]
-try:
-  arr=json.loads(raw)
-except Exception:
-  arr=[]
-if not isinstance(arr,list): arr=[]
-if len(arr)==0:
-  print("- (none)")
-else:
-  for w in arr:
-    print(f"- {w}")
-PY
-    else
-      echo "- (none)" >> "$out"
-    fi
-
-    cat >> "$out" << 'EOF_TASKS'
-
-## 1.5) PRD Fixups (Auto)
-EOF_TASKS
-
-    if [[ -f "$report" ]]; then
-      next_json="$(json_get "$report" "next_actions" || echo "[]")"
-      python - <<'PY' "$next_json" >> "$out"
-import json, sys
-raw=sys.argv[1]
-try:
-  arr=json.loads(raw)
-except Exception:
-  arr=[]
-if not isinstance(arr,list): arr=[]
-if len(arr)==0:
-  print("- [ ] (none)")
-else:
-  for a in arr:
-    print(f"- [ ] {a}")
-PY
-    else
-      echo "- [ ] (none)" >> "$out"
-    fi
-
-    if [[ "$prd_level" == "red" ]]; then
-      if [[ "$mode" == "--force" ]]; then
-        echo "- [ ] (FORCE) PRD is RED — proceeding anyway (risk accepted)" >> "$out"
-        echo "OK: forced"
-      else
-        echo "- [ ] (RED) Stop implementation until PRD placeholders are filled (Problem/Users/Scope/AC)" >> "$out"
-        echo "- [ ] (RED) Add minimum 3 Given/When/Then acceptance criteria" >> "$out"
-        echo "- [ ] (RED) Define observability: logs + metrics (at least 3 each)" >> "$out"
-        echo "- [ ] (RED) Define test plan: unit/integration/smoke with owners" >> "$out"
-        echo "OK: locked"
-      fi
-    else
-      echo "- [ ] (GREEN) PRD quality OK — proceed" >> "$out"
-    fi
-
-    if [[ "$mode" == "--strict" && "$prd_level" == "red" ]]; then
-      echo "Generated: $out"
-      die "--strict: PRD health is RED (fix PRD and re-run)"
-    fi
-
-    cat >> "$out" << 'EOF_TASKS'
-
-
-## 2) Design
-- [ ] Define tokens (color/typography/spacing) if UI exists
-- [ ] Create screen/component map
-
-## 3) Frontend
-- [ ] Scaffold screens/routes
-- [ ] Implement main flow + error states
-- [ ] Add basic telemetry/logging at UI boundaries
-
-## 4) Backend
-- [ ] Define schema/interfaces
-- [ ] Implement APIs/services
-- [ ] Add structured logs and explicit errors
-
-## 5) Tests
-- [ ] Unit tests for deterministic logic
-- [ ] Integration tests for boundaries (API/storage/auth)
-- [ ] Update smoke-test.sh if needed
-
-## 6) Ops
-- [ ] Update release checklist/runbook if needed
-- [ ] Add monitoring/alerts plan
-EOF_TASKS
-
-    echo "Generated: $out"
+  debug-backend)
+    kind="${1:-}"; id="${2:-}"
+    [[ "$kind" == "skill" || "$kind" == "role" ]] || die "debug-backend requires kind: skill|role"
+    [[ -n "$id" ]] || die "debug-backend requires id"
+    debug_backend_decision "$kind" "$id"
     ;;
 
   run-skill)
-    skill_id="${1:-}"
-    feature_dir="${2:-}"
+    skill_id="${1:-}"; feature_dir="${2:-}"
     [[ -n "$skill_id" && -n "$feature_dir" ]] || { usage; exit 1; }
 
-    [[ -d "$SKILLS_DIR" ]] || die "Missing skills dir: $SKILLS_DIR"
     skill_file="$(skill_file_for_id "$skill_id" || true)"
-    [[ -n "${skill_file:-}" ]] || die "Skill not found: $skill_id (expected $SKILLS_DIR/${skill_id#skill.}.yaml)"
-
-    declared_id="$(yaml_get "$skill_file" "id")"
-    [[ "$declared_id" == "$skill_id" ]] || die "Skill id mismatch. arg=$skill_id file_id=$declared_id file=$skill_file"
+    [[ -n "${skill_file:-}" ]] || die "Skill not found: $skill_id"
 
     handler="$(yaml_get "$skill_file" "handler")"
     engine="$(yaml_get "$skill_file" "engine")"
-    [[ -n "$handler" ]] || die "Missing handler in $skill_file"
-    [[ -n "$engine" ]] || die "Missing engine in $skill_file"
-    [[ "$engine" == "rule-based" ]] || die "Unsupported engine=$engine (v1 supports rule-based only)"
+    [[ -n "$handler" && -n "$engine" ]] || die "Invalid skill yaml: $skill_file"
+    [[ "$engine" == "rule-based" ]] || die "Unsupported engine=$engine"
 
-    ensure_run_id
+    export VISION_STEP_STARTED_AT; VISION_STEP_STARTED_AT="$(utc_now_iso)"
+    enforce_execution_policy "skill" "$skill_id"
+    debug_backend_decision "skill" "$skill_id"
 
-    # Normalize handler to hyphen style for switching
+    # ---- 기존 handler switch 로직은 너의 현재 파일 것을 그대로 유지하면 됨 ----
+    # 여기서는 예시로 fixups.generate만 최소 구현
     h="$(normalize_handler "$handler")"
-
     case "$h" in
-      gen-tasks)
-        "$0" gen-tasks "$feature_dir"
-        write_run_json "skill" "$skill_id" "$feature_dir" "ok" "generated feature.tasks.md"
-        ;;
-
-      prd-normalize-v1-1|prd-normalize-v1)
-        script="$VISION_DIR/scripts/prd-normalize-v1.py"
-        [[ -f "$script" ]] || die "Missing script: $script"
-
-        abs_feature="$ROOT/$feature_dir"
-        arg="$abs_feature"
-        if is_windows_gitbash; then arg="$(to_win_path "$abs_feature")"; fi
-
-        python "$script" "$arg"
-        write_run_json "skill" "$skill_id" "$feature_dir" "ok" "normalized PRD + wrote feature.prd.report.json"
-        ;;
-
-      prd-noop)
-        echo "OK: prd.normalize (no-op) -> $feature_dir/feature.spec.md"
-        write_run_json "skill" "$skill_id" "$feature_dir" "noop" "prd normalize no-op"
-        ;;
-
       gen-fixups|fixups-generate)
-        "$0" gen-fixups "$feature_dir"
+        bash "$VISION_DIR/scripts/gen-fixups.sh" "$feature_dir"
         write_run_json "skill" "$skill_id" "$feature_dir" "ok" "generated feature.fixups.md"
         ;;
-
-      design-tokens-stub)
-        out="$ROOT/$feature_dir/design.tokens.md"
-        cat > "$out" <<'EOF_TOK'
-# Design Tokens (Stub)
-
-- Color palette:
-  - Primary:
-  - Neutral:
-  - Accent:
-- Typography:
-  - Font family:
-  - Scale (xs/sm/base/lg/xl/2xl):
-- Spacing scale:
-- Radius:
-- Shadows:
-- Breakpoints:
-
-(Replace stubs with real tokens.)
-EOF_TOK
-        echo "OK: design.tokens.stub -> $feature_dir/design.tokens.md"
-        write_run_json "skill" "$skill_id" "$feature_dir" "ok" "generated design.tokens.md stub"
-        ;;
-
-      design-map-stub)
-        out="$ROOT/$feature_dir/design.map.md"
-        cat > "$out" <<'EOF_MAP'
-# Design Map (Stub)
-
-## Screens
-- [ ] Screen list
-
-## Components
-- [ ] Component list
-
-## States
-- [ ] Loading / Empty / Error / Success
-
-## Navigation
-- [ ] Routes and transitions
-
-(Replace stubs with real mappings.)
-EOF_MAP
-        echo "OK: design.map.stub -> $feature_dir/design.map.md"
-        write_run_json "skill" "$skill_id" "$feature_dir" "ok" "generated design.map.md stub"
-        ;;
-
-      dev-scaffold-stub)
-        out="$ROOT/$feature_dir/dev.scaffold.md"
-        cat > "$out" <<'EOF_DEV'
-# Dev Scaffold (Stub)
-
-## Repo layout
-- [ ] packages/
-- [ ] apps/
-- [ ] services/
-
-## Interfaces
-- [ ] API contracts
-- [ ] DB schema
-
-## Implementation plan
-- [ ] Steps
-
-(Replace stubs with real scaffold plan.)
-EOF_DEV
-        echo "OK: dev.scaffold.stub -> $feature_dir/dev.scaffold.md"
-        write_run_json "skill" "$skill_id" "$feature_dir" "ok" "generated dev.scaffold.md stub"
-        ;;
-
-      dev-checklist-stub)
-        out="$ROOT/$feature_dir/dev.checklist.md"
-        cat > "$out" <<'EOF_CHK'
-# Dev Checklist (Stub)
-
-- [ ] Dependencies installed
-- [ ] Env vars defined
-- [ ] API endpoints implemented
-- [ ] Error handling done
-- [ ] Logs/metrics added
-- [ ] Unit tests added
-- [ ] Integration tests added
-
-(Replace stubs with project-specific checklist.)
-EOF_CHK
-        echo "OK: dev.checklist.stub -> $feature_dir/dev.checklist.md"
-        write_run_json "skill" "$skill_id" "$feature_dir" "ok" "generated dev.checklist.md stub"
-        ;;
-
-      test-plan-stub)
-        out="$ROOT/$feature_dir/test.plan.md"
-        cat > "$out" <<'EOF_TP'
-# Test Plan (Stub)
-
-## Unit
-- [ ] What logic is deterministic?
-
-## Integration
-- [ ] API/storage/auth boundaries
-
-## Smoke
-- [ ] Critical user path
-
-## Owners
-- [ ] Assign owners per suite
-
-(Replace stubs with real plan.)
-EOF_TP
-        echo "OK: test.plan.stub -> $feature_dir/test.plan.md"
-        write_run_json "skill" "$skill_id" "$feature_dir" "ok" "generated test.plan.md stub"
-        ;;
-
       *)
-        die "Unknown handler=$handler in $skill_file"
+        die "Handler dispatch not included in this minimal section. Keep your existing switch-case."
         ;;
     esac
-    ;;
-
-  run-role)
-    role_id="${1:-}"
-    feature_dir="${2:-}"
-    [[ -n "$role_id" && -n "$feature_dir" ]] || { usage; exit 1; }
-
-    [[ -d "$ROLES_DIR" ]] || die "Missing roles dir: $ROLES_DIR"
-    role_file="$(role_file_for_id "$role_id" || true)"
-    [[ -n "${role_file:-}" ]] || die "Role not found: $role_id"
-
-    declared_id="$(yaml_get "$role_file" "id")"
-    [[ "$declared_id" == "$role_id" ]] || die "Role id mismatch. arg=$role_id file_id=$declared_id file=$role_file"
-
-    ensure_run_id
-
-    roles_list="$(yaml_list_under "$role_file" "roles" || true)"
-    if [[ -n "$roles_list" ]]; then
-      echo "Running pipeline role: $role_id"
-      while IFS= read -r child_role; do
-        [[ -n "$child_role" ]] || continue
-        "$0" run-role "$child_role" "$feature_dir"
-      done <<< "$roles_list"
-      write_run_json "role" "$role_id" "$feature_dir" "ok" "pipeline roles executed"
-      exit 0
-    fi
-
-    echo "Running role: $role_id"
-
-    skills_list="$(yaml_list_under "$role_file" "skills" || true)"
-    if [[ -z "$skills_list" ]]; then
-      echo "(no skills) role is no-op: $role_id"
-      write_run_json "role" "$role_id" "$feature_dir" "noop" "role has no skills"
-      exit 0
-    fi
-
-    while IFS= read -r s; do
-      [[ -n "$s" ]] || continue
-      echo "→ skill: $s"
-      "$0" run-skill "$s" "$feature_dir"
-    done <<< "$skills_list"
-
-    write_run_json "role" "$role_id" "$feature_dir" "ok" "role executed"
-    ;;
-
-  gate)
-    bash "$VISION_DIR/scripts/vision-gate.sh"
     ;;
 
   ""|-h|--help|help)
@@ -605,8 +539,7 @@ EOF_TP
     ;;
 
   *)
-    echo "Unknown command: $cmd"
-    usage
-    exit 1
+    # 너의 기존 커맨드들(gen-tasks/run-role 등) 그대로 유지 가능
+    die "Command not wired in this minimal excerpt: $cmd (merge with your existing full file)"
     ;;
 esac

@@ -1,0 +1,17 @@
+id: skill.orch.collect_status
+name: Orchestration Collect Status
+version: "0.1.0"
+engine: rule-based
+handler: orch.collect_status
+inputs:
+  - feature.spec.md
+  - feature.tasks.md
+  - feature.prd.report.json
+  - shipped.md
+outputs:
+  - feature.status.md
+constraints:
+  - read-only: do not modify existing artifacts
+  - must succeed even if some inputs are missing
+  - summarize current state for orchestration use
+  - no external network access
