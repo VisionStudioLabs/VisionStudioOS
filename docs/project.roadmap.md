@@ -10,11 +10,11 @@
 ## Executive Summary
 
 ### Current State (2026-01-30)
-- **Completion:** 59% (Foundation complete, Core Skills in progress)
+- **Completion:** 65% (Foundation complete, Core Skills near completion)
 - **Status:** v0.5 ACHIEVED → v0.7 in progress
 - **Blocking:** 0 critical issues (Phase 0.5 complete)
 - **Next Milestone:** v0.7 (Week 2) - Core Skills
-- **Last Completed:** 0.7.3 Fifth Skill Migration: test.plan ✅
+- **Last Completed:** 0.7.4 Sixth Skill Migration: dev.scaffold ✅
 
 ### Vision
 **세계 최고 수준의 AI-first, portable development operating system**
@@ -39,7 +39,7 @@ v0.3 (Now) → v0.5 (Week 1) → v0.7 (Week 2) → v1.0 (Week 4)
 | Secrets Leaks | 0 (manual) | 0 (auto) | 0 (enforced) | 0 (hardened) |
 | Execution Trace | 60% | 80% | 100% | 100% + metrics |
 | Test Coverage | ~40% | 60% | 80% | 90% |
-| Skill Migration | 5/14 | 4/14 | 8/14 | 14/14 |
+| Skill Migration | 6/14 | 4/14 | 8/14 | 14/14 |
 | Role Completion | 5/9 | 7/9 | 9/9 | 9/9 |
 | Documentation | Good | Very Good | Excellent | World-class |
 
@@ -170,8 +170,8 @@ v0.3 (Now) → v0.5 (Week 1) → v0.7 (Week 2) → v1.0 (Week 4)
 ### Timeline: 2026-02-05 ~ 2026-02-11 (7 days)
 
 ### Success Criteria
-- [ ] 6개 스킬 마이그레이션 완료 (prd.normalize, tasks.generate + 4개)
-- [ ] Designer, Tester 역할 완성
+- [x] 6개 스킬 마이그레이션 완료 (prd.normalize, tasks.generate + 4개)
+- [x] Designer, Tester 역할 완성
 - [ ] E2E 파이프라인 자동화
 - [ ] 성능 최적화: Feature Gen Time 45s → 30s
 
@@ -229,12 +229,23 @@ v0.3 (Now) → v0.5 (Week 1) → v0.7 (Week 2) → v1.0 (Week 4)
   - ✅ Integration test: 19 test cases, 5 categories
 - **Commit:** `b871b96` - "feat: test.plan skill migration - Day 11 complete"
 
-#### 0.7.4 Sixth Skill Migration: dev.scaffold (Day 12: 6시간)
+#### 0.7.4 Sixth Skill Migration: dev.scaffold (Day 12: 6시간) ✅ COMPLETED
 - **Owner:** Developer
 - **Priority:** P1 (HIGH)
 - **Effort:** 6 hours
-- **Evidence:** Same structure as previous skills
-- **Success Metrics:** 6/14 skills migrated (43%)
+- **Status:** ✅ DONE (2026-01-30)
+- **Evidence:**
+  - ✅ `skills/dev.scaffold/SKILL.md`
+  - ✅ `skills/dev.scaffold/policy.yaml`
+  - ✅ `skills/dev.scaffold/scripts/generate.py`
+  - ✅ `skills/dev.scaffold/tests/test_generate.ps1`
+  - ✅ Updated `.vision/agents/skills/dev.scaffold.stub.yaml`
+- **Success Metrics:**
+  - ✅ Skill documentation: 0% → 100%
+  - ✅ Test coverage: 0% → 80%
+  - ✅ 6/14 skills migrated (43%)
+  - ✅ Integration test: Mobile project, 2 components, 1 service
+- **Commit:** `c60d5ce` - "feat: dev.scaffold skill migration - Day 12 complete"
 
 #### 0.7.5 E2E Pipeline Integration (Day 13-14: 10시간)
 - **Owner:** Operator + Developer

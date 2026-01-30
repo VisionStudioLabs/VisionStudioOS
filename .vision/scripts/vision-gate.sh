@@ -48,5 +48,13 @@ echo "-- [reports] --"
 python "$SCRIPTS/gate-report-aggregator.py"
 echo "OK: reports"
 
+# E2E pipeline validation (optional)
+if [[ -n "${VISION_FEATURE_DIR:-}" ]]; then
+    echo ""
+    echo "-- [e2e-pipeline] --"
+    powershell -ExecutionPolicy Bypass -File "$SCRIPTS/pipeline-e2e.ps1" -FeatureDir "$VISION_FEATURE_DIR"
+    echo "OK: e2e-pipeline"
+fi
+
 echo ""
 echo "✅ PASS: Vision Gate"
