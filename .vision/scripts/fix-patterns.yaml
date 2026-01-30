@@ -1,0 +1,84 @@
+---
+# Auto-Fix Patterns Configuration
+
+patterns:
+  E001:
+    name: "Missing Purpose"
+    auto_fix: true
+    template: |
+      ## Purpose
+      
+      **User:** [Who is this for?]
+      **Pain:** [What problem does this solve?]
+      **Why now:** [Why is this urgent?]
+    
+  E002:
+    name: "Missing Requirements"
+    auto_fix: true
+    template: |
+      ## Requirements
+      
+      ### Functional
+      1. [Requirement 1]
+      2. [Requirement 2]
+      
+      ### Non-Functional
+      - Performance: [metric]
+      - Security: [requirement]
+    
+  E003:
+    name: "Missing Success Criteria"
+    auto_fix: true
+    template: |
+      ## Success Criteria
+      
+      - [ ] [Measurable outcome 1]
+      - [ ] [Measurable outcome 2]
+    
+  E004:
+    name: "PRD Too Short"
+    auto_fix: false
+    suggestion: "Expand all sections with more details"
+    
+  E010:
+    name: "Secrets Detected"
+    auto_fix: partial
+    action: "mask"
+    patterns:
+      - "api_key\\s*=\\s*['\"]([^'\"]+)['\"]"
+      - "password\\s*=\\s*['\"]([^'\"]+)['\"]"
+      - "token\\s*=\\s*['\"]([^'\"]+)['\"]"
+    replacement: "[REDACTED]"
+    
+  E011:
+    name: "Format Error"
+    auto_fix: true
+    action: "format"
+    rules:
+      - "Add blank lines before/after headers"
+      - "Fix header levels"
+    
+  E020:
+    name: "Missing Shipped"
+    auto_fix: true
+    file: "shipped.md"
+    template: |
+      # Shipped
+      
+      **Date:** [YYYY-MM-DD]
+      **Status:** COMPLETE
+      
+      ## Evidence
+      - [Evidence 1]
+      
+      ## Metrics
+      - [Metric]: [value]
+    
+  E021:
+    name: "YAML Syntax Error"
+    auto_fix: false
+    suggestion: "Use yamllint to validate syntax"
+
+success_rate:
+  target: 80%
+  current: 0%

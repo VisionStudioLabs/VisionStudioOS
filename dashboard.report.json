@@ -1,0 +1,43 @@
+{
+  "timestamp": "2026-01-30T13:40:29.454709",
+  "metrics": {
+    "gate_pass_rate": 50.0,
+    "avg_execution_time": 0.0,
+    "prd_health_distribution": {
+      "GREEN": 1,
+      "YELLOW": 1,
+      "RED": 0
+    },
+    "top_failures": [
+      [
+        "Missing required section: Solution",
+        1
+      ],
+      [
+        "Empty section: Solution",
+        1
+      ],
+      [
+        "Empty section: Acceptance Criteria",
+        1
+      ],
+      [
+        "Empty section: User Stories",
+        1
+      ],
+      [
+        "Empty section: Dependencies",
+        1
+      ]
+    ],
+    "trend_7days": {
+      "2026-01-27": 4,
+      "2026-01-28": 1
+    }
+  },
+  "summary": {
+    "status": "NEEDS_ATTENTION",
+    "gate_pass_rate": "50.0%",
+    "avg_execution": "0.00s"
+  }
+}

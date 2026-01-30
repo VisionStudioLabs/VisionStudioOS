@@ -1,0 +1,11 @@
+{
+  "timestamp": "2026-01-30T13:32:21.006023",
+  "health": "GREEN",
+  "score": 80,
+  "sections_found": 4,
+  "sections_total": 5,
+  "warnings": [
+    "Missing: Title",
+    "PRD too short (< 300 chars)"
+  ]
+}

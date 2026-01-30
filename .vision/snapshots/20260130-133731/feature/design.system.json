@@ -1,0 +1,47 @@
+{
+  "version": "1.0",
+  "generated": "2026-01-30T10:41:40.533442",
+  "tokens": {
+    "colors": {
+      "primary": "#007bff",
+      "secondary": "#6c757d",
+      "success": "#28a745",
+      "error": "#dc3545",
+      "warning": "#ffc107",
+      "background": "#ffffff",
+      "surface": "#f8f9fa",
+      "text": "#212529"
+    },
+    "typography": {
+      "font_family": "Inter, system-ui, sans-serif",
+      "font_family_mono": "JetBrains Mono, Consolas, monospace",
+      "h1": "31px",
+      "h2": "25px",
+      "h3": "20px",
+      "body": "16px",
+      "caption": "14px",
+      "small": "12px",
+      "line_height_tight": "1.25",
+      "line_height_normal": "1.5",
+      "line_height_loose": "1.75"
+    },
+    "spacing": {
+      "xs": "4px",
+      "sm": "8px",
+      "md": "16px",
+      "lg": "24px",
+      "xl": "32px",
+      "2xl": "48px",
+      "3xl": "64px",
+      "4xl": "96px"
+    }
+  },
+  "metadata": {
+    "categories": [
+      "colors",
+      "typography",
+      "spacing"
+    ],
+    "total_tokens": 27
+  }
+}
