@@ -81,12 +81,33 @@ class PRDNormalizer:
     
     def _has_section(self, content, section):
         """Check if section exists"""
+        # Normalize section name for flexible matching
+        section_lower = section.lower()
+        content_lower = content.lower()
+        
         patterns = [
             f"## {section}",
             f"# {section}",
             f"**{section}:**",
-            f"### {section}"
+            f"### {section}",
+            f"## {section.lower()}",
+            f"## {section.title()}"
         ]
+        
+        # Also check for partial matches
+        if section_lower in ["problem", "solution", "user stories", "acceptance criteria", "test plan", "dependencies"]:
+            if section_lower == "problem" and ("## problem" in content_lower or "## 2. user & problem" in content_lower):
+                return True
+            elif section_lower == "solution" and "## 3. solution" in content_lower:
+                return True
+            elif section_lower == "user stories" and "## user stories" in content_lower:
+                return True
+            elif section_lower == "acceptance criteria" and "## acceptance criteria" in content_lower:
+                return True
+            elif section_lower == "test plan" and ("## test plan" in content_lower or "## 11. test plan" in content_lower):
+                return True
+            elif section_lower == "dependencies" and ("## dependencies" in content_lower or "## 12. dependencies" in content_lower):
+                return True
         
         for pattern in patterns:
             if pattern in content:
@@ -110,9 +131,29 @@ class PRDNormalizer:
         lines = content.splitlines()
         in_section = False
         section_lines = []
+        section_lower = section.lower()
         
-        for line in lines:
-            if any(pattern in line for pattern in [f"## {section}", f"# {section}", f"### {section}"]):
+        for i, line in enumerate(lines):
+            line_lower = line.lower()
+            
+            # Check if this is the start of our section
+            is_section_start = False
+            if section_lower == "problem" and "## 2. user & problem" in line_lower:
+                is_section_start = True
+            elif section_lower == "solution" and "## 3. solution" in line_lower:
+                is_section_start = True
+            elif section_lower == "user stories" and "## user stories" in line_lower:
+                is_section_start = True
+            elif section_lower == "acceptance criteria" and "## acceptance criteria" in line_lower:
+                is_section_start = True
+            elif section_lower == "test plan" and ("## test plan" in line_lower or "## 11. test plan" in line_lower):
+                is_section_start = True
+            elif section_lower == "dependencies" and ("## dependencies" in line_lower or "## 12. dependencies" in line_lower):
+                is_section_start = True
+            elif any(pattern.lower() in line_lower for pattern in [f"## {section}", f"# {section}", f"### {section}"]):
+                is_section_start = True
+            
+            if is_section_start:
                 in_section = True
                 continue
             elif in_section and line.startswith(("#", "##", "###")):
@@ -214,7 +255,10 @@ class PRDNormalizer:
 
 def main():
     """Main entry point"""
-    feature_dir = os.environ.get('VISION_FEATURE_DIR', '.')
+    if len(sys.argv) > 1:
+        feature_dir = sys.argv[1]
+    else:
+        feature_dir = os.environ.get('VISION_FEATURE_DIR', '.')
     
     if not os.path.exists(feature_dir):
         print(f"Error: Feature directory not found: {feature_dir}")

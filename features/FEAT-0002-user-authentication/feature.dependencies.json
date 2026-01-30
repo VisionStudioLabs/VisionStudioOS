@@ -1,0 +1,78 @@
+{
+  "nodes": [
+    {
+      "id": "PLAN-001",
+      "type": "Planning"
+    },
+    {
+      "id": "DEV-002",
+      "type": "Development"
+    },
+    {
+      "id": "DEV-003",
+      "type": "Development"
+    },
+    {
+      "id": "DEV-004",
+      "type": "Development"
+    },
+    {
+      "id": "TEST-001",
+      "type": "Testing"
+    },
+    {
+      "id": "TEST-002",
+      "type": "Testing"
+    },
+    {
+      "id": "DOC-001",
+      "type": "Documentation"
+    }
+  ],
+  "edges": [
+    {
+      "from": "PLAN-001",
+      "to": "DEV-002"
+    },
+    {
+      "from": "PLAN-001",
+      "to": "DEV-003"
+    },
+    {
+      "from": "PLAN-001",
+      "to": "DEV-004"
+    },
+    {
+      "from": "DEV-002",
+      "to": "TEST-001"
+    },
+    {
+      "from": "DEV-002",
+      "to": "TEST-002"
+    },
+    {
+      "from": "DEV-003",
+      "to": "TEST-001"
+    },
+    {
+      "from": "DEV-003",
+      "to": "TEST-002"
+    },
+    {
+      "from": "DEV-004",
+      "to": "TEST-001"
+    },
+    {
+      "from": "DEV-004",
+      "to": "TEST-002"
+    },
+    {
+      "from": "TEST-001",
+      "to": "DOC-001"
+    },
+    {
+      "from": "TEST-002",
+      "to": "DOC-001"
+    }
+  ]
+}
