@@ -1,0 +1,67 @@
+name: test.plan
+version: "1.0"
+description: "Generate comprehensive test plans from PRD and task analysis"
+
+risk:
+  level: low
+  category: analysis
+  justification: "Generates test documentation only, no system modifications"
+
+execution:
+  backend: local.sandbox
+  timeout: 45
+  memory_limit: 512MB
+  network: deny
+  
+permissions:
+  filesystem:
+    read:
+      - "feature.spec.md"
+      - "feature.tasks.md"
+      - "design.tokens.md"
+      - ".vision/templates/test/"
+    write:
+      - "test.plan.md"
+      - "test.cases.json"
+  
+dependencies:
+  - python3
+  - json
+
+inputs:
+  required:
+    - name: feature.spec.md
+      type: markdown
+      description: "PRD document with acceptance criteria"
+  optional:
+    - name: feature.tasks.md
+      type: markdown
+      description: "Development tasks for test scope"
+    - name: design.tokens.md
+      type: markdown
+      description: "UI components for UI testing"
+
+outputs:
+  primary:
+    - name: test.plan.md
+      type: markdown
+      description: "Comprehensive test plan with multiple test types"
+  secondary:
+    - name: test.cases.json
+      type: json
+      description: "Structured test cases for automation"
+
+validation:
+  required_test_types:
+    - "Unit Tests"
+    - "Integration Tests"
+    - "UI Tests"
+  optional_test_types:
+    - "Performance Tests"
+    - "Security Tests"
+    - "Accessibility Tests"
+    
+quality_gates:
+  min_test_cases: 5
+  max_test_cases: 50
+  coverage_target: 80

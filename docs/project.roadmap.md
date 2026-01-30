@@ -10,11 +10,11 @@
 ## Executive Summary
 
 ### Current State (2026-01-30)
-- **Completion:** 53% (Foundation complete, Core Skills in progress)
+- **Completion:** 56% (Foundation complete, Core Skills in progress)
 - **Status:** v0.5 ACHIEVED → v0.7 in progress
 - **Blocking:** 0 critical issues (Phase 0.5 complete)
 - **Next Milestone:** v0.7 (Week 2) - Core Skills
-- **Last Completed:** 0.7.1 Third Skill Migration: fixups.generate ✅
+- **Last Completed:** 0.7.2 Fourth Skill Migration: design.tokens ✅
 
 ### Vision
 **세계 최고 수준의 AI-first, portable development operating system**
@@ -39,7 +39,7 @@ v0.3 (Now) → v0.5 (Week 1) → v0.7 (Week 2) → v1.0 (Week 4)
 | Secrets Leaks | 0 (manual) | 0 (auto) | 0 (enforced) | 0 (hardened) |
 | Execution Trace | 60% | 80% | 100% | 100% + metrics |
 | Test Coverage | ~40% | 60% | 80% | 90% |
-| Skill Migration | 3/14 | 4/14 | 8/14 | 14/14 |
+| Skill Migration | 4/14 | 4/14 | 8/14 | 14/14 |
 | Role Completion | 5/9 | 7/9 | 9/9 | 9/9 |
 | Documentation | Good | Very Good | Excellent | World-class |
 
@@ -193,12 +193,23 @@ v0.3 (Now) → v0.5 (Week 1) → v0.7 (Week 2) → v1.0 (Week 4)
   - ✅ Integration test: GREEN PRD skip, RED PRD 4 fixups
 - **Commit:** `b65def6` - "feat: fixups.generate skill migration - Day 8-9 complete"
 
-#### 0.7.2 Fourth Skill Migration: design.tokens (Day 10: 6시간)
+#### 0.7.2 Fourth Skill Migration: design.tokens (Day 10: 6시간) ✅ COMPLETED
 - **Owner:** Designer
 - **Priority:** P1 (HIGH)
 - **Effort:** 6 hours
-- **Evidence:** Same structure as previous skills
-- **Success Metrics:** 4/14 skills migrated (29%)
+- **Status:** ✅ DONE (2026-01-30)
+- **Evidence:**
+  - ✅ `skills/design.tokens/SKILL.md`
+  - ✅ `skills/design.tokens/policy.yaml`
+  - ✅ `skills/design.tokens/scripts/generate.py`
+  - ✅ `skills/design.tokens/tests/test_generate.ps1`
+  - ✅ Updated `.vision/agents/skills/design.tokens.stub.yaml`
+- **Success Metrics:**
+  - ✅ Skill documentation: 0% → 100%
+  - ✅ Test coverage: 0% → 80%
+  - ✅ 4/14 skills migrated (29%)
+  - ✅ Integration test: Authentication context, 27 tokens
+- **Commit:** `30f61b2` - "feat: design.tokens skill migration - Day 10 complete"
 
 #### 0.7.3 Fifth Skill Migration: test.plan (Day 11: 6시간)
 - **Owner:** Tester

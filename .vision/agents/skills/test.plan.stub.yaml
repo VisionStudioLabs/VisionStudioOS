@@ -1,14 +1,17 @@
-id: skill.test.plan.stub
-name: Test Plan Stub
-version: "1.0"
-engine: rule-based
-handler: test.plan.stub
+id: skill.test.plan
+name: Test Plan
+version: "2.0"
+engine: python-script
+handler: skills/test.plan/scripts/generate.py
 inputs:
   - feature.spec.md
   - feature.tasks.md
-  - dev.scaffold.md
+  - design.tokens.md
 outputs:
   - test.plan.md
+  - test.cases.json
 constraints:
-  - cover functional tests, edge cases, and regressions
-  - map tests to acceptance criteria when possible
+  - generate comprehensive test coverage
+  - include unit, integration, UI, security, performance tests
+  - map tests to acceptance criteria
+  - export structured test cases for automation
