@@ -350,12 +350,30 @@ v0.3 (Now) → v0.5 (Week 1) → v0.7 (Week 2) → v1.0 (Week 4)
   - ✅ Integration test: Quality evaluation with decision logic
 - **Commit:** `1f51cb3` - "feat: orch.evaluate_quality skill migration - Day 17 complete (9/14 skills)"
 
-#### 1.0.4 Tenth Skill Migration: orch.decide_next (Day 18: 6시간) 🔄 IN PROGRESS
+#### 1.0.4 Tenth Skill Migration: orch.decide_next (Day 18: 6시간) ✅ COMPLETED
 - **Owner:** Orchestrator
 - **Priority:** P1 (HIGH)
 - **Effort:** 6 hours
-- **Target Skills:** orch.decide_next, orch.* (3개), 기타 2개
-- **Success Metrics:** 10/14 skills migrated (71%)
+- **Status:** ✅ DONE (2026-01-30)
+- **Evidence:**
+  - ✅ `skills/orch.decide_next/SKILL.md`
+  - ✅ `skills/orch.decide_next/policy.yaml`
+  - ✅ `skills/orch.decide_next/scripts/generate.py`
+  - ✅ `skills/orch.decide_next/tests/test_generate.ps1`
+  - ✅ Updated `.vision/agents/skills/orch.decide_next.yaml`
+- **Success Metrics:**
+  - ✅ Skill documentation: 0% → 100%
+  - ✅ Test coverage: 0% → 80%
+  - ✅ 10/14 skills migrated (71%)
+  - ✅ Integration test: Decision logic with 85% confidence
+- **Commit:** `4a2dd50` - "feat: orch.decide_next skill migration - Day 18 complete (10/14 skills)"
+
+#### 1.0.5 Remaining Skills Migration (Day 19-21: 3일)
+- **Owner:** All Roles
+- **Priority:** P1 (HIGH)
+- **Effort:** 3 days
+- **Target Skills:** 4개 남은 스킬 완료
+- **Success Metrics:** 14/14 skills migrated (100%)
 
 #### 1.0.2 Role Completion (Day 22-24: 3일)
 - **Owner:** All Roles

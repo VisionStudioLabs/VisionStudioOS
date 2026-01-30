@@ -1,0 +1,8 @@
+risk_level: low
+allowed_backends:
+  - local.sandbox
+  - ide.agent
+network: deny
+requires_approval: false
+requires_diff: false
+requires_audit_log: true

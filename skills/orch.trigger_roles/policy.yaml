@@ -1,0 +1,8 @@
+risk_level: high
+allowed_backends:
+  - local.sandbox
+  - human.manual
+network: deny
+requires_approval: true
+requires_diff: false
+requires_audit_log: true
