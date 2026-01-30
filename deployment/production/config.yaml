@@ -1,0 +1,101 @@
+# Vision OS Production Deployment Configuration
+
+version: "1.0"
+environment: production
+
+# Core Services
+services:
+  vision-os-core:
+    image: vision-os:1.0-production
+    replicas: 3
+    resources:
+      cpu: "2"
+      memory: "4Gi"
+    health_check:
+      endpoint: "/health"
+      interval: 30s
+      timeout: 10s
+
+  skill-executor:
+    image: vision-os-executor:1.0
+    replicas: 5
+    resources:
+      cpu: "1"
+      memory: "2Gi"
+    environment:
+      - EXECUTION_BACKEND=local.sandbox
+      - NETWORK_POLICY=deny
+      - AUDIT_LOG=enabled
+
+  gate-system:
+    image: vision-os-gate:1.0
+    replicas: 2
+    resources:
+      cpu: "0.5"
+      memory: "1Gi"
+    environment:
+      - GATE_PASS_THRESHOLD=95
+      - QUALITY_ENFORCEMENT=strict
+
+# Security Configuration
+security:
+  network_policies:
+    - name: skill-isolation
+      rules:
+        - deny_all_by_default
+        - allow_internal_communication
+        - deny_external_network
+    
+  rbac:
+    roles:
+      - name: orchestrator
+        permissions: [execute_skills, read_status, write_decisions]
+      - name: developer
+        permissions: [execute_dev_skills, read_artifacts]
+      - name: operator
+        permissions: [manage_pipeline, monitor_system]
+
+# Monitoring & Observability
+monitoring:
+  metrics:
+    - feature_generation_time
+    - skill_success_rate
+    - gate_pass_rate
+    - system_resource_usage
+  
+  alerts:
+    - name: performance_degradation
+      condition: feature_generation_time > 20s
+      severity: warning
+    
+    - name: skill_failure_rate
+      condition: skill_success_rate < 95%
+      severity: critical
+    
+    - name: system_overload
+      condition: cpu_usage > 80%
+      severity: warning
+
+# Backup & Recovery
+backup:
+  schedule: "0 2 * * *"  # Daily at 2 AM
+  retention: 30d
+  components:
+    - skills_repository
+    - configuration_data
+    - audit_logs
+    - performance_metrics
+
+# Scaling Configuration
+scaling:
+  auto_scaling:
+    enabled: true
+    min_replicas: 2
+    max_replicas: 10
+    target_cpu: 70%
+    target_memory: 80%
+  
+  load_balancing:
+    strategy: round_robin
+    health_check_enabled: true
+    session_affinity: none

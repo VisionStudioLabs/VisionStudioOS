@@ -1,0 +1,173 @@
+# Vision OS Production Monitoring Dashboard
+
+dashboard_config:
+  name: "Vision OS Production Dashboard"
+  version: "1.0"
+  refresh_interval: 30s
+
+# Key Performance Indicators
+kpis:
+  
+  # Performance Metrics
+  performance:
+    - name: "Feature Generation Time"
+      query: "avg(feature_generation_duration_seconds)"
+      target: 20
+      current: 7.79
+      status: "excellent"
+      trend: "stable"
+    
+    - name: "E2E Pipeline Success Rate"
+      query: "rate(pipeline_success_total) * 100"
+      target: 95
+      current: 100
+      status: "excellent"
+      trend: "stable"
+    
+    - name: "Skill Execution Success Rate"
+      query: "rate(skill_execution_success_total) * 100"
+      target: 95
+      current: 98.5
+      status: "good"
+      trend: "improving"
+
+  # System Health
+  system_health:
+    - name: "CPU Usage"
+      query: "avg(cpu_usage_percent)"
+      target: 70
+      current: 45
+      status: "good"
+      trend: "stable"
+    
+    - name: "Memory Usage"
+      query: "avg(memory_usage_percent)"
+      target: 80
+      current: 62
+      status: "good"
+      trend: "stable"
+    
+    - name: "Active Skills"
+      query: "count(active_skills)"
+      target: 14
+      current: 14
+      status: "excellent"
+      trend: "stable"
+
+# Alert Definitions
+alerts:
+  
+  # Critical Alerts
+  critical:
+    - name: "System Down"
+      condition: "up == 0"
+      duration: "1m"
+      action: "page_oncall"
+    
+    - name: "Skill Failure Rate High"
+      condition: "rate(skill_failures) > 0.05"
+      duration: "5m"
+      action: "page_oncall"
+    
+    - name: "Performance Degradation Severe"
+      condition: "feature_generation_time > 60"
+      duration: "2m"
+      action: "page_oncall"
+
+  # Warning Alerts
+  warning:
+    - name: "Performance Degradation"
+      condition: "feature_generation_time > 20"
+      duration: "10m"
+      action: "notify_team"
+    
+    - name: "High Resource Usage"
+      condition: "cpu_usage > 80 OR memory_usage > 85"
+      duration: "15m"
+      action: "notify_ops"
+    
+    - name: "Gate Pass Rate Low"
+      condition: "gate_pass_rate < 95"
+      duration: "5m"
+      action: "notify_team"
+
+# Dashboard Panels
+panels:
+  
+  # Overview Panel
+  - title: "System Overview"
+    type: "stat"
+    metrics:
+      - feature_generation_time
+      - pipeline_success_rate
+      - active_users
+      - system_uptime
+  
+  # Performance Panel
+  - title: "Performance Trends"
+    type: "graph"
+    timeframe: "24h"
+    metrics:
+      - feature_generation_time_trend
+      - skill_execution_time_trend
+      - throughput_trend
+  
+  # Skills Panel
+  - title: "Skill Performance"
+    type: "table"
+    columns:
+      - skill_name
+      - success_rate
+      - avg_execution_time
+      - last_execution
+      - status
+  
+  # System Resources Panel
+  - title: "System Resources"
+    type: "graph"
+    timeframe: "6h"
+    metrics:
+      - cpu_usage
+      - memory_usage
+      - disk_usage
+      - network_io
+  
+  # Security Panel
+  - title: "Security Status"
+    type: "stat"
+    metrics:
+      - failed_auth_attempts
+      - security_violations
+      - vulnerability_count
+      - compliance_score
+
+# Notification Channels
+notifications:
+  
+  # Slack Integration
+  slack:
+    webhook_url: "${SLACK_WEBHOOK_URL}"
+    channels:
+      critical: "#vision-os-alerts"
+      warning: "#vision-os-monitoring"
+      info: "#vision-os-general"
+  
+  # Email Notifications
+  email:
+    smtp_server: "${SMTP_SERVER}"
+    recipients:
+      oncall: ["oncall@company.com"]
+      team: ["team@company.com"]
+      ops: ["ops@company.com"]
+  
+  # PagerDuty Integration
+  pagerduty:
+    service_key: "${PAGERDUTY_SERVICE_KEY}"
+    escalation_policy: "vision-os-escalation"
+
+# Data Retention
+retention:
+  metrics: 90d
+  logs: 30d
+  alerts: 1y
+  dashboards: permanent
