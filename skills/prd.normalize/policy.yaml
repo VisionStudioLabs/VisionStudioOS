@@ -1,0 +1,62 @@
+name: prd.normalize
+version: "1.0"
+description: "PRD document normalization and quality validation"
+
+risk:
+  level: low
+  category: analysis
+  justification: "Read-only document analysis with no external dependencies"
+
+execution:
+  backend: local.sandbox
+  timeout: 30
+  memory_limit: 256MB
+  network: deny
+  
+permissions:
+  filesystem:
+    read:
+      - "feature.spec.md"
+      - ".vision/templates/feature/"
+    write:
+      - "feature.prd.report.json"
+      - "feature.fixups.md"
+  
+dependencies:
+  - python3
+  - json
+
+inputs:
+  required:
+    - name: feature.spec.md
+      type: markdown
+      description: "PRD document to normalize"
+  optional:
+    - name: template
+      type: markdown
+      description: "PRD template for structure validation"
+
+outputs:
+  primary:
+    - name: feature.prd.report.json
+      type: json
+      description: "Normalization results and quality metrics"
+  secondary:
+    - name: feature.fixups.md
+      type: markdown
+      description: "Quality improvement suggestions"
+
+validation:
+  required_sections:
+    - "Problem"
+    - "Solution" 
+    - "Acceptance Criteria"
+  optional_sections:
+    - "User Stories"
+    - "Test Plan"
+    - "Dependencies"
+    
+quality_thresholds:
+  green: 80
+  yellow: 60
+  red: 0
