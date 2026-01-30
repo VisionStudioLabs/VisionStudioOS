@@ -1,0 +1,56 @@
+name: design.map
+version: "1.0"
+description: "Generate design maps and component-token mappings"
+
+risk:
+  level: low
+  category: analysis
+  justification: "Generates design documentation only, no system modifications"
+
+execution:
+  backend: local.sandbox
+  timeout: 30
+  memory_limit: 256MB
+  network: deny
+  
+permissions:
+  filesystem:
+    read:
+      - "design.tokens.md"
+      - "dev.scaffold.md"
+      - "feature.tasks.md"
+    write:
+      - "design.map.md"
+      - "design.flow.json"
+  
+dependencies:
+  - python3
+  - json
+
+inputs:
+  required:
+    - name: design.tokens.md
+      type: markdown
+      description: "Design tokens for mapping"
+  optional:
+    - name: dev.scaffold.md
+      type: markdown
+      description: "Development structure for component mapping"
+
+outputs:
+  primary:
+    - name: design.map.md
+      type: markdown
+      description: "Component-token mapping and user flow"
+  secondary:
+    - name: design.flow.json
+      type: json
+      description: "Structured user flow data"
+
+validation:
+  required_sections:
+    - "Component-Token Mapping"
+    - "User Flow"
+  quality_gates:
+    min_components: 1
+    max_components: 20
