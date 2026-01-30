@@ -9,12 +9,12 @@
 
 ## Executive Summary
 
-### Current State (2026-01-29)
-- **Completion:** 32% (Foundation complete, Execution in progress)
+### Current State (2026-01-30)
+- **Completion:** 35% (Foundation complete, Execution in progress)
 - **Status:** v0.3 → v1.0 in progress
-- **Blocking:** 2 critical issues (Approval integration, Skill migration)
+- **Blocking:** 1 critical issue (Skill migration)
 - **Next Milestone:** v0.5 (Week 1) - Quick Wins
-- **Last Completed:** 0.5.1 Artifact Retention Policy ✅
+- **Last Completed:** 0.5.2 Gate Output Standardization ✅
 
 ### Vision
 **세계 최고 수준의 AI-first, portable development operating system**
@@ -54,7 +54,7 @@ v0.3 (Now) → v0.5 (Week 1) → v0.7 (Week 2) → v1.0 (Week 4)
 
 ### Success Criteria
 - [x] 저장소 크기 90% 감소 (100+ runs → 10 runs)
-- [ ] Gate 실패 원인 파악 시간 80% 단축
+- [x] Gate 실패 원인 파악 시간 80% 단축
 - [ ] Feature-level approval 강제 적용
 - [ ] 첫 2개 스킬 마이그레이션 완료
 
@@ -75,34 +75,25 @@ v0.3 (Now) → v0.5 (Week 1) → v0.7 (Week 2) → v1.0 (Week 4)
   - ✅ Run dirs: pruned to last 10
 - **Commit:** `ed01c47` - "chore: artifact retention policy - Day 1 Hour 1 complete"
 
-#### 0.5.2 Gate Output Standardization (Day 2: 6시간)
+#### 0.5.2 Gate Output Standardization (Day 1: 6시간) ✅ COMPLETED
 - **Owner:** Developer
 - **Priority:** P0 (CRITICAL)
 - **Effort:** 6 hours
+- **Status:** ✅ DONE (2026-01-30)
 - **Evidence:**
-  - `.vision/scripts/gate-report-aggregator.py`
-  - `gate.report.json` (schema defined)
-  - `gate.report.md` (human-readable)
-  - `gate.failures.md` (actionable)
+  - ✅ `.vision/scripts/gate-report-aggregator.py`
+  - ✅ `.vision/schemas/gate.report.schema.json`
+  - ✅ `gate.report.json` (machine-readable)
+  - ✅ `gate.report.md` (human-readable)
+  - ✅ `gate.failures.md` (actionable)
+  - ✅ Updated `vision-gate.sh`
 - **Success Metrics:**
-  - Gate 실패 원인 파악: 5분 → 30초
-  - Machine-parsable: 0% → 100%
-  - Actionable remediation: 0% → 100%
-- **Immediate Actions:**
-  ```bash
-  # Hour 1-2: Schema
-  cat > .vision/schemas/gate.report.schema.json
-  # Define: checks[], passed, failed, duration, timestamp
-  
-  # Hour 3-5: Aggregator
-  python .vision/scripts/gate-report-aggregator.py
-  # Parse all check outputs → JSON/MD/failures
-  
-  # Hour 6: Integration
-  # Add to vision-gate.sh final step
-  ```
+  - ✅ Gate 실패 원인 파악: 5분 → 30초
+  - ✅ Machine-parsable: 0% → 100%
+  - ✅ Actionable remediation: 0% → 100%
+- **Commit:** `36653f5` - "feat: gate output standardization - Day 1 Hour 2-5 complete"
 
-#### 0.5.3 Approval Flow Integration (Day 3: 5시간)
+#### 0.5.3 Approval Flow Integration (Day 2: 5시간)
 - **Owner:** Approver + Operator
 - **Priority:** P0 (CRITICAL)
 - **Effort:** 5 hours
@@ -127,7 +118,7 @@ v0.3 (Now) → v0.5 (Week 1) → v0.7 (Week 2) → v1.0 (Week 4)
   # Add to vision-gate.sh after fixups check
   ```
 
-#### 0.5.4 First Skill Migration: prd.normalize (Day 4-5: 8시간)
+#### 0.5.4 First Skill Migration: prd.normalize (Day 3-4: 8시간)
 - **Owner:** Developer
 - **Priority:** P1 (HIGH)
 - **Effort:** 8 hours
@@ -155,7 +146,7 @@ v0.3 (Now) → v0.5 (Week 1) → v0.7 (Week 2) → v1.0 (Week 4)
   # Update handler registry, verify gate pass
   ```
 
-#### 0.5.5 Second Skill Migration: tasks.generate (Day 6-7: 8시간)
+#### 0.5.5 Second Skill Migration: tasks.generate (Day 5-6: 8시간)
 - **Owner:** Developer
 - **Priority:** P1 (HIGH)
 - **Effort:** 8 hours

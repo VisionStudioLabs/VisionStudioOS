@@ -38,6 +38,7 @@ run "secrets" scan-secrets.sh
 run "portability" portability-check.sh
 run "yaml-sanity" yaml-sanity.sh
 run "fixups" fixups-check.sh
+run "approval" approval-check-wrapper.sh
 run "shipped" shipped-check.sh
 run "smoke" smoke-test.sh
 
