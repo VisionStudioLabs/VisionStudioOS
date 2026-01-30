@@ -1,14 +1,17 @@
 id: skill.orch.evaluate_quality
-name: Orchestration Evaluate Quality (v1)
-version: "0.1.0"
-engine: rule-based
-handler: orch.evaluate_quality
+name: Orchestration Evaluate Quality
+version: "1.0"
+engine: skill-package
+handler: skills/orch.evaluate_quality
 inputs:
-  - feature.prd.report.json
-  - feature.fixups.md
-  - feature.tasks.md
+  - artifacts
+  - quality_criteria
+  - threshold
+  - context
 outputs:
-  - feature.quality.md
+  - quality_report.json
+  - recommendations.md
+  - decision.json
 constraints:
   - read-only: do not modify existing artifacts except outputs
   - must succeed even if some inputs are missing
