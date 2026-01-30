@@ -10,11 +10,11 @@
 ## Executive Summary
 
 ### Current State (2026-01-30)
-- **Completion:** 50% (Foundation complete, Execution complete)
+- **Completion:** 53% (Foundation complete, Core Skills in progress)
 - **Status:** v0.5 ACHIEVED → v0.7 in progress
 - **Blocking:** 0 critical issues (Phase 0.5 complete)
 - **Next Milestone:** v0.7 (Week 2) - Core Skills
-- **Last Completed:** 0.5.5 Second Skill Migration: tasks.generate ✅
+- **Last Completed:** 0.7.1 Third Skill Migration: fixups.generate ✅
 
 ### Vision
 **세계 최고 수준의 AI-first, portable development operating system**
@@ -39,7 +39,7 @@ v0.3 (Now) → v0.5 (Week 1) → v0.7 (Week 2) → v1.0 (Week 4)
 | Secrets Leaks | 0 (manual) | 0 (auto) | 0 (enforced) | 0 (hardened) |
 | Execution Trace | 60% | 80% | 100% | 100% + metrics |
 | Test Coverage | ~40% | 60% | 80% | 90% |
-| Skill Migration | 2/14 | 4/14 | 8/14 | 14/14 |
+| Skill Migration | 3/14 | 4/14 | 8/14 | 14/14 |
 | Role Completion | 5/9 | 7/9 | 9/9 | 9/9 |
 | Documentation | Good | Very Good | Excellent | World-class |
 
@@ -175,19 +175,23 @@ v0.3 (Now) → v0.5 (Week 1) → v0.7 (Week 2) → v1.0 (Week 4)
 - [ ] E2E 파이프라인 자동화
 - [ ] 성능 최적화: Feature Gen Time 45s → 30s
 
-#### 0.7.1 Third Skill Migration: fixups.generate (Day 8-9: 8시간)
+#### 0.7.1 Third Skill Migration: fixups.generate (Day 8-9: 8시간) ✅ COMPLETED
 - **Owner:** Developer
 - **Priority:** P1 (HIGH)
 - **Effort:** 8 hours
+- **Status:** ✅ DONE (2026-01-30)
 - **Evidence:**
-  - `skills/fixups.generate/SKILL.md`
-  - `skills/fixups.generate/policy.yaml`
-  - `skills/fixups.generate/scripts/generate.py`
-  - `skills/fixups.generate/tests/test_generate.ps1`
+  - ✅ `skills/fixups.generate/SKILL.md`
+  - ✅ `skills/fixups.generate/policy.yaml`
+  - ✅ `skills/fixups.generate/scripts/generate.py`
+  - ✅ `skills/fixups.generate/tests/test_generate.ps1`
+  - ✅ Updated `.vision/agents/skills/fixups.generate.yaml`
 - **Success Metrics:**
-  - Skill documentation: 0% → 100%
-  - Test coverage: 0% → 80%
-  - 3/14 skills migrated (21%)
+  - ✅ Skill documentation: 0% → 100%
+  - ✅ Test coverage: 0% → 80%
+  - ✅ 3/14 skills migrated (21%)
+  - ✅ Integration test: GREEN PRD skip, RED PRD 4 fixups
+- **Commit:** `b65def6` - "feat: fixups.generate skill migration - Day 8-9 complete"
 
 #### 0.7.2 Fourth Skill Migration: design.tokens (Day 10: 6시간)
 - **Owner:** Designer

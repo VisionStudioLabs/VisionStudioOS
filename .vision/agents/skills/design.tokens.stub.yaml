@@ -1,12 +1,16 @@
-id: skill.design.tokens.stub
-name: Design Tokens Stub
-version: "1.0"
-engine: rule-based
-handler: design.tokens.stub
+id: skill.design.tokens
+name: Design Tokens
+version: "2.0"
+engine: python-script
+handler: skills/design.tokens/scripts/generate.py
 inputs:
   - feature.spec.md
+  - feature.tasks.md
 outputs:
   - design.tokens.md
+  - design.system.json
 constraints:
-  - create minimal design tokens scaffold
-  - keep tokens reusable and consistent across screens
+  - generate context-aware design tokens
+  - support multiple UI contexts (auth, dashboard, forms)
+  - include colors, typography, spacing
+  - export structured system data

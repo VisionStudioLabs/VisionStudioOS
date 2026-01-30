@@ -1,0 +1,62 @@
+name: design.tokens
+version: "1.0"
+description: "Generate design tokens and system guidelines from PRD context"
+
+risk:
+  level: low
+  category: generation
+  justification: "Generates design guidelines only, no system modifications"
+
+execution:
+  backend: local.sandbox
+  timeout: 30
+  memory_limit: 256MB
+  network: deny
+  
+permissions:
+  filesystem:
+    read:
+      - "feature.spec.md"
+      - "feature.tasks.md"
+      - ".vision/templates/design/"
+    write:
+      - "design.tokens.md"
+      - "design.system.json"
+  
+dependencies:
+  - python3
+  - json
+
+inputs:
+  required:
+    - name: feature.spec.md
+      type: markdown
+      description: "PRD document for context analysis"
+  optional:
+    - name: feature.tasks.md
+      type: markdown
+      description: "Task list for UI component identification"
+
+outputs:
+  primary:
+    - name: design.tokens.md
+      type: markdown
+      description: "Human-readable design token definitions"
+  secondary:
+    - name: design.system.json
+      type: json
+      description: "Structured design system data"
+
+validation:
+  required_token_categories:
+    - "Colors"
+    - "Typography"
+    - "Spacing"
+  optional_categories:
+    - "Shadows"
+    - "Borders"
+    - "Animations"
+    
+quality_gates:
+  min_tokens_per_category: 3
+  max_tokens_per_category: 20
