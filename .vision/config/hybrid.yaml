@@ -1,0 +1,68 @@
+# Hybrid Vision OS Configuration
+# Version: v4.1
+
+# Execution Modes
+modes:
+  safe:
+    description: "New users - Maximum safety"
+    approvals: 4
+    approval_points:
+      - prd_validation
+      - execution_plan  
+      - fixups_review
+      - final_review
+    auto_fixups: false
+    timeout_seconds: 30
+    estimated_time: "7 minutes"
+    
+  balanced:
+    description: "Default mode - Optimal balance"
+    approvals: 3
+    approval_points:
+      - execution_plan
+      - fixups_review  # only if gate fails
+      - final_review
+    auto_fixups: true
+    timeout_seconds: 30
+    estimated_time: "5 minutes"
+    
+  turbo:
+    description: "Experienced users - Minimal approvals"
+    approvals: 1
+    approval_points:
+      - final_review
+    auto_fixups: true
+    timeout_seconds: 15
+    estimated_time: "3 minutes"
+    
+  full-auto:
+    description: "CI/CD - Zero approvals"
+    approvals: 0
+    approval_points: []
+    auto_fixups: true
+    timeout_seconds: 0
+    estimated_time: "3 minutes"
+
+# Default settings
+defaults:
+  mode: "balanced"
+  feature_timeout: 600  # 10 minutes max
+  retry_attempts: 3
+  parallel_execution: true
+  
+# Quality gates
+quality:
+  prd_health_required: true
+  gate_pass_required: true
+  evidence_required: true
+  
+# Notifications (future)
+notifications:
+  enabled: false
+  channels: []  # slack, email, etc.
+  
+# Logging
+logging:
+  level: "INFO"
+  save_sessions: true
+  max_session_files: 10

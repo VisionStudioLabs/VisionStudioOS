@@ -1,63 +1,93 @@
-﻿# =========================
-# OS / Editor
-# =========================
+# Vision OS - Comprehensive .gitignore
+
+# Runtime & Execution Evidence
+.vision/runs/
+.vision/logs/
+.vision/sessions/
+.vision/snapshots/
+.vision/context_cache/
+.vision/recovery/
+.vision/graphs/
+.vision/status/
+
+# Temporary Files
+*.tmp
+*.temp
+*.bak
+*.before_*
+*.backup
+*~
+
+# Gate Reports (generated)
+gate.report.json
+gate.report.md
+gate.failures.md
+dashboard.report.json
+
+# Approval Files (runtime)
+.vision/approvals/*.json
+
+# IDE & Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS Files
 .DS_Store
+Thumbs.db
+desktop.ini
 
-# =========================
-# Environment
-# =========================
-.env
-.env.*
-!.env.example
+# Logs
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
-# =========================
-# Node / Web
-# =========================
+# Dependencies
 node_modules/
+*.tgz
+*.tar.gz
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.env
+.venv
+
+# Build outputs
 dist/
 build/
-.next/
+*.egg-info/
 
-# =========================
-# Python
-# =========================
-__pycache__/
-*.pyc
-*.pyo
+# Test outputs
+.coverage
+.pytest_cache/
+.tox/
 
-# =========================
-# Logs
-# =========================
-*.log
+# Temporary documents
+COMMIT_MESSAGE.txt
+OPTIMIZATION_PLAN.md
+*-TEMP.md
+*-DRAFT.md
 
-# =========================
-# Vision Studio OS (CRITICAL)
-# =========================
+# Phase documents (keep only final versions)
+PHASE-*.md
+WEEK*-*.md
+*-ORCHESTRATOR-*.md
+*-TASKS-*.md
+*-COMPLETE.md
+*-FINAL.md
 
-# --- Runtime artifacts (절대 커밋 금지) ---
-.vision/runs/
-
-# --- Generated reports (자동 생성, 원본 아님) ---
-features/**/feature.prd.report.json
-
-# --- Generated fixups (자동 생성, 원본 아님) ---
-features/**/feature.fixups.md
-
-# --- Generated tasks (Feature Factory 산출물) ---
-features/**/feature.tasks.md
-
-# --- Generated design/dev/test artifacts ---
-features/**/design.*.md
-features/**/dev.*.md
-features/**/test.plan.md
-
-# --- OS experimental / local-only scripts ---
-.vision/scripts/check-dup-required-headings.py
-
-# =========================
-# Backup / Temp
-# =========================
-*.bak
-*.bak*
-*.before_dedupe.bak
-*.fillplaceholders.bak
+# Extensions build
+extensions/*/dist/
+extensions/*/out/
+extensions/*/*.vsix
+extensions/*/node_modules/
