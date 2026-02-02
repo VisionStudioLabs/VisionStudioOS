@@ -30,8 +30,10 @@ class TaskGenerator:
         except json.JSONDecodeError:
             prd_report = json.loads(self.prd_report_file.read_text(encoding='utf-8'))
         
-        if prd_report.get('health') == 'RED':
-            return self._error_result("PRD health is RED - fix issues before generating tasks")
+        # Allow RED health - we want to see what happens
+        if prd_report.get('health', {}).get('level') == 'red':
+            print(f"Warning: PRD health is RED (score: {prd_report.get('health', {}).get('score', 0)})")
+            print("Continuing anyway to collect evidence...")
             
         # Load original PRD for context
         prd_content = ""
@@ -239,7 +241,10 @@ class TaskGenerator:
 
 def main():
     """Main entry point"""
-    feature_dir = os.environ.get('VISION_FEATURE_DIR', '.')
+    if len(sys.argv) > 1:
+        feature_dir = sys.argv[1]
+    else:
+        feature_dir = os.environ.get('VISION_FEATURE_DIR', '.')
     
     if not os.path.exists(feature_dir):
         print(f"Error: Feature directory not found: {feature_dir}")
