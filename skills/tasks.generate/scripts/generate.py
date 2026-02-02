@@ -131,26 +131,30 @@ class TaskGenerator:
         """Extract key features from PRD content"""
         features = []
         
-        # Look for bullet points in solution section
-        lines = prd_content.splitlines()
-        in_solution = False
+        # Look for Requirements section (FR-1, FR-2, etc.)
+        req_matches = re.findall(r'(?:FR-\d+|####?\s+FR-\d+)[:\s]+([^\n]+)', prd_content)
+        features.extend([f.strip() for f in req_matches if len(f.strip()) > 10])
         
+        # Look for User Stories
+        us_matches = re.findall(r'\*\*I want to\*\*\s+([^\n]+)', prd_content)
+        features.extend([f.strip() for f in us_matches if len(f.strip()) > 10])
+        
+        # Look for bullet points in any section
+        lines = prd_content.splitlines()
         for line in lines:
-            if "## Solution" in line or "# Solution" in line:
-                in_solution = True
-                continue
-            elif in_solution and line.startswith(("#", "##")):
-                break
-            elif in_solution and line.strip().startswith("-"):
-                feature = line.strip().lstrip("- ").strip()
-                if len(feature) > 10:  # Meaningful feature
+            if line.strip().startswith(('-', '*', '•')) and len(line.strip()) > 20:
+                feature = line.strip().lstrip('-*• ').strip()
+                if not any(skip in feature.lower() for skip in ['example', 'note', 'todo', 'tbd']):
                     features.append(feature)
-                    
+        
+        # Remove duplicates and limit
+        features = list(dict.fromkeys(features))[:5]
+        
         # Default features if none found
         if not features:
             features = ["core functionality", "user interface", "data processing"]
             
-        return features[:5]  # Limit to 5 features
+        return features
     
     def _generate_dependencies(self, tasks):
         """Generate task dependency graph"""

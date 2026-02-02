@@ -405,7 +405,10 @@ class TestPlanGenerator:
 
 def main():
     """Main entry point"""
-    feature_dir = os.environ.get('VISION_FEATURE_DIR', '.')
+    if len(sys.argv) > 1:
+        feature_dir = sys.argv[1]
+    else:
+        feature_dir = os.environ.get('VISION_FEATURE_DIR', '.')
     
     if not os.path.exists(feature_dir):
         print(f"Error: Feature directory not found: {feature_dir}")
