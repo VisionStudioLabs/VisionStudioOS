@@ -2,7 +2,7 @@
 
 **Date:** 2026-02-09  
 **Status:** ✅ COMPLETE  
-**Total Removed:** 30개 파일 (6,412 줄)
+**Total Removed:** 31개 파일 (6,629 줄)
 
 ---
 
@@ -29,11 +29,12 @@
 
 ### Phase B: docs/ 폴더 통합 ✅
 ```
-삭제 (24개):
+삭제 (25개):
 ✅ vision-os-*.md (10개)
 ✅ phase-6.0-*.md (3개)
 ✅ step1/2/3-*.md (3개)
 ✅ 중복 문서 (8개)
+✅ EVIDENCE-ANALYSIS-ECOMMERCE.md (임시 분석)
 
 이동 (4개):
 ✅ enterprise-saas-case-study.md → examples/case-studies/
@@ -73,7 +74,7 @@ docs/ .md: 38개
 
 ### After
 ```
-총 .md 파일: 527개 (30개 감소)
+총 .md 파일: 526개 (31개 감소)
 루트 .md: 2개 (83% 감소)
 docs/ .md: 14개 (63% 감소)
 ```
@@ -144,7 +145,7 @@ VisionStudioOS/
 
 ## 🎯 핵심 성과
 
-1. **30개 파일 정리** (6,412 줄 삭제)
+1. **31개 파일 정리** (6,629 줄 삭제)
 2. **루트 폴더 83% 감소** (12개 → 2개)
 3. **docs/ 폴더 63% 감소** (38개 → 14개)
 4. **논리적 구조 개선** (guides, releases, case-studies 분리)
