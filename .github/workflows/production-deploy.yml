@@ -1,0 +1,53 @@
+name: Vision OS 5.0 Production Deployment
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.9'
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+    
+    - name: Run enhanced unit tests
+      run: python features/FEAT-ECOM-006-integration-testing/enhanced_unit_tests.py
+    
+    - name: Run enhanced integration tests
+      run: |
+        docker-compose -f docker-compose.production.yml up -d
+        sleep 30
+        python features/FEAT-ECOM-006-integration-testing/enhanced_integration_tests.py
+        docker-compose -f docker-compose.production.yml down
+    
+    - name: Security scan
+      run: python features/FEAT-ECOM-006-integration-testing/security-tester.py
+  
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Deploy to production
+      run: |
+        docker-compose -f docker-compose.production.yml up -d
+        echo "Production deployment completed"
+    
+    - name: Health check
+      run: |
+        sleep 60
+        curl -f http://localhost/health || exit 1

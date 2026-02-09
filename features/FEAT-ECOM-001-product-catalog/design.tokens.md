@@ -1,6 +1,6 @@
 # Design Tokens
 
-**Generated:** 2026-02-02 09:14:19  
+**Generated:** 2026-02-02 10:17:59  
 **Context:** Authentication (web)  
 **Complexity:** Low
 
@@ -38,6 +38,16 @@
 - **2XL**: 48px
 - **3XL**: 64px
 - **4XL**: 96px
+
+## Borders
+
+- **Width Thin**: `1px`
+- **Width Medium**: `2px`
+- **Width Thick**: `4px`
+- **Radius Sm**: `4px`
+- **Radius Md**: `8px`
+- **Radius Lg**: `12px`
+- **Radius Full**: `9999px`
 
 ## Usage Guidelines
 

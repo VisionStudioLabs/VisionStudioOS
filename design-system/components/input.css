@@ -1,0 +1,59 @@
+/* Vision OS Input Component - Elegant */
+.vision-input-group {
+  position: relative;
+  margin-bottom: var(--space-4);
+}
+
+.vision-input {
+  width: 100%;
+  padding: var(--space-4) var(--space-4);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--neutral-900);
+  background: var(--neutral-0);
+  border: 2px solid var(--neutral-200);
+  border-radius: var(--radius-lg);
+  transition: all var(--duration-200) var(--ease-out);
+  min-height: 48px;
+}
+
+.vision-input:focus {
+  outline: none;
+  border-color: var(--primary-500);
+  box-shadow: 0 0 0 4px var(--primary-100);
+  background: var(--neutral-0);
+}
+
+.vision-input::placeholder {
+  color: var(--neutral-400);
+}
+
+.vision-input-error {
+  border-color: var(--error);
+}
+
+.vision-input-error:focus {
+  border-color: var(--error);
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+}
+
+.vision-label {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--neutral-700);
+  margin-bottom: var(--space-2);
+}
+
+.vision-input-error-message {
+  font-size: var(--text-sm);
+  color: var(--error);
+  margin-top: var(--space-1);
+}
+
+.vision-input-success-message {
+  font-size: var(--text-sm);
+  color: var(--success);
+  margin-top: var(--space-1);
+}

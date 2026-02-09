@@ -1,0 +1,83 @@
+/* Vision OS Navigation Component - Premium */
+.vision-nav {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--neutral-200);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  transition: all var(--duration-300) var(--ease-out);
+}
+
+.vision-nav-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 var(--space-8);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 80px;
+}
+
+.vision-nav-logo {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--font-bold);
+  color: var(--neutral-900);
+  text-decoration: none;
+  letter-spacing: -0.02em;
+}
+
+.vision-nav-links {
+  display: flex;
+  list-style: none;
+  gap: var(--space-8);
+  align-items: center;
+}
+
+.vision-nav-link {
+  text-decoration: none;
+  color: var(--neutral-700);
+  font-weight: var(--font-medium);
+  font-size: var(--text-base);
+  letter-spacing: 0.01em;
+  transition: color var(--duration-200) var(--ease-out);
+  position: relative;
+}
+
+.vision-nav-link:hover {
+  color: var(--neutral-900);
+}
+
+.vision-nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: var(--primary-500);
+  transition: width var(--duration-300) var(--ease-out);
+}
+
+.vision-nav-link:hover::after,
+.vision-nav-link.active::after {
+  width: 100%;
+}
+
+.vision-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+@media (max-width: 768px) {
+  .vision-nav-links {
+    display: none;
+  }
+  
+  .vision-nav-container {
+    padding: 0 var(--space-4);
+    height: 70px;
+  }
+}

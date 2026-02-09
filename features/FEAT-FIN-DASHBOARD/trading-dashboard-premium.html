@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vision Trading Platform - Professional Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        * { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+        body { background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%); }
+        .glass { background: rgba(255,255,255,0.03); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.08); }
+        .glow { box-shadow: 0 0 30px rgba(59,130,246,0.3); }
+        .card-hover { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+        .gradient-text { background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .7; } }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; animation: blink 2s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+        input, select, button { transition: all 0.2s; }
+        input:focus, select:focus { outline: none; box-shadow: 0 0 0 3px rgba(59,130,246,0.3); }
+        .metric-card { position: relative; overflow: hidden; }
+        .metric-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, #3b82f6, transparent); }
+    </style>
+</head>
+<body class="text-white antialiased">
+    <div class="min-h-screen p-6">
+        <!-- Header -->
+        <header class="glass rounded-2xl p-6 mb-6 card-hover">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center font-bold text-xl">V</div>
+                    <div>
+                        <h1 class="text-3xl font-bold gradient-text">Vision Trading Platform</h1>
+                        <p class="text-gray-400 text-sm">Professional-grade financial infrastructure</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-6">
+                    <div class="text-right">
+                        <div class="text-sm text-gray-400">System Status</div>
+                        <div class="flex items-center gap-2 text-green-400 font-semibold">
+                            <div class="status-dot bg-green-400"></div>
+                            All Systems Operational
+                        </div>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Market Overview -->
+        <section class="glass rounded-2xl p-6 mb-6 card-hover">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-bold flex items-center gap-2">
+                    <span class="w-1 h-6 bg-blue-500 rounded"></span>
+                    Market Data
+                    <span class="text-xs px-2 py-1 bg-green-500/20 text-green-400 rounded-full">Live</span>
+                </h2>
+                <div class="text-sm text-gray-400">Latency: <span class="text-green-400 font-semibold">&lt;1ms</span></div>
+            </div>
+            <div class="grid grid-cols-4 gap-4 mb-6">
+                <div class="metric-card glass rounded-xl p-4 card-hover">
+                    <div class="text-xs text-gray-400 uppercase tracking-wider mb-2">BTC/USD</div>
+                    <div class="text-3xl font-bold mb-1" id="btc-price">$45,000.00</div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-green-400 text-sm font-semibold" id="btc-change">+2.5%</span>
+                        <span class="text-xs text-gray-500">24h</span>
+                    </div>
+                </div>
+                <div class="metric-card glass rounded-xl p-4 card-hover">
+                    <div class="text-xs text-gray-400 uppercase tracking-wider mb-2">ETH/USD</div>
+                    <div class="text-3xl font-bold mb-1" id="eth-price">$2,500.00</div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-red-400 text-sm font-semibold" id="eth-change">-1.2%</span>
+                        <span class="text-xs text-gray-500">24h</span>
+                    </div>
+                </div>
+                <div class="metric-card glass rounded-xl p-4 card-hover">
+                    <div class="text-xs text-gray-400 uppercase tracking-wider mb-2">Volume</div>
+                    <div class="text-3xl font-bold mb-1">$2.4B</div>
+                    <div class="text-xs text-gray-500">Last 24h</div>
+                </div>
+                <div class="metric-card glass rounded-xl p-4 card-hover">
+                    <div class="text-xs text-gray-400 uppercase tracking-wider mb-2">Active Orders</div>
+                    <div class="text-3xl font-bold mb-1">1,234</div>
+                    <div class="text-xs text-gray-500">Real-time</div>
+                </div>
+            </div>
+            <div class="glass rounded-xl p-4">
+                <canvas id="priceChart" height="80"></canvas>
+            </div>
+        </section>
+
+        <div class="grid grid-cols-3 gap-6 mb-6">
+            <!-- Trading Engine -->
+            <div class="glass rounded-2xl p-6 card-hover">
+                <h2 class="text-xl font-bold mb-6 flex items-center gap-2">
+                    <span class="w-1 h-6 bg-purple-500 rounded"></span>
+                    Trading Engine
+                </h2>
+                <form id="orderForm" class="space-y-4">
+                    <div>
+                        <label class="text-xs text-gray-400 uppercase tracking-wider block mb-2">Symbol</label>
+                        <select class="w-full bg-white/5 border border-white/10 rounded-lg p-3 focus:border-blue-500" id="symbol">
+                            <option>BTC/USD</option>
+                            <option>ETH/USD</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-xs text-gray-400 uppercase tracking-wider block mb-2">Side</label>
+                            <select class="w-full bg-white/5 border border-white/10 rounded-lg p-3 focus:border-blue-500" id="side">
+                                <option>BUY</option>
+                                <option>SELL</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-xs text-gray-400 uppercase tracking-wider block mb-2">Type</label>
+                            <select class="w-full bg-white/5 border border-white/10 rounded-lg p-3 focus:border-blue-500">
+                                <option>LIMIT</option>
+                                <option>MARKET</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-400 uppercase tracking-wider block mb-2">Price</label>
+                        <input type="number" class="w-full bg-white/5 border border-white/10 rounded-lg p-3 focus:border-blue-500" id="price" value="45000">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-400 uppercase tracking-wider block mb-2">Quantity</label>
+                        <input type="number" class="w-full bg-white/5 border border-white/10 rounded-lg p-3 focus:border-blue-500" id="quantity" value="0.1">
+                    </div>
+                    <button type="submit" class="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 rounded-lg p-4 font-bold text-lg glow">
+                        Place Order
+                    </button>
+                </form>
+                <div class="mt-4 text-xs text-gray-400 text-center">
+                    Execution: &lt;1ms | Fee: 0.1%
+                </div>
+            </div>
+
+            <!-- Order Book -->
+            <div class="glass rounded-2xl p-6 card-hover">
+                <h2 class="text-xl font-bold mb-6 flex items-center gap-2">
+                    <span class="w-1 h-6 bg-green-500 rounded"></span>
+                    Order Book
+                </h2>
+                <div class="space-y-1 text-sm font-mono">
+                    <div class="grid grid-cols-3 text-xs text-gray-500 uppercase tracking-wider mb-3">
+                        <div>Price</div>
+                        <div class="text-right">Size</div>
+                        <div class="text-right">Total</div>
+                    </div>
+                    <div class="grid grid-cols-3 text-red-400 hover:bg-red-500/10 p-2 rounded">
+                        <div>45,001.00</div>
+                        <div class="text-right">0.5</div>
+                        <div class="text-right text-gray-400">22,500</div>
+                    </div>
+                    <div class="grid grid-cols-3 text-red-400 hover:bg-red-500/10 p-2 rounded">
+                        <div>45,000.50</div>
+                        <div class="text-right">1.2</div>
+                        <div class="text-right text-gray-400">54,000</div>
+                    </div>
+                    <div class="my-3 border-t border-white/10"></div>
+                    <div class="text-center text-2xl font-bold my-2">45,000.00</div>
+                    <div class="my-3 border-t border-white/10"></div>
+                    <div class="grid grid-cols-3 text-green-400 hover:bg-green-500/10 p-2 rounded">
+                        <div>44,999.50</div>
+                        <div class="text-right">0.8</div>
+                        <div class="text-right text-gray-400">35,999</div>
+                    </div>
+                    <div class="grid grid-cols-3 text-green-400 hover:bg-green-500/10 p-2 rounded">
+                        <div>44,999.00</div>
+                        <div class="text-right">1.5</div>
+                        <div class="text-right text-gray-400">67,498</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Portfolio -->
+            <div class="glass rounded-2xl p-6 card-hover">
+                <h2 class="text-xl font-bold mb-6 flex items-center gap-2">
+                    <span class="w-1 h-6 bg-yellow-500 rounded"></span>
+                    Portfolio
+                </h2>
+                <div class="space-y-4">
+                    <div class="glass rounded-lg p-4">
+                        <div class="text-xs text-gray-400 uppercase tracking-wider mb-1">Total Value</div>
+                        <div class="text-3xl font-bold">$51,700</div>
+                        <div class="text-green-400 text-sm font-semibold mt-1">+$1,700 (3.4%)</div>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center p-3 glass rounded-lg hover:bg-white/5">
+                            <div>
+                                <div class="font-semibold">BTC/USD</div>
+                                <div class="text-xs text-gray-400">0.5 BTC</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-green-400 font-semibold">+$2,500</div>
+                                <div class="text-xs text-green-400">+5.2%</div>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center p-3 glass rounded-lg hover:bg-white/5">
+                            <div>
+                                <div class="font-semibold">ETH/USD</div>
+                                <div class="text-xs text-gray-400">10 ETH</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-red-400 font-semibold">-$800</div>
+                                <div class="text-xs text-red-400">-1.8%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Risk & Compliance -->
+        <div class="grid grid-cols-2 gap-6">
+            <div class="glass rounded-2xl p-6 card-hover">
+                <h2 class="text-xl font-bold mb-6 flex items-center gap-2">
+                    <span class="w-1 h-6 bg-orange-500 rounded"></span>
+                    Risk Management
+                </h2>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="glass rounded-lg p-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="text-xs text-gray-400 uppercase tracking-wider">Position Limit</div>
+                            <div class="text-green-400 text-xs font-semibold">SAFE</div>
+                        </div>
+                        <div class="text-2xl font-bold mb-1">75%</div>
+                        <div class="w-full bg-white/10 rounded-full h-2">
+                            <div class="bg-green-500 h-2 rounded-full" style="width: 75%"></div>
+                        </div>
+                    </div>
+                    <div class="glass rounded-lg p-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="text-xs text-gray-400 uppercase tracking-wider">Daily Loss</div>
+                            <div class="text-green-400 text-xs font-semibold">OK</div>
+                        </div>
+                        <div class="text-2xl font-bold mb-1">-$1,200</div>
+                        <div class="text-xs text-gray-400">Limit: $5,000</div>
+                    </div>
+                    <div class="glass rounded-lg p-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="text-xs text-gray-400 uppercase tracking-wider">Margin</div>
+                            <div class="text-green-400 text-xs font-semibold">HEALTHY</div>
+                        </div>
+                        <div class="text-2xl font-bold mb-1">$50K</div>
+                        <div class="text-xs text-gray-400">Required: $30K</div>
+                    </div>
+                    <div class="glass rounded-lg p-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="text-xs text-gray-400 uppercase tracking-wider">Circuit Breaker</div>
+                            <div class="text-yellow-400 text-xs font-semibold">ACTIVE</div>
+                        </div>
+                        <div class="text-2xl font-bold mb-1">10%</div>
+                        <div class="text-xs text-gray-400">Price move trigger</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass rounded-2xl p-6 card-hover">
+                <h2 class="text-xl font-bold mb-6 flex items-center gap-2">
+                    <span class="w-1 h-6 bg-cyan-500 rounded"></span>
+                    Compliance & Audit
+                </h2>
+                <div class="grid grid-cols-3 gap-4 mb-4">
+                    <div class="glass rounded-lg p-4 text-center">
+                        <div class="text-3xl font-bold mb-1">1,234</div>
+                        <div class="text-xs text-gray-400">Audit Logs</div>
+                    </div>
+                    <div class="glass rounded-lg p-4 text-center">
+                        <div class="text-3xl font-bold mb-1">456</div>
+                        <div class="text-xs text-gray-400">Trade Reports</div>
+                    </div>
+                    <div class="glass rounded-lg p-4 text-center bg-green-500/10">
+                        <div class="text-3xl font-bold text-green-400 mb-1">100%</div>
+                        <div class="text-xs text-green-400">Compliant</div>
+                    </div>
+                </div>
+                <div class="glass rounded-lg p-3 space-y-2 text-xs">
+                    <div class="flex items-center justify-between hover:bg-white/5 p-2 rounded">
+                        <span class="font-semibold">ORDER_PLACED</span>
+                        <span class="text-gray-400">2s ago</span>
+                    </div>
+                    <div class="flex items-center justify-between hover:bg-white/5 p-2 rounded">
+                        <span class="font-semibold">TRADE_EXECUTED</span>
+                        <span class="text-gray-400">5s ago</span>
+                    </div>
+                    <div class="flex items-center justify-between hover:bg-white/5 p-2 rounded">
+                        <span class="font-semibold">RISK_CHECK_PASSED</span>
+                        <span class="text-gray-400">8s ago</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ctx = document.getElementById('priceChart').getContext('2d');
+        const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, 'rgba(59, 130, 246, 0.3)');
+        gradient.addColorStop(1, 'rgba(59, 130, 246, 0)');
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['10:00', '10:05', '10:10', '10:15', '10:20', '10:25', '10:30'],
+                datasets: [{
+                    data: [44800, 44900, 45100, 45000, 45200, 45000, 45100],
+                    borderColor: '#3b82f6',
+                    backgroundColor: gradient,
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 0,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { 
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        ticks: { color: '#6b7280' }
+                    },
+                    x: { 
+                        grid: { display: false },
+                        ticks: { color: '#6b7280' }
+                    }
+                },
+                interaction: { intersect: false, mode: 'index' }
+            }
+        });
+
+        document.getElementById('orderForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('✅ Order placed successfully!\n\n(Demo mode - Connect to API for live trading)');
+        });
+
+        setInterval(() => {
+            const btcPrice = 45000 + (Math.random() - 0.5) * 200;
+            document.getElementById('btc-price').textContent = '$' + btcPrice.toFixed(2);
+        }, 2000);
+    </script>
+</body>
+</html>

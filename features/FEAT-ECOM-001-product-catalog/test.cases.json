@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-02-02T09:19:16.269294",
+  "generated": "2026-02-02T10:18:00.167536",
   "test_cases": {
     "Unit Tests": [
       {
@@ -60,6 +60,12 @@
         "title": "Navigation functionality",
         "description": "Test all navigation elements work",
         "priority": "P2"
+      },
+      {
+        "id": "UI-004",
+        "title": "Form component behavior",
+        "description": "Test form component interactions",
+        "priority": "P2"
       }
     ],
     "Security Tests": [
@@ -104,7 +110,7 @@
     ]
   },
   "metadata": {
-    "total_cases": 15,
+    "total_cases": 16,
     "categories": [
       "Unit Tests",
       "Integration Tests",
@@ -114,7 +120,7 @@
     ],
     "priority_distribution": {
       "P1": 9,
-      "P2": 5,
+      "P2": 6,
       "P3": 1
     }
   }

@@ -1,0 +1,270 @@
+# Vision OS Process Flow Configuration
+# 하이브리드 → 완전 자동화 진화를 위한 프로세스 플로우 정의
+
+# 실행 모드별 플로우 정의
+execution_modes:
+  hybrid_safe:
+    description: "안전 모드 - 최대 4회 승인"
+    approvals: 4
+    approval_points:
+      - prd_validation
+      - execution_plan
+      - fixups_review
+      - final_review
+    automation_level: 0.2
+    fallback_strategy: "manual_override"
+    
+  hybrid_balanced:
+    description: "균형 모드 - 3회 승인 (기본값)"
+    approvals: 3
+    approval_points:
+      - execution_plan
+      - fixups_review  # 조건부
+      - final_review
+    automation_level: 0.5
+    fallback_strategy: "safe_mode"
+    
+  hybrid_turbo:
+    description: "터보 모드 - 1회 승인"
+    approvals: 1
+    approval_points:
+      - final_review
+    automation_level: 0.8
+    fallback_strategy: "balanced_mode"
+    
+  intelligent_auto:
+    description: "지능형 자동화 - 조건부 승인"
+    approvals: 0-2  # 상황에 따라
+    approval_points:
+      - critical_decisions_only
+    automation_level: 0.9
+    fallback_strategy: "turbo_mode"
+    
+  multi_agent:
+    description: "다중 에이전트 협업"
+    approvals: 0-1  # 에이전트 간 협의
+    approval_points:
+      - agent_consensus_failure
+    automation_level: 0.95
+    fallback_strategy: "intelligent_auto"
+    
+  full_autonomous:
+    description: "완전 자율 실행"
+    approvals: 0
+    approval_points: []
+    automation_level: 1.0
+    fallback_strategy: "multi_agent"
+
+# 진화 경로 정의
+evolution_paths:
+  - from: "hybrid_safe"
+    to: "hybrid_balanced"
+    requirements:
+      success_rate: 0.95
+      user_confidence: 0.8
+      execution_time_improvement: 0.3
+    validation_period: "2 weeks"
+    
+  - from: "hybrid_balanced"
+    to: "hybrid_turbo"
+    requirements:
+      success_rate: 0.97
+      gate_pass_rate: 0.98
+      user_satisfaction: 0.85
+    validation_period: "1 week"
+    
+  - from: "hybrid_turbo"
+    to: "intelligent_auto"
+    requirements:
+      success_rate: 0.98
+      zero_intervention_rate: 0.7
+      ai_decision_accuracy: 0.9
+    validation_period: "2 weeks"
+    
+  - from: "intelligent_auto"
+    to: "multi_agent"
+    requirements:
+      success_rate: 0.99
+      agent_coordination_success: 0.95
+      parallel_execution_efficiency: 0.8
+    validation_period: "1 week"
+    
+  - from: "multi_agent"
+    to: "full_autonomous"
+    requirements:
+      success_rate: 0.995
+      zero_human_intervention: 0.98
+      self_healing_success: 0.9
+    validation_period: "4 weeks"
+
+# 의사결정 지점 정의
+decision_points:
+  execution_plan_approval:
+    description: "실행 계획 승인"
+    automation_criteria:
+      prd_quality: "> 0.85"
+      complexity_score: "< 0.7"
+      risk_assessment: "< 0.3"
+    fallback_action: "request_human_approval"
+    timeout: 30  # seconds
+    
+  fixups_application:
+    description: "품질 문제 자동 수정"
+    automation_criteria:
+      failure_severity: "< 0.6"
+      auto_fixable_rate: "> 0.8"
+      fix_success_probability: "> 0.9"
+    fallback_action: "show_preview_and_ask"
+    timeout: 15
+    
+  quality_gate_decision:
+    description: "품질 게이트 통과 판정"
+    automation_criteria:
+      gate_score: "> 0.95"
+      critical_issues: "= 0"
+      regression_risk: "< 0.1"
+    fallback_action: "escalate_to_human"
+    timeout: 0  # immediate
+    
+  deployment_readiness:
+    description: "배포 준비 상태 판정"
+    automation_criteria:
+      all_tests_pass: true
+      security_scan_clean: true
+      performance_acceptable: true
+    fallback_action: "require_manual_review"
+    timeout: 60
+
+# 플로우 단계 정의
+flow_stages:
+  1_initialization:
+    name: "초기화 및 컨텍스트 분석"
+    actions:
+      - analyze_prd_quality
+      - assess_project_complexity
+      - determine_execution_mode
+    automation_level: 1.0  # 완전 자동
+    
+  2_planning:
+    name: "실행 계획 수립"
+    actions:
+      - generate_task_dependencies
+      - allocate_resources
+      - create_execution_timeline
+    automation_level: 0.9  # 거의 자동
+    
+  3_approval:
+    name: "실행 승인"
+    actions:
+      - present_execution_plan
+      - request_user_approval
+      - handle_approval_response
+    automation_level: 0.0-1.0  # 모드에 따라
+    
+  4_execution:
+    name: "실제 실행"
+    actions:
+      - execute_roles_in_sequence
+      - monitor_progress
+      - handle_failures
+    automation_level: 1.0  # 완전 자동
+    
+  5_quality_check:
+    name: "품질 검증"
+    actions:
+      - run_quality_gates
+      - analyze_results
+      - decide_on_fixups
+    automation_level: 0.8  # 대부분 자동
+    
+  6_finalization:
+    name: "완료 및 증거 생성"
+    actions:
+      - generate_shipped_evidence
+      - update_metrics
+      - prepare_next_iteration
+    automation_level: 1.0  # 완전 자동
+
+# 성능 메트릭 정의
+performance_metrics:
+  execution_time:
+    target: "< 300 seconds"  # 5분
+    measurement: "end_to_end_duration"
+    
+  success_rate:
+    target: "> 0.95"
+    measurement: "successful_executions / total_executions"
+    
+  user_intervention_rate:
+    target: "< 0.1"  # 10% 미만
+    measurement: "manual_interventions / total_decision_points"
+    
+  automation_efficiency:
+    target: "> 0.9"
+    measurement: "automated_decisions / total_decisions"
+    
+  quality_score:
+    target: "> 0.95"
+    measurement: "gate_pass_rate * artifact_quality_score"
+
+# 롤백 트리거 정의
+rollback_triggers:
+  critical_failure:
+    condition: "any critical system failure"
+    action: "immediate_rollback_to_safe_mode"
+    
+  success_rate_drop:
+    condition: "success_rate < 0.9 for 3 consecutive runs"
+    action: "rollback_to_previous_mode"
+    
+  user_override_requests:
+    condition: "user_override_requests > 5% of decisions"
+    action: "reduce_automation_level"
+    
+  security_violation:
+    condition: "any security policy violation"
+    action: "immediate_manual_mode"
+    
+  data_loss_incident:
+    condition: "any data loss or corruption"
+    action: "immediate_rollback_and_investigation"
+
+# 학습 및 개선 정의
+learning_mechanisms:
+  decision_accuracy_tracking:
+    description: "AI 의사결정 정확도 추적"
+    feedback_loop: "user_corrections -> model_updates"
+    
+  pattern_recognition:
+    description: "성공/실패 패턴 인식"
+    feedback_loop: "execution_results -> pattern_database"
+    
+  user_preference_learning:
+    description: "사용자 선호도 학습"
+    feedback_loop: "user_choices -> preference_model"
+    
+  performance_optimization:
+    description: "성능 최적화 학습"
+    feedback_loop: "execution_metrics -> optimization_rules"
+
+# 안전장치 정의
+safety_mechanisms:
+  human_override:
+    description: "언제든 인간이 개입 가능"
+    trigger: "user_request or critical_situation"
+    
+  automatic_fallback:
+    description: "문제 발생 시 자동 폴백"
+    trigger: "failure_threshold_exceeded"
+    
+  audit_trail:
+    description: "모든 결정과 실행 기록"
+    retention: "90 days"
+    
+  rollback_capability:
+    description: "이전 상태로 롤백 가능"
+    scope: "feature_level or system_level"
+    
+  emergency_stop:
+    description: "긴급 정지 기능"
+    trigger: "critical_system_threat"

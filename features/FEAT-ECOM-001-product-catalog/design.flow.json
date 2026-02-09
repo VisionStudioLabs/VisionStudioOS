@@ -1,55 +1,29 @@
 {
   "version": "1.0",
-  "generated": "2026-02-02T09:14:38.351691",
+  "generated": "2026-02-02T10:18:00.004665",
   "user_flow": {
     "name": "Feature User Flow",
     "steps": [
       {
         "id": "step_1",
-        "name": "Landing",
-        "description": "Initial page where users arrive",
+        "name": "Form Input",
+        "description": "Data entry and form interactions",
         "components": [
-          "MainComponent"
-        ]
-      },
-      {
-        "id": "step_2",
-        "name": "Main Interface",
-        "description": "Primary application interface",
-        "components": [
-          "MainComponent"
-        ]
-      },
-      {
-        "id": "step_3",
-        "name": "Feature Interaction",
-        "description": "Core feature functionality",
-        "components": [
-          "MainComponent"
+          "FormComponent"
         ]
       }
     ],
-    "connections": [
-      {
-        "from": "step_1",
-        "to": "step_2",
-        "action": "Navigate to Main Interface"
-      },
-      {
-        "from": "step_2",
-        "to": "step_3",
-        "action": "Navigate to Feature Interaction"
-      }
-    ]
+    "connections": []
   },
   "component_mappings": [
     {
-      "component": "MainComponent",
+      "component": "FormComponent",
       "tokens": {
         "colors": [
           "primary",
-          "background",
-          "text"
+          "error",
+          "warning",
+          "background"
         ],
         "typography": [
           "body",
@@ -57,34 +31,16 @@
         ],
         "spacing": [
           "md",
-          "sm"
+          "sm",
+          "lg"
         ]
       },
-      "usage": "General UI component"
-    },
-    {
-      "component": "UIComponent",
-      "tokens": {
-        "colors": [
-          "primary",
-          "background",
-          "text"
-        ],
-        "typography": [
-          "body",
-          "caption"
-        ],
-        "spacing": [
-          "md",
-          "sm"
-        ]
-      },
-      "usage": "General UI component"
+      "usage": "Data input and form interactions"
     }
   ],
   "metadata": {
-    "total_steps": 3,
-    "total_components": 2,
+    "total_steps": 1,
+    "total_components": 1,
     "flow_complexity": "simple"
   }
 }

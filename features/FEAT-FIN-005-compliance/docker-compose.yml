@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  FEAT-FIN-005-compliance:
+    build: .
+    ports:
+      - "8006:8006"
+    environment:
+      - DATABASE_URL=postgresql://vision:vision2026@postgres:5432/trading
+    depends_on:
+      - postgres
+
+  postgres:
+    image: postgres:14
+    environment:
+      - POSTGRES_USER=vision
+      - POSTGRES_PASSWORD=vision2026
+      - POSTGRES_DB=trading
+    ports:
+      - "5432:5432"

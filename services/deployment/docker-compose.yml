@@ -1,0 +1,227 @@
+version: '3.8'
+
+services:
+  # Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: visionos-postgres
+    environment:
+      POSTGRES_DB: visionos
+      POSTGRES_USER: vision
+      POSTGRES_PASSWORD: vision2026
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./services/database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+    ports:
+      - "5432:5432"
+    networks:
+      - visionos-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vision -d visionos"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis for caching and sessions
+  redis:
+    image: redis:7-alpine
+    container_name: visionos-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - visionos-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # API Service
+  api:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    container_name: visionos-api
+    environment:
+      DATABASE_URL: postgresql://vision:vision2026@postgres:5432/visionos
+      REDIS_URL: redis://redis:6379/0
+      SECRET_KEY: vision-os-production-secret-2026
+      ENVIRONMENT: production
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - visionos-network
+    volumes:
+      - ./features:/app/features
+      - ./skills:/app/skills
+      - ./.vision:/app/.vision
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Web Frontend
+  web:
+    build:
+      context: .
+      dockerfile: services/web/Dockerfile
+    container_name: visionos-web
+    environment:
+      REACT_APP_API_URL: http://localhost:8000
+      REACT_APP_WS_URL: ws://localhost:8000/ws
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    networks:
+      - visionos-network
+    volumes:
+      - ./services/web/src:/app/src
+      - ./services/web/public:/app/public
+
+  # Monitoring - Prometheus
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: visionos-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./services/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+    networks:
+      - visionos-network
+
+  # Monitoring - Grafana
+  grafana:
+    image: grafana/grafana:latest
+    container_name: visionos-grafana
+    ports:
+      - "3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: vision2026
+      GF_USERS_ALLOW_SIGN_UP: false
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./services/monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards
+      - ./services/monitoring/grafana/datasources:/etc/grafana/provisioning/datasources
+    depends_on:
+      - prometheus
+    networks:
+      - visionos-network
+
+  # Log Management - Elasticsearch
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+    container_name: visionos-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    networks:
+      - visionos-network
+
+  # Log Management - Kibana
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.11.0
+    container_name: visionos-kibana
+    ports:
+      - "5601:5601"
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+    depends_on:
+      - elasticsearch
+    networks:
+      - visionos-network
+
+  # Reverse Proxy - Nginx
+  nginx:
+    image: nginx:alpine
+    container_name: visionos-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./services/deployment/nginx.conf:/etc/nginx/nginx.conf
+      - ./services/deployment/ssl:/etc/nginx/ssl
+    depends_on:
+      - api
+      - web
+    networks:
+      - visionos-network
+
+  # Background Jobs - Celery Worker
+  worker:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    container_name: visionos-worker
+    command: celery -A main.celery worker --loglevel=info
+    environment:
+      DATABASE_URL: postgresql://vision:vision2026@postgres:5432/visionos
+      REDIS_URL: redis://redis:6379/0
+      SECRET_KEY: vision-os-production-secret-2026
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - visionos-network
+    volumes:
+      - ./features:/app/features
+      - ./skills:/app/skills
+      - ./.vision:/app/.vision
+
+  # Background Jobs - Celery Beat (Scheduler)
+  scheduler:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    container_name: visionos-scheduler
+    command: celery -A main.celery beat --loglevel=info
+    environment:
+      DATABASE_URL: postgresql://vision:vision2026@postgres:5432/visionos
+      REDIS_URL: redis://redis:6379/0
+      SECRET_KEY: vision-os-production-secret-2026
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - visionos-network
+    volumes:
+      - ./features:/app/features
+      - ./skills:/app/skills
+      - ./.vision:/app/.vision
+
+volumes:
+  postgres_data:
+  redis_data:
+  prometheus_data:
+  grafana_data:
+  elasticsearch_data:
+
+networks:
+  visionos-network:
+    driver: bridge

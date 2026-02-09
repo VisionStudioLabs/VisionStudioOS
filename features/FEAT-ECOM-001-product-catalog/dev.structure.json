@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-02-02T09:14:56.175642",
+  "generated": "2026-02-02T10:18:00.090553",
   "scaffold": {
     "project_structure": {
       "src/": {
@@ -16,34 +16,22 @@
     },
     "components": [
       {
-        "name": "MainComponent",
+        "name": "FormComponent",
         "type": "functional",
         "props": [
-          "data",
-          "onAction"
+          "initialValues",
+          "onSubmit",
+          "validation"
         ],
         "state": [
-          "loading",
-          "error"
+          "values",
+          "errors",
+          "isSubmitting"
         ],
         "methods": [
-          "handleAction",
-          "fetchData"
-        ]
-      },
-      {
-        "name": "UIComponent",
-        "type": "functional",
-        "props": [
-          "children",
-          "className"
-        ],
-        "state": [
-          "isVisible"
-        ],
-        "methods": [
-          "toggle",
-          "render"
+          "handleSubmit",
+          "handleChange",
+          "validate"
         ]
       }
     ],
@@ -108,7 +96,7 @@
     }
   },
   "metadata": {
-    "components_count": 2,
+    "components_count": 1,
     "services_count": 1,
     "utils_count": 3
   }

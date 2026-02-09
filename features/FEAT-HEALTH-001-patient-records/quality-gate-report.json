@@ -1,0 +1,9 @@
+{
+  "prd_quality": 95,
+  "code_generation": 100,
+  "tests": 0,
+  "design": 100,
+  "security": 100,
+  "deployment": 100,
+  "total": 82
+}

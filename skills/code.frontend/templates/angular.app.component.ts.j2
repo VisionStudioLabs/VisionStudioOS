@@ -1,0 +1,59 @@
+import { Component, OnInit } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+
+@Component({
+  selector: 'app-root',
+  template: `
+    <div class="app-container">
+      <header class="app-header">
+        <h1>{{ featureName }}</h1>
+        <div *ngIf="loading" class="loading">Loading...</div>
+        <div *ngIf="error" class="error">Error: {{ error }}</div>
+        <div *ngIf="!loading && !error" class="data-display">
+          <pre>{{ data | json }}</pre>
+        </div>
+      </header>
+    </div>
+  `,
+  styles: [`
+    .app-container {
+      text-align: center;
+      padding: 20px;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    .app-header { color: white; }
+    h1 { font-size: 2.5rem; margin-bottom: 2rem; }
+    .loading, .error { font-size: 1.5rem; color: white; }
+    .data-display {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 20px;
+      margin: 20px auto;
+      max-width: 600px;
+    }
+    pre { text-align: left; color: white; }
+  `]
+})
+export class AppComponent implements OnInit {
+  featureName = '{{ feature_name }}';
+  data: any = null;
+  loading = true;
+  error: string | null = null;
+
+  constructor(private http: HttpClient) {}
+
+  ngOnInit() {
+    this.http.get('http://localhost:8000/api/data')
+      .subscribe({
+        next: (data) => {
+          this.data = data;
+          this.loading = false;
+        },
+        error: (err) => {
+          this.error = err.message;
+          this.loading = false;
+        }
+      });
+  }
+}

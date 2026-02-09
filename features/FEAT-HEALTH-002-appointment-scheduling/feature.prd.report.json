@@ -1,0 +1,26 @@
+{
+  "timestamp": "2026-02-09T11:46:25.041854",
+  "health": "RED",
+  "score": 0,
+  "sections": {
+    "problem": "MISSING",
+    "solution": "MISSING",
+    "acceptance_criteria": "MISSING",
+    "user_stories": "MISSING",
+    "test_plan": "MISSING",
+    "dependencies": "MISSING"
+  },
+  "warnings": [
+    "Missing required section: Problem",
+    "Missing required section: Solution",
+    "Missing required section: Acceptance Criteria",
+    "Missing required section: User Stories",
+    "Missing required section: Test Plan",
+    "Missing required section: Dependencies"
+  ],
+  "file_info": {
+    "path": "features\\FEAT-HEALTH-002-appointment-scheduling\\feature.spec.md",
+    "size": 1504,
+    "lines": 90
+  }
+}

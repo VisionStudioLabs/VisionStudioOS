@@ -1,6 +1,6 @@
 # Development Scaffold
 
-**Generated:** 2026-02-02 09:14:56  
+**Generated:** 2026-02-02 10:18:00  
 **Project Type:** Mobile  
 **Framework:** React-Native  
 **UI Complexity:** Low
@@ -22,17 +22,11 @@ tests/  # Test files
 
 ## Component Templates
 
-### MainComponent
+### FormComponent
 - **Type**: functional
-- **Props**: data, onAction
-- **State**: loading, error
-- **Methods**: handleAction, fetchData
-
-### UIComponent
-- **Type**: functional
-- **Props**: children, className
-- **State**: isVisible
-- **Methods**: toggle, render
+- **Props**: initialValues, onSubmit, validation
+- **State**: values, errors, isSubmitting
+- **Methods**: handleSubmit, handleChange, validate
 
 ## API Services
 

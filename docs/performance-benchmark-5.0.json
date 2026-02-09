@@ -1,0 +1,167 @@
+{
+  "timestamp": "2026-02-02T10:17:59.828501",
+  "features": [
+    {
+      "name": "FEAT-ECOM-001-product-catalog",
+      "skills": [
+        {
+          "name": "design.tokens",
+          "success": true,
+          "duration": 0.081,
+          "error": null
+        },
+        {
+          "name": "design.map",
+          "success": true,
+          "duration": 0.107,
+          "error": null
+        },
+        {
+          "name": "dev.scaffold",
+          "success": true,
+          "duration": 0.081,
+          "error": null
+        },
+        {
+          "name": "test.plan",
+          "success": true,
+          "duration": 0.079,
+          "error": null
+        }
+      ],
+      "total_time": 0.34800000000000003
+    },
+    {
+      "name": "FEAT-ECOM-002-shopping-cart",
+      "skills": [
+        {
+          "name": "design.tokens",
+          "success": true,
+          "duration": 0.062,
+          "error": null
+        },
+        {
+          "name": "design.map",
+          "success": true,
+          "duration": 0.086,
+          "error": null
+        },
+        {
+          "name": "dev.scaffold",
+          "success": true,
+          "duration": 0.079,
+          "error": null
+        },
+        {
+          "name": "test.plan",
+          "success": true,
+          "duration": 0.066,
+          "error": null
+        }
+      ],
+      "total_time": 0.293
+    },
+    {
+      "name": "FEAT-ECOM-003-payment-system",
+      "skills": [
+        {
+          "name": "design.tokens",
+          "success": true,
+          "duration": 0.06,
+          "error": null
+        },
+        {
+          "name": "design.map",
+          "success": true,
+          "duration": 0.064,
+          "error": null
+        },
+        {
+          "name": "dev.scaffold",
+          "success": true,
+          "duration": 0.106,
+          "error": null
+        },
+        {
+          "name": "test.plan",
+          "success": true,
+          "duration": 0.063,
+          "error": null
+        }
+      ],
+      "total_time": 0.293
+    },
+    {
+      "name": "FEAT-ECOM-004-user-management",
+      "skills": [
+        {
+          "name": "design.tokens",
+          "success": true,
+          "duration": 0.064,
+          "error": null
+        },
+        {
+          "name": "design.map",
+          "success": true,
+          "duration": 0.062,
+          "error": null
+        },
+        {
+          "name": "dev.scaffold",
+          "success": true,
+          "duration": 0.07,
+          "error": null
+        },
+        {
+          "name": "test.plan",
+          "success": true,
+          "duration": 0.068,
+          "error": null
+        }
+      ],
+      "total_time": 0.264
+    },
+    {
+      "name": "FEAT-ECOM-005-order-processing",
+      "skills": [
+        {
+          "name": "design.tokens",
+          "success": true,
+          "duration": 0.066,
+          "error": null
+        },
+        {
+          "name": "design.map",
+          "success": true,
+          "duration": 0.082,
+          "error": null
+        },
+        {
+          "name": "dev.scaffold",
+          "success": true,
+          "duration": 0.061,
+          "error": null
+        },
+        {
+          "name": "test.plan",
+          "success": true,
+          "duration": 0.062,
+          "error": null
+        }
+      ],
+      "total_time": 0.271
+    }
+  ],
+  "summary": {
+    "total_features": 5,
+    "total_time": 1.469,
+    "avg_time_per_feature": 0.294,
+    "skill_averages": {
+      "design.tokens": 0.067,
+      "design.map": 0.08,
+      "dev.scaffold": 0.079,
+      "test.plan": 0.068
+    },
+    "success_rate": 100.0
+  }
+}

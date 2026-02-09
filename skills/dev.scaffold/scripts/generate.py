@@ -42,16 +42,24 @@ class DevScaffoldGenerator:
         # Generate scaffold structure
         scaffold = self._generate_scaffold(dev_analysis)
         
-        # Write outputs
+        # Write outputs (기존: 문서만)
         self._write_scaffold_file(scaffold, dev_analysis)
         self._write_structure_file(scaffold)
+        
+        # NEW: 실제 코드 생성
+        self._generate_backend_code(dev_analysis)
+        self._generate_frontend_code(dev_analysis)
+        self._generate_database_schema(dev_analysis)
+        self._generate_deployment_files(dev_analysis)
+        self._generate_test_files(dev_analysis)
         
         result = {
             "timestamp": datetime.now().isoformat(),
             "status": "SUCCESS",
             "components_generated": len(scaffold.get('components', [])),
             "services_generated": len(scaffold.get('services', [])),
-            "project_type": dev_analysis.get('project_type', 'web')
+            "project_type": dev_analysis.get('project_type', 'web'),
+            "code_files_generated": True
         }
         
         return result
@@ -455,6 +463,229 @@ class DevScaffoldGenerator:
             "status": "ERROR",
             "error": message
         }
+    
+    def _generate_backend_code(self, analysis):
+        """Generate actual backend code files"""
+        backend_dir = self.feature_dir / "code" / "backend"
+        backend_dir.mkdir(parents=True, exist_ok=True)
+        
+        # main.py
+        main_code = f'''from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+import uvicorn
+
+app = FastAPI(title="{self.feature_dir.name}")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+@app.get("/health")
+async def health_check():
+    return {{"status": "healthy"}}
+
+@app.get("/api/data")
+async def get_data():
+    return {{"message": "Data endpoint"}}
+
+if __name__ == "__main__":
+    uvicorn.run(app, host="0.0.0.0", port=8000)
+'''
+        (backend_dir / "main.py").write_text(main_code)
+        
+        # requirements.txt
+        requirements = '''fastapi==0.104.1
+uvicorn[standard]==0.24.0
+sqlalchemy==2.0.23
+psycopg2-binary==2.9.9
+pydantic==2.5.0
+python-jose[cryptography]==3.3.0
+pytest==7.4.3
+httpx==0.25.2
+'''
+        (backend_dir / "requirements.txt").write_text(requirements)
+        
+        # Dockerfile
+        dockerfile = '''FROM python:3.11-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+EXPOSE 8000
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+'''
+        (backend_dir / "Dockerfile").write_text(dockerfile)
+    
+    def _generate_frontend_code(self, analysis):
+        """Generate actual frontend code files"""
+        frontend_dir = self.feature_dir / "code" / "frontend"
+        frontend_dir.mkdir(parents=True, exist_ok=True)
+        
+        # App.jsx
+        app_code = '''import React, { useState, useEffect } from 'react';
+import './App.css';
+
+function App() {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch('http://localhost:8000/api/data')
+      .then(res => res.json())
+      .then(data => {
+        setData(data);
+        setLoading(false);
+      })
+      .catch(err => console.error(err));
+  }, []);
+
+  if (loading) return <div>Loading...</div>;
+
+  return (
+    <div className="App">
+      <h1>Feature Application</h1>
+      <pre>{JSON.stringify(data, null, 2)}</pre>
+    </div>
+  );
+}
+
+export default App;
+'''
+        (frontend_dir / "App.jsx").write_text(app_code)
+        
+        # package.json
+        package_json = '''{
+  "name": "feature-frontend",
+  "version": "1.0.0",
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "scripts": {
+    "start": "react-scripts start",
+    "build": "react-scripts build",
+    "test": "react-scripts test"
+  }
+}
+'''
+        (frontend_dir / "package.json").write_text(package_json)
+    
+    def _generate_database_schema(self, analysis):
+        """Generate actual database schema"""
+        database_dir = self.feature_dir / "code" / "database"
+        database_dir.mkdir(parents=True, exist_ok=True)
+        
+        schema_sql = '''-- Database Schema
+CREATE TABLE IF NOT EXISTS records (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) UNIQUE,
+    data JSONB,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_records_email ON records(email);
+CREATE INDEX idx_records_created_at ON records(created_at);
+
+-- Audit log table
+CREATE TABLE IF NOT EXISTS audit_logs (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID,
+    action VARCHAR(100),
+    resource_type VARCHAR(50),
+    resource_id UUID,
+    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+'''
+        (database_dir / "schema.sql").write_text(schema_sql)
+    
+    def _generate_deployment_files(self, analysis):
+        """Generate actual deployment files"""
+        deployment_dir = self.feature_dir / "code" / "deployment"
+        deployment_dir.mkdir(parents=True, exist_ok=True)
+        
+        # docker-compose.yml
+        docker_compose = '''version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://user:password@db:5432/appdb
+    depends_on:
+      - db
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: appdb
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    ports:
+      - "5432:5432"
+
+volumes:
+  postgres_data:
+'''
+        (deployment_dir / "docker-compose.yml").write_text(docker_compose)
+    
+    def _generate_test_files(self, analysis):
+        """Generate actual test files"""
+        tests_dir = self.feature_dir / "tests"
+        tests_dir.mkdir(exist_ok=True)
+        
+        test_code = '''import pytest
+from fastapi.testclient import TestClient
+import sys
+from pathlib import Path
+
+# Add backend to path
+sys.path.insert(0, str(Path(__file__).parent.parent / "code" / "backend"))
+from main import app
+
+client = TestClient(app)
+
+def test_health_check():
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "healthy"}
+
+def test_get_data():
+    response = client.get("/api/data")
+    assert response.status_code == 200
+    assert "message" in response.json()
+
+def test_cors_headers():
+    response = client.get("/health")
+    assert "access-control-allow-origin" in response.headers
+'''
+        (tests_dir / "test_api.py").write_text(test_code)
+        
+        # pytest.ini
+        pytest_ini = '''[pytest]
+testpaths = tests
+python_files = test_*.py
+python_classes = Test*
+python_functions = test_*
+'''
+        (self.feature_dir / "pytest.ini").write_text(pytest_ini)
 
 def main():
     """Main entry point"""

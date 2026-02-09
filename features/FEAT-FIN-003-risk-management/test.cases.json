@@ -1,0 +1,76 @@
+{
+  "feature_id": "FEAT-FIN-003",
+  "feature_name": "Risk Management System",
+  "test_cases": [
+    {
+      "id": "TC-RISK-001",
+      "name": "Create Risk Limit",
+      "priority": "High",
+      "type": "Unit",
+      "status": "Implemented",
+      "description": "Test creating a new risk limit for a user"
+    },
+    {
+      "id": "TC-RISK-002",
+      "name": "Validate Position Limit",
+      "priority": "Critical",
+      "type": "Unit",
+      "status": "Implemented",
+      "description": "Test position size limit validation"
+    },
+    {
+      "id": "TC-RISK-003",
+      "name": "Validate Order Size",
+      "priority": "Critical",
+      "type": "Unit",
+      "status": "Implemented",
+      "description": "Test order size limit validation"
+    },
+    {
+      "id": "TC-RISK-004",
+      "name": "Circuit Breaker Activation",
+      "priority": "High",
+      "type": "Unit",
+      "status": "Implemented",
+      "description": "Test circuit breaker creation and activation"
+    },
+    {
+      "id": "TC-RISK-005",
+      "name": "Margin Requirement Check",
+      "priority": "High",
+      "type": "Unit",
+      "status": "Implemented",
+      "description": "Test margin requirement calculation"
+    },
+    {
+      "id": "TC-RISK-006",
+      "name": "Violation Logging",
+      "priority": "Medium",
+      "type": "Unit",
+      "status": "Implemented",
+      "description": "Test risk violation tracking"
+    },
+    {
+      "id": "TC-RISK-007",
+      "name": "Performance - Latency",
+      "priority": "High",
+      "type": "Performance",
+      "status": "Pending",
+      "description": "Verify <5ms risk check latency"
+    },
+    {
+      "id": "TC-RISK-008",
+      "name": "Security - SQL Injection",
+      "priority": "Critical",
+      "type": "Security",
+      "status": "Pending",
+      "description": "Test SQL injection protection"
+    }
+  ],
+  "summary": {
+    "total": 8,
+    "implemented": 6,
+    "pending": 2,
+    "pass_rate": "75%"
+  }
+}

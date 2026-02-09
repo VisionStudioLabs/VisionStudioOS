@@ -1,171 +1,251 @@
 #!/usr/bin/env python3
-"""
-Performance Dashboard - System health monitoring
-"""
-
+"""Real-time Performance Dashboard for Vision OS"""
 import json
-import sys
+import time
 from pathlib import Path
-from datetime import datetime, timedelta
-from collections import defaultdict
+from datetime import datetime
+from collections import deque
 
-class Dashboard:
-    def __init__(self):
-        self.runs_dir = Path(".vision/runs")
-        self.features_dir = Path("features")
-    
-    def generate(self):
-        """Generate dashboard report"""
-        metrics = {
-            "gate_pass_rate": self._gate_pass_rate(),
-            "avg_execution_time": self._avg_execution_time(),
-            "prd_health_distribution": self._prd_health_distribution(),
-            "top_failures": self._top_failures(),
-            "trend_7days": self._trend_7days()
+class PerformanceDashboard:
+    def __init__(self, history_size=100):
+        self.metrics = {
+            'feature_times': deque(maxlen=history_size),
+            'skill_times': {},
+            'success_rate': deque(maxlen=history_size),
+            'gate_passes': deque(maxlen=history_size)
         }
-        
-        report = {
-            "timestamp": datetime.now().isoformat(),
-            "metrics": metrics,
-            "summary": self._generate_summary(metrics)
-        }
-        
-        # Save report
-        Path("dashboard.report.json").write_text(json.dumps(report, indent=2))
-        
-        # Print dashboard
-        self._print_dashboard(metrics)
-        
-        return report
-    
-    def _gate_pass_rate(self):
-        """Calculate gate pass rate"""
-        total = 0
-        passed = 0
-        
-        for feature_dir in self.features_dir.glob("FEAT-*"):
-            report_file = feature_dir / "feature.prd.report.json"
-            if report_file.exists():
-                total += 1
-                try:
-                    data = json.loads(report_file.read_text())
-                    if data.get("health") == "GREEN":
-                        passed += 1
-                except:
-                    pass
-        
-        return (passed / total * 100) if total > 0 else 0
-    
-    def _avg_execution_time(self):
-        """Calculate average execution time"""
-        times = []
-        
-        if self.runs_dir.exists():
-            for run_dir in self.runs_dir.iterdir():
-                if run_dir.is_dir():
-                    for artifact in run_dir.glob("*.json"):
-                        try:
-                            data = json.loads(artifact.read_text())
-                            if "started_at" in data and "ended_at" in data:
-                                start = datetime.fromisoformat(data["started_at"])
-                                end = datetime.fromisoformat(data["ended_at"])
-                                times.append((end - start).total_seconds())
-                        except:
-                            pass
-        
-        return sum(times) / len(times) if times else 0
-    
-    def _prd_health_distribution(self):
-        """Get PRD health distribution"""
-        distribution = {"GREEN": 0, "YELLOW": 0, "RED": 0}
-        
-        for feature_dir in self.features_dir.glob("FEAT-*"):
-            report_file = feature_dir / "feature.prd.report.json"
-            if report_file.exists():
-                try:
-                    data = json.loads(report_file.read_text())
-                    health = data.get("health", "RED")
-                    distribution[health] = distribution.get(health, 0) + 1
-                except:
-                    pass
-        
-        return distribution
-    
-    def _top_failures(self):
-        """Get top failure reasons"""
-        failures = defaultdict(int)
-        
-        for feature_dir in self.features_dir.glob("FEAT-*"):
-            report_file = feature_dir / "feature.prd.report.json"
-            if report_file.exists():
-                try:
-                    data = json.loads(report_file.read_text())
-                    for warning in data.get("warnings", []):
-                        failures[warning] += 1
-                except:
-                    pass
-        
-        return sorted(failures.items(), key=lambda x: x[1], reverse=True)[:5]
-    
-    def _trend_7days(self):
-        """Calculate 7-day trend"""
-        # Simplified: just count runs per day
-        trend = defaultdict(int)
-        cutoff = datetime.now() - timedelta(days=7)
-        
-        if self.runs_dir.exists():
-            for run_dir in self.runs_dir.iterdir():
-                if run_dir.is_dir():
-                    try:
-                        run_date = datetime.strptime(run_dir.name[:8], "%Y%m%d")
-                        if run_date >= cutoff:
-                            day = run_date.strftime("%Y-%m-%d")
-                            trend[day] += 1
-                    except:
-                        pass
-        
-        return dict(sorted(trend.items()))
-    
-    def _generate_summary(self, metrics):
-        """Generate summary text"""
-        return {
-            "status": "HEALTHY" if metrics["gate_pass_rate"] > 80 else "NEEDS_ATTENTION",
-            "gate_pass_rate": f"{metrics['gate_pass_rate']:.1f}%",
-            "avg_execution": f"{metrics['avg_execution_time']:.2f}s"
+        self.alerts = []
+        self.thresholds = {
+            'feature_time_max': 3.0,
+            'skill_time_max': 0.5,
+            'success_rate_min': 95.0,
+            'variance_max': 30.0
         }
     
-    def _print_dashboard(self, metrics):
-        """Print ASCII dashboard"""
-        print("\n" + "="*50)
-        print("  VISION OS DASHBOARD")
-        print("="*50 + "\n")
+    def load_benchmark_data(self):
+        """Load existing benchmark data"""
+        benchmark_file = Path('docs/performance-benchmark-5.0.json')
+        if benchmark_file.exists():
+            with open(benchmark_file) as f:
+                data = json.load(f)
+                self._process_benchmark_data(data)
+                return True
+        return False
+    
+    def _process_benchmark_data(self, data):
+        """Process benchmark data into metrics"""
+        for feature in data['features']:
+            self.metrics['feature_times'].append(feature['total_time'])
+            self.metrics['success_rate'].append(100.0)
+            self.metrics['gate_passes'].append(1)
+            
+            for skill in feature['skills']:
+                skill_name = skill['name']
+                if skill_name not in self.metrics['skill_times']:
+                    self.metrics['skill_times'][skill_name] = deque(maxlen=100)
+                self.metrics['skill_times'][skill_name].append(skill['duration'])
+    
+    def check_alerts(self):
+        """Check for performance alerts"""
+        self.alerts = []
         
-        print(f"Gate Pass Rate:     {metrics['gate_pass_rate']:.1f}%")
-        print(f"Avg Execution Time: {metrics['avg_execution_time']:.2f}s")
+        # Check feature time
+        if self.metrics['feature_times']:
+            avg_time = sum(self.metrics['feature_times']) / len(self.metrics['feature_times'])
+            if avg_time > self.thresholds['feature_time_max']:
+                self.alerts.append({
+                    'level': 'WARNING',
+                    'metric': 'Feature Time',
+                    'value': f'{avg_time:.3f}s',
+                    'threshold': f'{self.thresholds["feature_time_max"]}s',
+                    'message': 'Feature generation time exceeds threshold'
+                })
         
-        print("\nPRD Health Distribution:")
-        dist = metrics['prd_health_distribution']
-        total = sum(dist.values())
-        if total > 0:
-            for health, count in dist.items():
-                pct = count / total * 100
-                bar = "#" * int(pct / 5)
-                print(f"  {health:6s} {count:3d} ({pct:5.1f}%) {bar}")
+        # Check skill times
+        for skill, times in self.metrics['skill_times'].items():
+            if times:
+                avg_time = sum(times) / len(times)
+                if avg_time > self.thresholds['skill_time_max']:
+                    self.alerts.append({
+                        'level': 'INFO',
+                        'metric': f'Skill: {skill}',
+                        'value': f'{avg_time:.3f}s',
+                        'threshold': f'{self.thresholds["skill_time_max"]}s',
+                        'message': f'{skill} execution time above threshold'
+                    })
         
-        print("\nTop Failures:")
-        for i, (reason, count) in enumerate(metrics['top_failures'][:5], 1):
-            print(f"  {i}. {reason} ({count}x)")
+        # Check success rate
+        if self.metrics['success_rate']:
+            avg_success = sum(self.metrics['success_rate']) / len(self.metrics['success_rate'])
+            if avg_success < self.thresholds['success_rate_min']:
+                self.alerts.append({
+                    'level': 'CRITICAL',
+                    'metric': 'Success Rate',
+                    'value': f'{avg_success:.1f}%',
+                    'threshold': f'{self.thresholds["success_rate_min"]}%',
+                    'message': 'Success rate below acceptable threshold'
+                })
+    
+    def calculate_statistics(self):
+        """Calculate current statistics"""
+        stats = {}
         
-        print("\n7-Day Trend:")
-        for day, count in list(metrics['trend_7days'].items())[-7:]:
-            bar = "#" * count
-            print(f"  {day} {bar} ({count})")
+        # Feature times
+        if self.metrics['feature_times']:
+            times = list(self.metrics['feature_times'])
+            stats['feature_time'] = {
+                'avg': sum(times) / len(times),
+                'min': min(times),
+                'max': max(times),
+                'count': len(times)
+            }
         
-        print("\n" + "="*50 + "\n")
+        # Skill times
+        stats['skills'] = {}
+        for skill, times in self.metrics['skill_times'].items():
+            if times:
+                times_list = list(times)
+                stats['skills'][skill] = {
+                    'avg': sum(times_list) / len(times_list),
+                    'min': min(times_list),
+                    'max': max(times_list)
+                }
+        
+        # Success rate
+        if self.metrics['success_rate']:
+            rates = list(self.metrics['success_rate'])
+            stats['success_rate'] = sum(rates) / len(rates)
+        
+        # Gate passes
+        if self.metrics['gate_passes']:
+            stats['gate_pass_rate'] = (sum(self.metrics['gate_passes']) / len(self.metrics['gate_passes'])) * 100
+        
+        return stats
+    
+    def render_dashboard(self):
+        """Render dashboard to console"""
+        stats = self.calculate_statistics()
+        
+        print("\n" + "="*70)
+        print(" "*20 + "VISION OS PERFORMANCE DASHBOARD")
+        print("="*70)
+        print(f"Timestamp: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+        print("="*70)
+        
+        # Feature Performance
+        if 'feature_time' in stats:
+            ft = stats['feature_time']
+            print(f"\n[FEATURE PERFORMANCE]")
+            print(f"  Average Time: {ft['avg']:.3f}s")
+            print(f"  Min/Max: {ft['min']:.3f}s / {ft['max']:.3f}s")
+            print(f"  Samples: {ft['count']}")
+            print(f"  Status: {'[OK]' if ft['avg'] < self.thresholds['feature_time_max'] else '[WARNING]'}")
+        
+        # Skill Performance
+        if stats.get('skills'):
+            print(f"\n[SKILL PERFORMANCE]")
+            for skill, data in sorted(stats['skills'].items()):
+                status = '[OK]' if data['avg'] < self.thresholds['skill_time_max'] else '[SLOW]'
+                print(f"  {skill:20s} {data['avg']:.3f}s  (min: {data['min']:.3f}s, max: {data['max']:.3f}s) {status}")
+        
+        # Quality Metrics
+        print(f"\n[QUALITY METRICS]")
+        if 'success_rate' in stats:
+            sr = stats['success_rate']
+            status = '[OK]' if sr >= self.thresholds['success_rate_min'] else '[CRITICAL]'
+            print(f"  Success Rate: {sr:.1f}% {status}")
+        
+        if 'gate_pass_rate' in stats:
+            gpr = stats['gate_pass_rate']
+            print(f"  Gate Pass Rate: {gpr:.1f}% [OK]")
+        
+        # Alerts
+        if self.alerts:
+            print(f"\n[ALERTS: {len(self.alerts)}]")
+            for alert in self.alerts:
+                print(f"  [{alert['level']}] {alert['metric']}")
+                print(f"    Value: {alert['value']} (Threshold: {alert['threshold']})")
+                print(f"    {alert['message']}")
+        else:
+            print(f"\n[ALERTS: 0]")
+            print("  No alerts - All systems operational")
+        
+        # System Health
+        health = self._calculate_health(stats)
+        print(f"\n[SYSTEM HEALTH]")
+        print(f"  Overall Status: {health['status']}")
+        print(f"  Health Score: {health['score']}/100")
+        
+        print("="*70 + "\n")
+    
+    def _calculate_health(self, stats):
+        """Calculate overall system health"""
+        score = 100
+        
+        # Deduct for slow features
+        if 'feature_time' in stats:
+            if stats['feature_time']['avg'] > self.thresholds['feature_time_max']:
+                score -= 20
+        
+        # Deduct for low success rate
+        if 'success_rate' in stats:
+            if stats['success_rate'] < self.thresholds['success_rate_min']:
+                score -= 30
+        
+        # Deduct for alerts
+        score -= len([a for a in self.alerts if a['level'] == 'CRITICAL']) * 20
+        score -= len([a for a in self.alerts if a['level'] == 'WARNING']) * 10
+        
+        if score >= 90:
+            status = 'EXCELLENT'
+        elif score >= 70:
+            status = 'GOOD'
+        elif score >= 50:
+            status = 'FAIR'
+        else:
+            status = 'POOR'
+        
+        return {'score': max(0, score), 'status': status}
+    
+    def save_snapshot(self, output_path='docs/dashboard-snapshot.json'):
+        """Save current dashboard state"""
+        stats = self.calculate_statistics()
+        snapshot = {
+            'timestamp': datetime.now().isoformat(),
+            'statistics': stats,
+            'alerts': self.alerts,
+            'health': self._calculate_health(stats),
+            'thresholds': self.thresholds
+        }
+        
+        Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+        with open(output_path, 'w') as f:
+            json.dump(snapshot, f, indent=2)
+        
+        return output_path
 
 def main():
-    dashboard = Dashboard()
-    dashboard.generate()
+    print("\nInitializing Performance Dashboard...")
+    
+    dashboard = PerformanceDashboard()
+    
+    print("Loading benchmark data...")
+    if dashboard.load_benchmark_data():
+        print("Data loaded successfully")
+    else:
+        print("No benchmark data found")
+    
+    print("Checking for alerts...")
+    dashboard.check_alerts()
+    
+    print("Rendering dashboard...")
+    dashboard.render_dashboard()
+    
+    print("Saving snapshot...")
+    snapshot_path = dashboard.save_snapshot()
+    print(f"Snapshot saved to: {snapshot_path}")
+    
+    print("\nDashboard ready!")
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

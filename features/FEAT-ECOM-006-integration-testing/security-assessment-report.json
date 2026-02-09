@@ -1,0 +1,54 @@
+{
+  "authentication_security": {
+    "score": 60.0,
+    "checks": {
+      "password_hashing": true,
+      "jwt_token_security": true,
+      "session_management": true,
+      "multi_factor_auth": false,
+      "account_lockout": false
+    }
+  },
+  "data_protection": {
+    "score": 60.0,
+    "checks": {
+      "data_encryption": true,
+      "pii_protection": true,
+      "gdpr_compliance": false,
+      "data_backup": true,
+      "secure_deletion": false
+    }
+  },
+  "api_security": {
+    "score": 83.33333333333334,
+    "checks": {
+      "input_validation": true,
+      "sql_injection_protection": true,
+      "xss_protection": true,
+      "csrf_protection": false,
+      "rate_limiting": true,
+      "cors_configuration": true
+    }
+  },
+  "payment_security": {
+    "score": 80.0,
+    "checks": {
+      "pci_dss_compliance": true,
+      "stripe_integration": true,
+      "card_data_protection": true,
+      "payment_encryption": true,
+      "fraud_detection": false
+    }
+  },
+  "infrastructure_security": {
+    "score": 80.0,
+    "checks": {
+      "https_enforcement": true,
+      "security_headers": true,
+      "container_security": true,
+      "secrets_management": false,
+      "monitoring_logging": true
+    }
+  },
+  "overall_security_score": 72.66666666666667
+}

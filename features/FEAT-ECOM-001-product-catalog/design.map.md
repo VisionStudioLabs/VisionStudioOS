@@ -1,40 +1,24 @@
 # Design Map
 
-**Generated:** 2026-02-02 09:14:38  
-**Components:** 2  
-**Flow Steps:** 3
+**Generated:** 2026-02-02 10:18:00  
+**Components:** 1  
+**Flow Steps:** 1
 
 ## Component-Token Mapping
 
-### MainComponent
-**Usage:** General UI component
+### FormComponent
+**Usage:** Data input and form interactions
 
 **Design Tokens:**
-- **Colors:** primary, background, text
+- **Colors:** primary, error, warning, background
 - **Typography:** body, caption
-- **Spacing:** md, sm
-
-### UIComponent
-**Usage:** General UI component
-
-**Design Tokens:**
-- **Colors:** primary, background, text
-- **Typography:** body, caption
-- **Spacing:** md, sm
+- **Spacing:** md, sm, lg
 
 ## User Flow
 
-1. **Landing**
-   - Initial page where users arrive
-   - Components: MainComponent
-
-2. **Main Interface**
-   - Primary application interface
-   - Components: MainComponent
-
-3. **Feature Interaction**
-   - Core feature functionality
-   - Components: MainComponent
+1. **Form Input**
+   - Data entry and form interactions
+   - Components: FormComponent
 
 ## Implementation Guidelines
 
