@@ -1,0 +1,121 @@
+{
+  "source": "curated",
+  "domain": "financial",
+  "detailed_domain": "financial.trading",
+  "benchmarks": {
+    "stripe": {
+      "url": "stripe.com",
+      "strength": "Developer-first, Clear documentation, Premium feel",
+      "visual_hierarchy": 98,
+      "consistency": 98,
+      "whitespace": 95,
+      "clarity": 98,
+      "responsiveness": 95,
+      "colors": [
+        "#635BFF",
+        "#0A2540",
+        "#FFFFFF",
+        "#F6F9FC"
+      ],
+      "font_sizes": [
+        14,
+        16,
+        20,
+        24,
+        32,
+        40,
+        56
+      ],
+      "spacing": [
+        8,
+        16,
+        24,
+        32,
+        48,
+        64,
+        96
+      ],
+      "components": [
+        "code-block",
+        "api-reference",
+        "dashboard-card",
+        "metric-display"
+      ]
+    },
+    "robinhood": {
+      "url": "robinhood.com",
+      "strength": "Bold, Simple, Mobile-first",
+      "visual_hierarchy": 90,
+      "consistency": 92,
+      "whitespace": 88,
+      "clarity": 92,
+      "responsiveness": 98,
+      "colors": [
+        "#00C805",
+        "#000000",
+        "#FFFFFF",
+        "#F7F7F7"
+      ],
+      "font_sizes": [
+        12,
+        14,
+        16,
+        20,
+        28,
+        36
+      ],
+      "spacing": [
+        4,
+        8,
+        12,
+        16,
+        24,
+        32,
+        48
+      ],
+      "components": [
+        "stock-card",
+        "price-chart",
+        "buy-button",
+        "portfolio-summary"
+      ]
+    },
+    "coinbase": {
+      "url": "coinbase.com",
+      "strength": "Trust-focused, Educational, Clear",
+      "visual_hierarchy": 92,
+      "consistency": 90,
+      "whitespace": 85,
+      "clarity": 95,
+      "responsiveness": 92,
+      "colors": [
+        "#0052FF",
+        "#05B169",
+        "#FFFFFF",
+        "#F5F8FF"
+      ],
+      "font_sizes": [
+        14,
+        16,
+        18,
+        24,
+        32,
+        48
+      ],
+      "spacing": [
+        8,
+        16,
+        24,
+        32,
+        48,
+        64
+      ],
+      "components": [
+        "crypto-card",
+        "price-ticker",
+        "wallet-balance",
+        "trade-form"
+      ]
+    }
+  }
+}

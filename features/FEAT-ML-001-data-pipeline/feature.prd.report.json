@@ -1,0 +1,26 @@
+{
+  "timestamp": "2026-02-11T09:51:07.841437",
+  "health": "RED",
+  "score": 0,
+  "sections": {
+    "problem": "MISSING",
+    "solution": "MISSING",
+    "acceptance_criteria": "MISSING",
+    "user_stories": "MISSING",
+    "test_plan": "MISSING",
+    "dependencies": "MISSING"
+  },
+  "warnings": [
+    "Missing required section: Problem",
+    "Missing required section: Solution",
+    "Missing required section: Acceptance Criteria",
+    "Missing required section: User Stories",
+    "Missing required section: Test Plan",
+    "Missing required section: Dependencies"
+  ],
+  "file_info": {
+    "path": "D:\\05.VisionStudioLabs\\VisionStudioOS\\features\\FEAT-ML-001-data-pipeline\\feature.spec.md",
+    "size": 902,
+    "lines": 35
+  }
+}

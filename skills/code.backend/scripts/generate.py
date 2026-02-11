@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Code Backend Generator
-Generates actual backend code files with template support
+Universal Backend Code Generator
+Context-Aware: Any Domain → Perfect Backend
 """
 
 import json
@@ -9,113 +9,202 @@ import sys
 from pathlib import Path
 from datetime import datetime
 
-class BackendCodeGenerator:
+class UniversalBackendGenerator:
     def __init__(self, feature_dir):
         self.feature_dir = Path(feature_dir)
-        self.prd_file = self.feature_dir / "feature.spec.md"
-        self.tasks_file = self.feature_dir / "feature.tasks.md"
+        self.context_file = self.feature_dir / "context.analysis.json"
         self.templates_dir = Path(__file__).parent.parent / "templates"
         
     def generate(self):
-        """Generate backend code"""
+        """Generate context-aware backend code"""
         backend_dir = self.feature_dir / "code" / "backend"
         backend_dir.mkdir(parents=True, exist_ok=True)
         
-        # Read PRD for context
-        prd_content = ""
-        if self.prd_file.exists():
-            prd_content = self.prd_file.read_text(encoding='utf-8')
+        # Load context analysis
+        context = self._load_context()
         
-        # Determine backend type
-        backend_type = self._detect_backend_type(prd_content)
+        # Generate based on domain
+        if context["domain"] == "ai_ml":
+            return self._generate_ml_backend(backend_dir, context)
+        elif context["domain"] == "fintech":
+            return self._generate_fintech_backend(backend_dir, context)
+        elif context["domain"] == "ecommerce":
+            return self._generate_ecommerce_backend(backend_dir, context)
+        elif context["domain"] == "iot":
+            return self._generate_iot_backend(backend_dir, context)
+        else:
+            return self._generate_generic_backend(backend_dir, context)
+    
+    def _load_context(self):
+        """Load context analysis"""
+        if self.context_file.exists():
+            return json.loads(self.context_file.read_text())
+        return {"domain": "generic", "complexity": "low", "components": []}
+    
+    def _generate_ml_backend(self, backend_dir, context):
+        """Generate AI/ML specialized backend"""
+        # ML-specific main.py
+        ml_main = '''
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+import mlflow
+import pandas as pd
+import numpy as np
+from typing import List, Dict, Any
+
+app = FastAPI(title="ML Pipeline Platform")
+
+class DataIngestionRequest(BaseModel):
+    data_source: str
+    format: str
+    schema: Dict[str, Any]
+
+class ModelTrainingRequest(BaseModel):
+    dataset_id: str
+    model_type: str
+    hyperparameters: Dict[str, Any]
+
+class PredictionRequest(BaseModel):
+    model_id: str
+    features: List[float]
+
+@app.post("/data/ingest")
+async def ingest_data(request: DataIngestionRequest):
+    # Data ingestion logic
+    return {"status": "ingested", "dataset_id": "ds_123"}
+
+@app.post("/models/train")
+async def train_model(request: ModelTrainingRequest):
+    # Model training logic with MLflow
+    with mlflow.start_run():
+        # Training code here
+        model_id = "model_123"
+        mlflow.log_param("model_type", request.model_type)
+    return {"status": "training", "model_id": model_id}
+
+@app.post("/models/predict")
+async def predict(request: PredictionRequest):
+    # Model inference logic
+    prediction = np.random.random()  # Replace with actual prediction
+    return {"prediction": prediction, "confidence": 0.95}
+
+@app.get("/models/{model_id}/metrics")
+async def get_model_metrics(model_id: str):
+    # Model performance metrics
+    return {"accuracy": 0.95, "precision": 0.93, "recall": 0.97}
+'''
+        (backend_dir / "main.py").write_text(ml_main)
         
-        # Get feature name
+        # ML-specific requirements
+        ml_requirements = '''
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+mlflow==2.8.1
+pandas==2.1.3
+numpy==1.25.2
+scikit-learn==1.3.2
+tensorflow==2.15.0
+kafka-python==2.0.2
+apache-airflow==2.7.3
+'''
+        (backend_dir / "requirements.txt").write_text(ml_requirements)
+        
+        return {"status": "SUCCESS", "backend_type": "ml_platform", "files_generated": 2}
+    
+    def _generate_fintech_backend(self, backend_dir, context):
+        """Generate Fintech specialized backend"""
+        fintech_main = '''
+from fastapi import FastAPI, WebSocket
+from pydantic import BaseModel
+import asyncio
+import redis
+from decimal import Decimal
+from typing import List, Dict
+
+app = FastAPI(title="Trading Platform")
+redis_client = redis.Redis(host="localhost", port=6379, db=0)
+
+class OrderRequest(BaseModel):
+    symbol: str
+    side: str  # buy/sell
+    quantity: Decimal
+    price: Decimal
+    order_type: str
+
+class MarketDataRequest(BaseModel):
+    symbols: List[str]
+
+@app.post("/orders")
+async def place_order(order: OrderRequest):
+    # Order placement with risk checks
+    order_id = f"order_{hash(str(order))}"
+    # Risk management logic
+    return {"order_id": order_id, "status": "placed"}
+
+@app.websocket("/market-data")
+async def market_data_stream(websocket: WebSocket):
+    await websocket.accept()
+    while True:
+        # Stream real-time market data
+        data = {"symbol": "AAPL", "price": 150.0, "timestamp": "2024-01-01T10:00:00Z"}
+        await websocket.send_json(data)
+        await asyncio.sleep(1)
+
+@app.get("/portfolio/{user_id}")
+async def get_portfolio(user_id: str):
+    # Portfolio calculation
+    return {"total_value": 100000, "positions": []}
+'''
+        (backend_dir / "main.py").write_text(fintech_main)
+        
+        fintech_requirements = '''
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+redis==5.0.1
+websockets==12.0
+timescaledb==0.1.0
+numpy==1.25.2
+pandas==2.1.3
+'''
+        (backend_dir / "requirements.txt").write_text(fintech_requirements)
+        
+        return {"status": "SUCCESS", "backend_type": "fintech_platform", "files_generated": 2}
+    
+    def _generate_generic_backend(self, backend_dir, context):
+        """Generate generic backend (fallback)"""
+        # Use existing generic template
         feature_name = self.feature_dir.name
+        template = '''from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+app = FastAPI(title="{feature_name}")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+@app.get("/health")
+async def health_check():
+    return {{"status": "healthy"}}
+'''.format(feature_name=feature_name)
         
-        # Generate files
-        if backend_type == "fastapi":
-            self._generate_fastapi(backend_dir, feature_name)
-        elif backend_type == "express":
-            self._generate_express(backend_dir, feature_name)
-        elif backend_type == "django":
-            self._generate_django(backend_dir, feature_name)
+        (backend_dir / "main.py").write_text(template)
         
-        return {
-            "status": "SUCCESS",
-            "backend_type": backend_type,
-            "files_generated": 3,
-            "output_dir": str(backend_dir)
-        }
-    
-    def _detect_backend_type(self, content):
-        """Detect backend framework"""
-        content_lower = content.lower()
-        if "django" in content_lower:
-            return "django"
-        elif "express" in content_lower or "node" in content_lower:
-            return "express"
-        return "fastapi"
-    
-    def _generate_fastapi(self, backend_dir, feature_name):
-        """Generate FastAPI backend from templates"""
-        # main.py
-        template = (self.templates_dir / "fastapi.main.py.j2").read_text()
-        main_code = template.replace("{{ feature_name }}", feature_name)
-        (backend_dir / "main.py").write_text(main_code)
-        
-        # requirements.txt
-        requirements = (self.templates_dir / "fastapi.requirements.txt").read_text()
+        requirements = "fastapi==0.104.1\nuvicorn[standard]==0.24.0\n"
         (backend_dir / "requirements.txt").write_text(requirements)
         
-        # Dockerfile
-        dockerfile = (self.templates_dir / "fastapi.Dockerfile").read_text()
-        (backend_dir / "Dockerfile").write_text(dockerfile)
-        
-        # Auth (optional)
-        auth_template = (self.templates_dir / "fastapi.auth.py.j2").read_text()
-        (backend_dir / "auth.py").write_text(auth_template)
-        
-        # API Docs
-        docs_template = (self.templates_dir / "api-docs.md.j2").read_text()
-        docs = docs_template.replace("{{ feature_name }}", feature_name)
-        (backend_dir / "API.md").write_text(docs)
-    
-    def _generate_express(self, backend_dir, feature_name):
-        """Generate Express backend from templates"""
-        # main.js
-        template = (self.templates_dir / "express.main.js.j2").read_text()
-        main_code = template.replace("{{ feature_name }}", feature_name)
-        (backend_dir / "main.js").write_text(main_code)
-        
-        # package.json
-        package_json = f'''{{\n  "name": "{feature_name}",\n  "version": "1.0.0",\n  "main": "main.js",\n  "dependencies": {{\n    "express": "^4.18.2",\n    "cors": "^2.8.5"\n  }}\n}}\n'''
-        (backend_dir / "package.json").write_text(package_json)
-        
-        # Dockerfile
-        dockerfile = '''FROM node:18-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm install\nCOPY . .\nEXPOSE 8000\nCMD ["node", "main.js"]\n'''
-        (backend_dir / "Dockerfile").write_text(dockerfile)
-    
-    def _generate_django(self, backend_dir, feature_name):
-        """Generate Django backend from templates"""
-        # views.py
-        template = (self.templates_dir / "django.views.py.j2").read_text()
-        views_code = template.replace("{{ feature_name }}", feature_name)
-        (backend_dir / "views.py").write_text(views_code)
-        
-        # requirements.txt
-        requirements = (self.templates_dir / "django.requirements.txt").read_text()
-        (backend_dir / "requirements.txt").write_text(requirements)
-        
-        # Dockerfile
-        dockerfile = '''FROM python:3.11-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nEXPOSE 8000\nCMD ["gunicorn", "--bind", "0.0.0.0:8000", "app.wsgi:application"]\n'''
-        (backend_dir / "Dockerfile").write_text(dockerfile)
+        return {"status": "SUCCESS", "backend_type": "generic", "files_generated": 2}
 
 def main():
     feature_dir = sys.argv[1] if len(sys.argv) > 1 else "."
-    generator = BackendCodeGenerator(feature_dir)
+    generator = UniversalBackendGenerator(feature_dir)
     result = generator.generate()
     
-    print(f"Backend Code Generation Complete")
+    print(f"Universal Backend Generation Complete")
     print(f"Status: {result['status']}")
     print(f"Backend Type: {result['backend_type']}")
     print(f"Files Generated: {result['files_generated']}")

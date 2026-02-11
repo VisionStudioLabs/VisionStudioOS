@@ -1,0 +1,457 @@
+{
+  "version": "1.0",
+  "last_updated": "2026-02-11",
+  "description": "World-Class Design Benchmarks - 10 Core Domains × 3 Best Sites",
+  
+  "domains": {
+    "ecommerce": {
+      "description": "E-commerce, Shopping, Checkout, Product Catalog",
+      "benchmarks": {
+        "amazon": {
+          "url": "amazon.com",
+          "strength": "Information density, Clear CTAs, Trust signals",
+          "visual_hierarchy": 95,
+          "consistency": 88,
+          "whitespace": 70,
+          "clarity": 98,
+          "responsiveness": 92,
+          "colors": ["#FF9900", "#232F3E", "#FFFFFF", "#F3F3F3"],
+          "font_sizes": [12, 14, 16, 18, 24, 28],
+          "spacing": [4, 8, 12, 16, 24, 32],
+          "components": ["product-card", "cart-button", "search-bar", "rating-stars"]
+        },
+        "shopify": {
+          "url": "shopify.com",
+          "strength": "Clean, Modern, Merchant-focused",
+          "visual_hierarchy": 92,
+          "consistency": 95,
+          "whitespace": 85,
+          "clarity": 95,
+          "responsiveness": 95,
+          "colors": ["#5C6AC4", "#00848E", "#FFFFFF", "#F6F6F7"],
+          "font_sizes": [14, 16, 20, 24, 32, 40],
+          "spacing": [8, 16, 24, 32, 48, 64],
+          "components": ["hero-section", "feature-grid", "pricing-table", "testimonial"]
+        },
+        "stripe_checkout": {
+          "url": "checkout.stripe.com",
+          "strength": "Minimal, Trustworthy, Fast",
+          "visual_hierarchy": 98,
+          "consistency": 98,
+          "whitespace": 95,
+          "clarity": 98,
+          "responsiveness": 95,
+          "colors": ["#635BFF", "#0A2540", "#FFFFFF", "#F6F9FC"],
+          "font_sizes": [14, 16, 20, 24, 32],
+          "spacing": [8, 16, 24, 32, 48],
+          "components": ["payment-form", "security-badge", "order-summary"]
+        }
+      }
+    },
+    
+    "financial": {
+      "description": "Banking, Trading, Investment, Fintech",
+      "benchmarks": {
+        "stripe": {
+          "url": "stripe.com",
+          "strength": "Developer-first, Clear documentation, Premium feel",
+          "visual_hierarchy": 98,
+          "consistency": 98,
+          "whitespace": 95,
+          "clarity": 98,
+          "responsiveness": 95,
+          "colors": ["#635BFF", "#0A2540", "#FFFFFF", "#F6F9FC"],
+          "font_sizes": [14, 16, 20, 24, 32, 40, 56],
+          "spacing": [8, 16, 24, 32, 48, 64, 96],
+          "components": ["code-block", "api-reference", "dashboard-card", "metric-display"]
+        },
+        "robinhood": {
+          "url": "robinhood.com",
+          "strength": "Bold, Simple, Mobile-first",
+          "visual_hierarchy": 90,
+          "consistency": 92,
+          "whitespace": 88,
+          "clarity": 92,
+          "responsiveness": 98,
+          "colors": ["#00C805", "#000000", "#FFFFFF", "#F7F7F7"],
+          "font_sizes": [12, 14, 16, 20, 28, 36],
+          "spacing": [4, 8, 12, 16, 24, 32, 48],
+          "components": ["stock-card", "price-chart", "buy-button", "portfolio-summary"]
+        },
+        "coinbase": {
+          "url": "coinbase.com",
+          "strength": "Trust-focused, Educational, Clear",
+          "visual_hierarchy": 92,
+          "consistency": 90,
+          "whitespace": 85,
+          "clarity": 95,
+          "responsiveness": 92,
+          "colors": ["#0052FF", "#05B169", "#FFFFFF", "#F5F8FF"],
+          "font_sizes": [14, 16, 18, 24, 32, 48],
+          "spacing": [8, 16, 24, 32, 48, 64],
+          "components": ["crypto-card", "price-ticker", "wallet-balance", "trade-form"]
+        }
+      }
+    },
+    
+    "healthcare": {
+      "description": "Medical, Patient Portal, Telemedicine, Health Records",
+      "benchmarks": {
+        "zocdoc": {
+          "url": "zocdoc.com",
+          "strength": "Simple booking, Clear CTAs, Trust signals",
+          "visual_hierarchy": 88,
+          "consistency": 85,
+          "whitespace": 82,
+          "clarity": 95,
+          "responsiveness": 90,
+          "colors": ["#FFD52B", "#444444", "#FFFFFF", "#F8F8F8"],
+          "font_sizes": [14, 16, 18, 24, 32],
+          "spacing": [8, 16, 24, 32, 48],
+          "components": ["doctor-card", "appointment-slot", "search-filter", "rating-display"]
+        },
+        "epic_mychart": {
+          "url": "mychart.com",
+          "strength": "Professional, Secure, Comprehensive",
+          "visual_hierarchy": 85,
+          "consistency": 88,
+          "whitespace": 75,
+          "clarity": 90,
+          "responsiveness": 85,
+          "colors": ["#0075C9", "#333333", "#FFFFFF", "#F0F0F0"],
+          "font_sizes": [12, 14, 16, 18, 24],
+          "spacing": [8, 12, 16, 24, 32],
+          "components": ["health-record", "appointment-list", "message-center", "test-results"]
+        },
+        "headspace": {
+          "url": "headspace.com",
+          "strength": "Calming, Friendly, Accessible",
+          "visual_hierarchy": 92,
+          "consistency": 90,
+          "whitespace": 90,
+          "clarity": 95,
+          "responsiveness": 95,
+          "colors": ["#F47D31", "#2F2E41", "#FFFFFF", "#FFF8F0"],
+          "font_sizes": [14, 16, 20, 24, 32, 40],
+          "spacing": [8, 16, 24, 32, 48, 64],
+          "components": ["meditation-card", "progress-tracker", "session-player", "mood-selector"]
+        }
+      }
+    },
+    
+    "ai_ml": {
+      "description": "Machine Learning, AI Platform, Data Science, Model Training",
+      "benchmarks": {
+        "huggingface": {
+          "url": "huggingface.co",
+          "strength": "Community-focused, Technical, Accessible",
+          "visual_hierarchy": 85,
+          "consistency": 88,
+          "whitespace": 80,
+          "clarity": 90,
+          "responsiveness": 88,
+          "colors": ["#FF9D00", "#3A3B45", "#FFFFFF", "#F9FAFB"],
+          "font_sizes": [12, 14, 16, 20, 24, 32],
+          "spacing": [4, 8, 12, 16, 24, 32],
+          "components": ["model-card", "code-snippet", "dataset-preview", "leaderboard"]
+        },
+        "openai": {
+          "url": "openai.com",
+          "strength": "Premium, Futuristic, Clear",
+          "visual_hierarchy": 95,
+          "consistency": 95,
+          "whitespace": 92,
+          "clarity": 95,
+          "responsiveness": 92,
+          "colors": ["#10A37F", "#000000", "#FFFFFF", "#F7F7F8"],
+          "font_sizes": [14, 16, 20, 24, 32, 48, 64],
+          "spacing": [8, 16, 24, 32, 48, 64, 96],
+          "components": ["api-playground", "model-selector", "usage-chart", "documentation"]
+        },
+        "kaggle": {
+          "url": "kaggle.com",
+          "strength": "Data-focused, Competitive, Collaborative",
+          "visual_hierarchy": 82,
+          "consistency": 85,
+          "whitespace": 75,
+          "clarity": 88,
+          "responsiveness": 85,
+          "colors": ["#20BEFF", "#1A1A1A", "#FFFFFF", "#F5F5F5"],
+          "font_sizes": [12, 14, 16, 18, 24],
+          "spacing": [4, 8, 12, 16, 24, 32],
+          "components": ["competition-card", "notebook-viewer", "dataset-table", "leaderboard"]
+        }
+      }
+    },
+    
+    "iot": {
+      "description": "IoT Platform, Device Management, Sensor Data, Edge Computing",
+      "benchmarks": {
+        "particle": {
+          "url": "particle.io",
+          "strength": "Developer-friendly, Technical, Clear",
+          "visual_hierarchy": 88,
+          "consistency": 90,
+          "whitespace": 85,
+          "clarity": 92,
+          "responsiveness": 88,
+          "colors": ["#00AEEF", "#333333", "#FFFFFF", "#F8F8F8"],
+          "font_sizes": [14, 16, 18, 24, 32],
+          "spacing": [8, 16, 24, 32, 48],
+          "components": ["device-card", "data-chart", "console-log", "status-indicator"]
+        },
+        "arduino": {
+          "url": "arduino.cc",
+          "strength": "Educational, Accessible, Community",
+          "visual_hierarchy": 85,
+          "consistency": 82,
+          "whitespace": 78,
+          "clarity": 90,
+          "responsiveness": 85,
+          "colors": ["#00979D", "#E47128", "#FFFFFF", "#F5F5F5"],
+          "font_sizes": [14, 16, 18, 24, 32],
+          "spacing": [8, 16, 24, 32],
+          "components": ["project-card", "code-editor", "circuit-diagram", "tutorial"]
+        },
+        "aws_iot": {
+          "url": "aws.amazon.com/iot",
+          "strength": "Enterprise, Comprehensive, Scalable",
+          "visual_hierarchy": 90,
+          "consistency": 92,
+          "whitespace": 82,
+          "clarity": 90,
+          "responsiveness": 88,
+          "colors": ["#FF9900", "#232F3E", "#FFFFFF", "#FAFAFA"],
+          "font_sizes": [14, 16, 18, 24, 32, 40],
+          "spacing": [8, 16, 24, 32, 48, 64],
+          "components": ["service-card", "architecture-diagram", "pricing-table", "dashboard"]
+        }
+      }
+    },
+    
+    "social": {
+      "description": "Social Media, Community, Messaging, Content Sharing",
+      "benchmarks": {
+        "twitter": {
+          "url": "twitter.com",
+          "strength": "Real-time, Minimal, Fast",
+          "visual_hierarchy": 90,
+          "consistency": 92,
+          "whitespace": 85,
+          "clarity": 95,
+          "responsiveness": 95,
+          "colors": ["#1DA1F2", "#14171A", "#FFFFFF", "#F7F9F9"],
+          "font_sizes": [13, 15, 17, 20, 23],
+          "spacing": [4, 8, 12, 16, 20],
+          "components": ["tweet-card", "profile-header", "timeline", "compose-box"]
+        },
+        "instagram": {
+          "url": "instagram.com",
+          "strength": "Visual-first, Engaging, Mobile-optimized",
+          "visual_hierarchy": 92,
+          "consistency": 90,
+          "whitespace": 88,
+          "clarity": 92,
+          "responsiveness": 98,
+          "colors": ["#E4405F", "#000000", "#FFFFFF", "#FAFAFA"],
+          "font_sizes": [12, 14, 16, 18, 24],
+          "spacing": [4, 8, 12, 16, 24],
+          "components": ["post-card", "story-ring", "profile-grid", "comment-section"]
+        },
+        "discord": {
+          "url": "discord.com",
+          "strength": "Gaming-focused, Organized, Feature-rich",
+          "visual_hierarchy": 88,
+          "consistency": 90,
+          "whitespace": 75,
+          "clarity": 90,
+          "responsiveness": 92,
+          "colors": ["#5865F2", "#2C2F33", "#FFFFFF", "#36393F"],
+          "font_sizes": [12, 14, 16, 18, 20, 24],
+          "spacing": [4, 8, 12, 16, 24],
+          "components": ["channel-list", "message-bubble", "server-icon", "voice-panel"]
+        }
+      }
+    },
+    
+    "saas": {
+      "description": "SaaS Platform, Workspace, Collaboration, Productivity",
+      "benchmarks": {
+        "notion": {
+          "url": "notion.so",
+          "strength": "Flexible, Clean, Powerful",
+          "visual_hierarchy": 95,
+          "consistency": 95,
+          "whitespace": 90,
+          "clarity": 95,
+          "responsiveness": 92,
+          "colors": ["#000000", "#37352F", "#FFFFFF", "#F7F6F3"],
+          "font_sizes": [14, 16, 18, 24, 32, 40],
+          "spacing": [4, 8, 12, 16, 24, 32, 48],
+          "components": ["block-editor", "sidebar-nav", "page-header", "database-view"]
+        },
+        "linear": {
+          "url": "linear.app",
+          "strength": "Fast, Keyboard-first, Beautiful",
+          "visual_hierarchy": 98,
+          "consistency": 98,
+          "whitespace": 92,
+          "clarity": 98,
+          "responsiveness": 95,
+          "colors": ["#5E6AD2", "#1F2128", "#FFFFFF", "#F5F5F5"],
+          "font_sizes": [12, 14, 16, 18, 24, 32],
+          "spacing": [4, 8, 12, 16, 24, 32, 48],
+          "components": ["issue-card", "command-palette", "project-board", "cycle-view"]
+        },
+        "figma": {
+          "url": "figma.com",
+          "strength": "Collaborative, Intuitive, Professional",
+          "visual_hierarchy": 95,
+          "consistency": 95,
+          "whitespace": 88,
+          "clarity": 95,
+          "responsiveness": 90,
+          "colors": ["#0ACF83", "#1E1E1E", "#FFFFFF", "#F5F5F5"],
+          "font_sizes": [11, 12, 14, 16, 20, 24],
+          "spacing": [4, 8, 12, 16, 24, 32],
+          "components": ["canvas-toolbar", "layer-panel", "property-inspector", "file-browser"]
+        }
+      }
+    },
+    
+    "education": {
+      "description": "E-learning, Course Platform, LMS, Educational Content",
+      "benchmarks": {
+        "coursera": {
+          "url": "coursera.org",
+          "strength": "Academic, Structured, Comprehensive",
+          "visual_hierarchy": 88,
+          "consistency": 85,
+          "whitespace": 82,
+          "clarity": 92,
+          "responsiveness": 90,
+          "colors": ["#0056D2", "#1F1F1F", "#FFFFFF", "#F5F5F5"],
+          "font_sizes": [14, 16, 18, 24, 32, 40],
+          "spacing": [8, 16, 24, 32, 48],
+          "components": ["course-card", "video-player", "progress-bar", "certificate"]
+        },
+        "duolingo": {
+          "url": "duolingo.com",
+          "strength": "Gamified, Friendly, Engaging",
+          "visual_hierarchy": 92,
+          "consistency": 90,
+          "whitespace": 85,
+          "clarity": 95,
+          "responsiveness": 95,
+          "colors": ["#58CC02", "#1CB0F6", "#FFFFFF", "#F7F7F7"],
+          "font_sizes": [14, 16, 20, 24, 32],
+          "spacing": [8, 16, 24, 32, 48],
+          "components": ["lesson-card", "streak-counter", "xp-bar", "character-avatar"]
+        },
+        "khan_academy": {
+          "url": "khanacademy.org",
+          "strength": "Educational, Accessible, Free",
+          "visual_hierarchy": 85,
+          "consistency": 88,
+          "whitespace": 80,
+          "clarity": 92,
+          "responsiveness": 88,
+          "colors": ["#14BF96", "#1865F2", "#FFFFFF", "#F7F8FA"],
+          "font_sizes": [14, 16, 18, 24, 32],
+          "spacing": [8, 16, 24, 32],
+          "components": ["exercise-card", "video-thumbnail", "mastery-meter", "practice-button"]
+        }
+      }
+    },
+    
+    "media": {
+      "description": "Streaming, Video, Music, Content Platform",
+      "benchmarks": {
+        "netflix": {
+          "url": "netflix.com",
+          "strength": "Immersive, Content-first, Cinematic",
+          "visual_hierarchy": 95,
+          "consistency": 92,
+          "whitespace": 70,
+          "clarity": 95,
+          "responsiveness": 95,
+          "colors": ["#E50914", "#000000", "#FFFFFF", "#141414"],
+          "font_sizes": [14, 16, 18, 24, 32, 48],
+          "spacing": [8, 16, 24, 32],
+          "components": ["hero-banner", "content-row", "video-card", "player-controls"]
+        },
+        "spotify": {
+          "url": "spotify.com",
+          "strength": "Music-focused, Personalized, Vibrant",
+          "visual_hierarchy": 92,
+          "consistency": 90,
+          "whitespace": 82,
+          "clarity": 92,
+          "responsiveness": 95,
+          "colors": ["#1DB954", "#191414", "#FFFFFF", "#121212"],
+          "font_sizes": [12, 14, 16, 18, 24, 32],
+          "spacing": [4, 8, 12, 16, 24],
+          "components": ["playlist-card", "now-playing", "search-bar", "sidebar-nav"]
+        },
+        "youtube": {
+          "url": "youtube.com",
+          "strength": "Video-first, Discoverable, Engaging",
+          "visual_hierarchy": 90,
+          "consistency": 88,
+          "whitespace": 75,
+          "clarity": 92,
+          "responsiveness": 92,
+          "colors": ["#FF0000", "#282828", "#FFFFFF", "#F9F9F9"],
+          "font_sizes": [12, 14, 16, 18, 24],
+          "spacing": [4, 8, 12, 16, 24],
+          "components": ["video-thumbnail", "player", "comment-section", "recommendation-sidebar"]
+        }
+      }
+    },
+    
+    "gaming": {
+      "description": "Gaming Platform, Game Store, Community, Esports",
+      "benchmarks": {
+        "steam": {
+          "url": "steampowered.com",
+          "strength": "Gaming-focused, Feature-rich, Community",
+          "visual_hierarchy": 85,
+          "consistency": 82,
+          "whitespace": 70,
+          "clarity": 88,
+          "responsiveness": 85,
+          "colors": ["#1B2838", "#66C0F4", "#FFFFFF", "#171A21"],
+          "font_sizes": [12, 14, 16, 18, 24, 32],
+          "spacing": [4, 8, 12, 16, 24],
+          "components": ["game-card", "store-banner", "review-section", "friend-list"]
+        },
+        "epic_games": {
+          "url": "epicgames.com",
+          "strength": "Modern, Bold, Promotional",
+          "visual_hierarchy": 92,
+          "consistency": 88,
+          "whitespace": 80,
+          "clarity": 90,
+          "responsiveness": 92,
+          "colors": ["#0078F2", "#2A2A2A", "#FFFFFF", "#F5F5F5"],
+          "font_sizes": [14, 16, 20, 24, 32, 48],
+          "spacing": [8, 16, 24, 32, 48],
+          "components": ["hero-carousel", "game-tile", "free-games-banner", "store-nav"]
+        },
+        "twitch": {
+          "url": "twitch.tv",
+          "strength": "Live-focused, Interactive, Community",
+          "visual_hierarchy": 88,
+          "consistency": 85,
+          "whitespace": 72,
+          "clarity": 90,
+          "responsiveness": 92,
+          "colors": ["#9146FF", "#18181B", "#FFFFFF", "#0E0E10"],
+          "font_sizes": [12, 14, 16, 18, 24],
+          "spacing": [4, 8, 12, 16, 24],
+          "components": ["stream-player", "chat-panel", "channel-card", "live-indicator"]
+        }
+      }
+    }
+  }
+}

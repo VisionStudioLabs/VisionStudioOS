@@ -82,11 +82,17 @@ class VisionGate:
             print("  [WARN] No tests found")
             return True  # Warning only
         
-        # Run tests
-        success, stdout, stderr = self.run_command(
-            f"pytest {test_dir} -v --tb=short",
-            cwd=self.feature_dir
-        )
+        # Run tests with proper working directory
+        import os
+        original_cwd = os.getcwd()
+        try:
+            os.chdir(self.feature_dir)
+            success, stdout, stderr = self.run_command(
+                "pytest tests/ -v --tb=short",
+                cwd=None
+            )
+        finally:
+            os.chdir(original_cwd)
         
         if not success:
             self.failures.append("Tests failed")

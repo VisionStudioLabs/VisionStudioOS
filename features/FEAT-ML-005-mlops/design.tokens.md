@@ -1,0 +1,59 @@
+# Design Tokens
+
+**Generated:** 2026-02-11 09:23:02  
+**Context:** General (web)  
+**Complexity:** Low
+
+## Colors
+
+- **Primary**: `#3b82f6`
+- **Secondary**: `#6b7280`
+- **Success**: `#22c55e`
+- **Error**: `#ef4444`
+- **Warning**: `#eab308`
+- **Background**: `#ffffff`
+- **Surface**: `#f3f4f6`
+- **Text**: `#111827`
+
+## Typography
+
+- **Font Family**: Inter, system-ui, sans-serif
+- **Monospace**: JetBrains Mono, Consolas, monospace
+
+### Font Sizes
+- **H1**: 31px
+- **H2**: 25px
+- **H3**: 20px
+- **BODY**: 16px
+- **CAPTION**: 14px
+- **SMALL**: 12px
+
+## Spacing
+
+- **XS**: 4px
+- **SM**: 8px
+- **MD**: 16px
+- **LG**: 24px
+- **XL**: 32px
+- **2XL**: 48px
+- **3XL**: 64px
+- **4XL**: 96px
+
+## Usage Guidelines
+
+### Implementation
+1. Use these tokens consistently across all UI components
+2. Avoid hardcoded values - always reference tokens
+3. Test color contrast ratios for accessibility
+4. Maintain spacing rhythm using the defined scale
+
+### Customization
+- Tokens can be customized per theme/brand requirements
+- Maintain semantic naming (primary, secondary, etc.)
+- Keep consistent proportional relationships
+
+### Tools Integration
+- Export to CSS custom properties
+- Generate theme files for design tools
+- Integrate with component libraries
+

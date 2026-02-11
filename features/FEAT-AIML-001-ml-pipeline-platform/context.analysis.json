@@ -1,0 +1,106 @@
+{
+  "domain": "ai_ml",
+  "complexity": "high",
+  "components": [
+    {
+      "name": "data_pipeline",
+      "type": "streaming",
+      "tech": [
+        "kafka",
+        "spark"
+      ]
+    },
+    {
+      "name": "model_training",
+      "type": "ml",
+      "tech": [
+        "mlflow",
+        "kubeflow"
+      ]
+    },
+    {
+      "name": "model_serving",
+      "type": "api",
+      "tech": [
+        "tensorflow-serving",
+        "seldon"
+      ]
+    },
+    {
+      "name": "monitoring",
+      "type": "observability",
+      "tech": [
+        "prometheus",
+        "grafana"
+      ]
+    },
+    {
+      "name": "feature_store",
+      "type": "storage",
+      "tech": [
+        "feast",
+        "redis"
+      ]
+    }
+  ],
+  "tech_stack": {
+    "backend": [
+      "python",
+      "fastapi"
+    ],
+    "frontend": [
+      "react",
+      "typescript"
+    ],
+    "database": [
+      "postgresql"
+    ],
+    "cache": [
+      "redis"
+    ],
+    "deployment": [
+      "docker",
+      "kubernetes"
+    ],
+    "ml_frameworks": [
+      "tensorflow",
+      "pytorch",
+      "scikit-learn"
+    ],
+    "data_processing": [
+      "apache-spark",
+      "kafka"
+    ],
+    "ml_ops": [
+      "mlflow",
+      "kubeflow",
+      "seldon"
+    ],
+    "monitoring": [
+      "prometheus",
+      "grafana",
+      "jaeger"
+    ],
+    "orchestration": [
+      "kubernetes",
+      "helm",
+      "istio"
+    ],
+    "scaling": [
+      "horizontal-pod-autoscaler",
+      "cluster-autoscaler"
+    ]
+  },
+  "architecture": {
+    "pattern": "event-driven-microservices",
+    "data_flow": "streaming",
+    "scaling": "horizontal",
+    "consistency": "eventual"
+  },
+  "deployment": {
+    "strategy": "blue-green",
+    "orchestration": "kubernetes",
+    "monitoring": "full-observability",
+    "scaling": "auto-scaling"
+  }
+}

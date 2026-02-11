@@ -26,13 +26,24 @@ class TaskGenerator:
             
         # Load PRD analysis
         try:
-            prd_report = json.loads(self.prd_report_file.read_text(encoding='utf-8-sig'))
+            prd_report_text = self.prd_report_file.read_text(encoding='utf-8-sig')
+            prd_report = json.loads(prd_report_text)
         except json.JSONDecodeError:
-            prd_report = json.loads(self.prd_report_file.read_text(encoding='utf-8'))
+            prd_report_text = self.prd_report_file.read_text(encoding='utf-8')
+            prd_report = json.loads(prd_report_text)
         
-        # Allow RED health - we want to see what happens
-        if prd_report.get('health', {}).get('level') == 'red':
-            print(f"Warning: PRD health is RED (score: {prd_report.get('health', {}).get('score', 0)})")
+        # Check health (handle both dict and string formats)
+        health_level = None
+        if isinstance(prd_report, dict):
+            health_data = prd_report.get('health', {})
+            if isinstance(health_data, dict):
+                health_level = health_data.get('level')
+            elif isinstance(health_data, str):
+                health_level = health_data.lower()
+        
+        if health_level == 'red':
+            score = prd_report.get('score', 0) if isinstance(prd_report, dict) else 0
+            print(f"Warning: PRD health is RED (score: {score})")
             print("Continuing anyway to collect evidence...")
             
         # Load original PRD for context
