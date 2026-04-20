@@ -105,7 +105,9 @@ class TaskGenerator:
             })
             
         # Generate testing tasks
-        if prd_report.get('sections', {}).get('test_plan') in ['PASS', 'BRIEF']:
+        # normalize v4 uses 'section_scores' key; fall back to legacy 'sections' key
+        sections = prd_report.get('section_scores', prd_report.get('sections', {}))
+        if sections.get('test_plan') in ['PASS', 'BRIEF'] or sections.get('success criteria', 0) > 0:
             tasks.extend([
                 {
                     "id": f"TEST-{task_counter['TEST']:03d}",

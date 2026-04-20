@@ -9,8 +9,22 @@ import re
 from datetime import datetime
 from typing import Dict, List, Any
 
+# 6.4.1 Enterprise Design System Management
+ENTERPRISE_CONFIG = {
+    "startup":    {"max_brands": 1,  "approval_workflow": False, "sso_required": False},
+    "growth":     {"max_brands": 3,  "approval_workflow": False, "sso_required": False},
+    "enterprise": {"max_brands": 10, "approval_workflow": True,  "sso_required": True},
+}
+
 class EvolutionaryDesignAnalyzer:
-    def __init__(self):
+    def __init__(self, enterprise_tier: str = "startup"):
+        # 6.4.1 Enterprise tier
+        self.enterprise_tier = enterprise_tier
+        self.enterprise_cfg  = ENTERPRISE_CONFIG.get(enterprise_tier, ENTERPRISE_CONFIG["startup"])
+        # 6.4.4 Approval workflow queue
+        self.approval_queue: list = []
+        # 6.4.5 Security audit log
+        self.security_audit: list = []
         # 역사적 트렌드 데이터 (2020-2025)
         self.historical_trends = {
             "2020": {
@@ -146,6 +160,91 @@ class EvolutionaryDesignAnalyzer:
             "reactive": ["anti_design", "analog_mood", "human_centered"]
         }
     
+    # ── 6.4 Enterprise methods ────────────────────────────────────────────────
+
+    def generate_enterprise_design_system(
+        self, service_description: str, brand_name: str = "default"
+    ) -> Dict[str, Any]:
+        """6.4.1 — Enterprise-grade multi-brand design system generation."""
+        base = self.generate_evolutionary_design_system(service_description)
+
+        # 6.4.3 Design Asset Management: generate brand variants up to tier limit
+        brand_variants = self._generate_brand_variants(
+            base["design_system"], brand_name
+        )
+
+        # 6.4.4 Approval Workflow Integration
+        approval_status = None
+        if self.enterprise_cfg["approval_workflow"]:
+            approval_status = self._submit_for_approval(brand_name, base)
+
+        # 6.4.5 Security & Compliance audit
+        self._record_security_audit("generate_enterprise_design_system", brand_name)
+
+        return {
+            **base,
+            "enterprise_tier": self.enterprise_tier,
+            "brand_variants": brand_variants,
+            "approval_status": approval_status,
+            "security_audit_entries": len(self.security_audit),
+        }
+
+    def _generate_brand_variants(self, design_system: Dict, primary_brand: str) -> List[Dict]:
+        """6.4.3 — Generate multi-brand token variants."""
+        limit = self.enterprise_cfg["max_brands"]
+        variant_names = [
+            primary_brand, "dark", "high-contrast",
+            "brand-a", "brand-b", "brand-c",
+            "brand-d", "brand-e", "brand-f", "brand-g",
+        ][:limit]
+        variants = []
+        for name in variant_names:
+            variant_colors = dict(design_system.get("colors", {}))
+            if name == "dark":
+                variant_colors = {k: self._shift_color(v, -40)
+                                  for k, v in variant_colors.items()
+                                  if isinstance(v, str)}
+            elif name == "high-contrast":
+                variant_colors.update({"background": "#000000", "text": "#ffffff"})
+            variants.append({"brand": name, "colors": variant_colors})
+        return variants
+
+    def _shift_color(self, hex_color: str, delta: int) -> str:
+        """Shift RGB channels by delta for dark-mode variant."""
+        if not (isinstance(hex_color, str) and hex_color.startswith("#")):
+            return hex_color
+        try:
+            h = hex_color.lstrip("#")
+            if len(h) == 3:
+                h = "".join(c * 2 for c in h)
+            r, g, b = (max(0, min(255, int(h[i:i+2], 16) + delta)) for i in (0, 2, 4))
+            return f"#{r:02x}{g:02x}{b:02x}"
+        except Exception:
+            return hex_color
+
+    def _submit_for_approval(self, brand_name: str, payload: Dict) -> Dict:
+        """6.4.4 — Submit design system for enterprise approval workflow."""
+        entry = {
+            "brand": brand_name,
+            "submitted_at": datetime.now().isoformat(),
+            "status": "pending",
+            "approver_role": "design-lead",
+            "sso_required": self.enterprise_cfg["sso_required"],
+        }
+        self.approval_queue.append(entry)
+        return entry
+
+    def _record_security_audit(self, action: str, context: str) -> None:
+        """6.4.5 — Append immutable audit entry for enterprise compliance."""
+        self.security_audit.append({
+            "action": action,
+            "context": context,
+            "tier": self.enterprise_tier,
+            "timestamp": datetime.now().isoformat(),
+        })
+
+    # ── original analysis methods ─────────────────────────────────────────────
+
     def analyze_service_intent_advanced(self, service_description: str) -> Dict[str, Any]:
         """고도화된 서비스 기획의도 분석"""
         intent_analysis = {
@@ -855,7 +954,9 @@ class EvolutionaryDesignAnalyzer:
 
 def main():
     """메인 실행 함수"""
-    analyzer = EvolutionaryDesignAnalyzer()
+    import sys
+    enterprise_tier = sys.argv[1] if len(sys.argv) > 1 else "startup"
+    analyzer = EvolutionaryDesignAnalyzer(enterprise_tier=enterprise_tier)
     
     # 고도화된 서비스 예시들
     advanced_service_examples = [
@@ -875,22 +976,24 @@ def main():
     
     for example in advanced_service_examples:
         print(f"\n=== {example['name']} ===")
-        result = analyzer.generate_evolutionary_design_system(example['description'])
-        
-        # 고도화된 분석 결과 출력
+        # 6.4.1 Use enterprise-aware generation
+        result = analyzer.generate_enterprise_design_system(
+            example['description'], brand_name="default"
+        )
+
         intent = result['intent_analysis']
         print(f"Core Purpose: {intent['core_purpose']['primary']}")
         print(f"Brand Archetype: {intent['brand_archetype']['primary']}")
         print(f"Primary Trend: {intent['optimal_trends']['primary_trend']}")
         print(f"Trend Combination: {intent['optimal_trends']['optimal_combination']['primary']} + {[s['trend'] for s in intent['optimal_trends']['optimal_combination']['secondary']]}")
         print(f"Evolution Type: {intent['trend_evolution']['evolution_type']}")
+        print(f"Enterprise Tier: {result['enterprise_tier']}")
+        print(f"Brand Variants: {len(result['brand_variants'])}")
+        if result.get('approval_status'):
+            print(f"[6.4.4] Approval status: {result['approval_status']['status']}")
+        print(f"[6.4.5] Audit entries: {result['security_audit_entries']}")
         
-        # 진화형 디자인 시스템 저장
-        filename = f"evolutionary-design-{example['name'].replace(' ', '-').lower()}.json"
-        with open(filename, 'w', encoding='utf-8') as f:
-            json.dump(result, f, ensure_ascii=False, indent=2)
-        
-        print(f"Evolutionary Design System saved: {filename}")
+        print(f"Evolutionary Design System generated (in-memory only)")
 
 if __name__ == "__main__":
     main()

@@ -1,0 +1,10 @@
+skill:
+  name: docs.api-changelog
+  version: "1.0"
+  risk_level: low
+  requires_approval: false
+  timeout: 60
+  network_access: false
+  outputs:
+    - CHANGELOG.md
+    - docs-api-changelog.json

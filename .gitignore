@@ -9,6 +9,7 @@
 .vision/recovery/
 .vision/graphs/
 .vision/status/
+.vision/approvals/
 
 # Temporary Files
 *.tmp
@@ -23,9 +24,6 @@ gate.report.json
 gate.report.md
 gate.failures.md
 dashboard.report.json
-
-# Approval Files (runtime)
-.vision/approvals/*.json
 
 # IDE & Editor
 .vscode/
@@ -60,7 +58,12 @@ __pycache__/
 env/
 venv/
 .env
+.env.local
+.env.*.local
 .venv
+
+# Keep .env.example tracked (placeholder values only)
+!.env.example
 
 # Build outputs
 dist/
@@ -71,12 +74,23 @@ build/
 .coverage
 .pytest_cache/
 .tox/
+features/**/.pytest_cache/
+features/**/__pycache__/
+features/**/.coverage
+skills/**/__pycache__/
 
 # Temporary documents
 COMMIT_MESSAGE.txt
 OPTIMIZATION_PLAN.md
 *-TEMP.md
 *-DRAFT.md
+
+# Patch/debug scripts (Zero-to-One: never commit temp scripts)
+_patch*.py
+_fix_*.py
+_debug*.txt
+_tmp*.txt
+*.staged
 
 # Phase documents (keep only final versions)
 PHASE-*.md
@@ -86,8 +100,19 @@ WEEK*-*.md
 *-COMPLETE.md
 *-FINAL.md
 
-# Extensions build
+# Extensions build artifacts (keep .vsix for distribution)
 extensions/*/dist/
 extensions/*/out/
-extensions/*/*.vsix
 extensions/*/node_modules/
+
+# Extensions temporary test/report files
+extensions/*/E2E-TEST-RESULTS.md
+extensions/*/FINAL-TEST-RESULTS.md
+extensions/*/TESTING.md
+
+# Features — runtime generated artifacts (not tracked)
+features/
+
+# Skills runtime outputs
+skills/**/outputs/
+skills/**/scripts/outputs/

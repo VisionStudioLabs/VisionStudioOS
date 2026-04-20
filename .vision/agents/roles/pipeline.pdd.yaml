@@ -1,8 +1,19 @@
 id: role.pipeline.pdd
-name: Pipeline (Planner -> Designer -> Developer)
+name: Pipeline (Orchestrator -> Planner -> Designer -> Developer -> Tester)
 version: "1.0"
+review_order:
+  - ceo       # planner: scope mode + forcing questions
+  - design    # designer: 7-pass plan review before Stage 5
+  - eng       # developer: architecture + edge cases
+review_gate:
+  eng_required: true   # pipeline warns if eng review artifacts absent
+  ceo_required: false  # informational
+  design_required: true  # design.plan-review.json must exist
+pre_pipeline_check:
+  - feature.prd.report.json   # PRD normalize must have run
+  - design.plan-review.json   # Design plan review must have run
 roles:
-  - role.pm
+  - role.orchestrator
   - role.planner
   - role.designer
   - role.developer

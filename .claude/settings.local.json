@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep -E '\\\\.\\(yaml|yml|json|md|txt\\)$')",
+      "Bash(sed 's/.*\\\\.//')",
+      "Bash(fi)",
+      "Bash(done)",
+      "Bash(find \"D:\\\\05.VisionStudioLabs\\\\VisionStudioOS\" -type f -not -path \"*/.git/*\" -not -path \"*/node_modules/*\" -not -path \"*/__pycache__/*\" -not -path \"*/.pytest_cache/*\" -exec ls -lh {})",
+      "Bash(xargs ls:*)",
+      "Bash(sort -k5 -h)",
+      "Bash(grep -E '\\\\.\\(md|yaml|yml|json|txt|env\\)$|^\\\\..*')",
+      "Bash(/tmp/analysis_summary.txt:*)",
+      "Read(//tmp/**)"
+    ]
+  }
+}

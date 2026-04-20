@@ -2,10 +2,10 @@
 
 **World-class Quality, 5-minute Feature Creation, Zero Token Cost**
 
-[![Status](https://img.shields.io/badge/Status-v5.2%20Enhanced-success)](docs/project.roadmap.md)
-[![Version](https://img.shields.io/badge/Version-v5.2%20Code%20Gen-blue)](docs/architecture.master.md)
-[![Performance](https://img.shields.io/badge/Pipeline-9%20Stages-brightgreen)](docs/architecture.master.md)
-[![Skills](https://img.shields.io/badge/Skills-22%2F22-success)](docs/architecture.master.md)
+[![Status](https://img.shields.io/badge/Status-v5.9%20World--Class-success)](docs/roadmap.md)
+[![Version](https://img.shields.io/badge/Version-v5.9%20Pipeline-blue)](docs/architecture.md)
+[![Performance](https://img.shields.io/badge/Pipeline-15%20Stages-brightgreen)](docs/architecture.md)
+[![Skills](https://img.shields.io/badge/Skills-22%2F22-success)](docs/architecture.md)
 
 ---
 
@@ -14,7 +14,7 @@
 **완벽한 AI 개발 플랫폼 - World-class Quality**
 
 - **5분** feature 생성 (vs 41분 manual)
-- **9단계** pipeline execution (Documents + Code)
+- **15단계** pipeline execution (Documents + Code + Quality + Ops + Learning)
 - **22개** 스킬 구현 (Core + Code Gen + Advanced)
 - **100%** Gate Pass Rate
 - **$0** IDE 통합 비용
@@ -36,9 +36,12 @@ Cmd+L (Mac) / Ctrl+L (Windows)
 2. PRD 작성
 3. vision normalize
 4. vision run-role pipeline.pdd
-5. 9단계 파이프라인 실행
-   - 5개 문서 생성 (PRD, Tasks, Design, Scaffold, Tests)
-   - 4개 코드 생성 (Backend, Frontend, Database, Deployment)
+5. 15단계 파이프라인 실행
+   - Documents: PRD, Tasks, Design, Scaffold, Tests
+   - Code: Backend, Frontend, Database, Deployment
+   - Quality: Test Coverage ≥95%, Security 100/100, Performance
+   - Ops: DB 최적화, OpenAPI, Monitoring, CI/CD
+   - Learning: 패턴 저장 및 개선
 
 완료: 5분
 ```
@@ -73,6 +76,7 @@ vision auto .
 | Gate Pass Rate | **100%** | 85-90% | **완벽** |
 | 토큰 비용 | **$0** | $10-50/월 | **무료** |
 | IDE 지원 | **모든 VSCode 포크** | 제한적 | **완전** |
+| **품질 루프** | **5회 자동 수정** | 수동 | **완전 자동** |
 
 ---
 
@@ -111,15 +115,15 @@ VisionStudioOS/
 ## 📚 핵심 문서
 
 ### 필수 읽기
-- [`docs/architecture.master.md`](docs/architecture.master.md) - 마스터 아키텍처
-- [`docs/project.roadmap.md`](docs/project.roadmap.md) - 프로젝트 로드맵
+- [`docs/architecture.md`](docs/architecture.md) - 시스템 아키텍처
+- [`docs/roadmap.md`](docs/roadmap.md) - 프로젝트 로드맵
 - [`docs/ide-integration.md`](docs/ide-integration.md) - IDE 사용법
 
 ### 계약 (불변)
 - [`docs/contracts/`](docs/contracts/) - 6개 불변 계약
 
 ### 사용법
-- [`.ai-rules.md`](.ai-rules.md) - AI Rules (모든 IDE)
+- [`.ai-rules.md`](.ai-rules.md) - AI 규칙 (모든 IDE)
 - [`docs/error-codes.md`](docs/error-codes.md) - 에러 코드
 
 ---
@@ -137,11 +141,11 @@ VisionStudioOS/
 - **Auto Normalize**: 자동 정규화
 - **Health Scoring**: 실시간 품질 평가
 
-### 3. Enhanced Pipeline (v5.2)
-- **9단계 실행**: Documents (5) + Code (4)
+### 3. World-Class Pipeline (v5.9)
+- **15단계 실행**: Documents (5) + Code (1) + Quality (3) + Ops (5) + Learning (1)
 - **실제 코드 생성**: Backend/Frontend/Database/Deployment
 - **책임 분리**: dev.scaffold (설계) + code.* (구현)
-- **10초 실행**: World-class 성능
+- **36~95초 실행**: 15-stage complete
 
 ### 4. 품질 보장
 - **Gate System**: 자동 품질 강제
@@ -154,7 +158,7 @@ VisionStudioOS/
 
 - **Language**: Python, Bash, PowerShell
 - **Skills**: 22개 (Core 9 + Design 5 + Code Gen 4 + Advanced 4)
-- **Pipeline**: 9단계 (Documents 5 + Code 4)
+- **Pipeline**: 15단계 (Documents + Code + Quality + Ops + Learning)
 - **Roles**: 9개 (100% 완성)
 - **IDE**: VSCode 기반 모든 IDE
 - **Cost**: $0 (FREE)
@@ -163,11 +167,16 @@ VisionStudioOS/
 
 ## 📈 버전 히스토리
 
-### v5.2 (Current) ✅ CODE GENERATION COMPLETE
+### v5.9 (Current) ✅ WORLD-CLASS PIPELINE COMPLETE
+- **15-Stage Pipeline**: Documents + Code + Quality + Ops + Learning
+- **6 Domains Validated**: ECOM, VIDEO, SCM, SNS, GAME, CITY
+- **Gate Criteria**: PRD/Security/DB/Monitoring 100/100, Coverage ≥95%
+- **Design System**: 5차원 품질 검증, 89-100/100
+
+### v5.2 ✅ CODE GENERATION COMPLETE
 - **Enhanced Pipeline**: 9단계 (Documents + Code)
 - **Code Generation**: Backend/Frontend/Database/Deployment 자동 생성
 - **Skills Complete**: 22/22 스킬 구현 완료
-- **Production Ready**: 실제 코드 생성 가능
 
 ### v1.0 ✅ PRODUCTION READY
 - **Architecture Excellence**: 5/5 불변 계약 고정
@@ -177,7 +186,7 @@ VisionStudioOS/
 
 ### 성과 요약
 - **22/22 스킬** 구현 완료 (Core + Code Gen + Advanced)
-- **9단계 파이프라인** 실제 코드 생성
+- **15단계 파이프라인** 실제 코드 생성
 - **9/9 역할** 시스템 완성
 - **100% Gate** 통과율 달성
 - **World-class** 품질 기준 달성
@@ -191,8 +200,8 @@ VisionStudioOS/
 # IDE Chat 또는 CLI
 "결제 시스템 만들어줘"
 → 5분 완료
-→ 5개 문서 + 4개 코드 디렉토리 생성
-→ Backend/Frontend/Database/Deployment 코드 포함
+→ 15단계 파이프라인 실행
+→ Documents + Code + Quality + Ops + Learning 완료
 ```
 
 ### 2. 품질 검증
@@ -255,6 +264,6 @@ bash .vision/scripts/vision-gate.sh
 
 ---
 
-**Vision OS v5.2 → 실제 코드 자동 생성의 새로운 시대** 🚀
+**Vision OS v5.9 → World-Class 15-Stage Pipeline** 🚀
 
 **World-class Quality • Zero Cost • Real Code Generation**

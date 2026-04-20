@@ -1,0 +1,15 @@
+name: test.performance
+version: "1.0"
+description: "Performance benchmark (Locust/TestClient)"
+risk_level: low
+requires_approval: false
+execution:
+  backend: local.sandbox
+  timeout: 180
+  network: allow
+permissions:
+  filesystem:
+    read: ["code/backend/main.py"]
+    write: []
+quality:
+  response_ms_threshold: 100

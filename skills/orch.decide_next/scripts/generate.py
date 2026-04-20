@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 import json
 import os
+import sys
+from pathlib import Path
 from datetime import datetime
 
 def analyze_project_state(current_state):
@@ -19,45 +21,63 @@ def get_skill_dependencies():
     """스킬 의존성 매트릭스"""
     return {
         "prd.normalize": [],
-        "gen.tasks": ["prd.normalize"],
-        "design.tokens": ["gen.tasks"],
+        "prd.generate": [],
+        "tasks.generate": ["prd.normalize"],
+        "design.tokens": ["tasks.generate"],
+        "design.generator": ["design.tokens"],
         "design.map": ["design.tokens"],
+        "design.i18n": ["design.tokens"],
+        "design.validator": ["design.tokens"],
         "dev.scaffold": ["design.map"],
+        "dev.scaffold.advanced": ["dev.scaffold"],
         "dev.checklist": ["dev.scaffold"],
-        "test.plan": ["dev.checklist"]
+        "code.backend": ["dev.scaffold"],
+        "code.frontend": ["dev.scaffold"],
+        "code.database": ["dev.scaffold"],
+        "code.deployment": ["dev.scaffold"],
+        "test.plan": ["dev.checklist"],
+        "test.unit": ["test.plan"],
+        "test.integration": ["test.unit"],
+        "security.scan": ["code.backend"],
+        "ops.build": ["code.deployment"],
+        "ops.health": ["ops.build"],
+        "fixups.generate": ["prd.normalize"],
     }
 
 def calculate_priority_scores(available_skills, current_state, quality_report):
     """우선순위 점수 계산"""
     scores = {}
     dependencies = get_skill_dependencies()
-    
+
+    state_skill_boost = {
+        "prd_complete":    lambda s: s == "tasks.generate",
+        "tasks_complete":  lambda s: s.startswith("design"),
+        "design_complete": lambda s: s.startswith("dev") or s.startswith("code"),
+        "dev_complete":    lambda s: s.startswith("test") or s == "security.scan",
+        "test_complete":   lambda s: s.startswith("ops") or s == "code.deployment",
+    }
+
     for skill in available_skills:
         score = 50  # 기본 점수
-        
+
         # 상태 기반 점수 조정
-        if current_state == "prd_complete" and skill == "gen.tasks":
+        boost_fn = state_skill_boost.get(current_state)
+        if boost_fn and boost_fn(skill):
             score += 30
-        elif current_state == "tasks_complete" and skill.startswith("design"):
-            score += 25
-        elif current_state == "design_complete" and skill.startswith("dev"):
-            score += 25
-        elif current_state == "dev_complete" and skill.startswith("test"):
-            score += 25
-        
+
         # 품질 점수 기반 조정
         if quality_report and quality_report.get("decision") == "PROCEED":
             score += 10
         elif quality_report and quality_report.get("decision") == "REVISE":
             score -= 20
-        
-        # 의존성 확인
+
+        # 의존성 확인 (의존성이 많을수록 점수 감소)
         deps = dependencies.get(skill, [])
         if deps:
-            score -= len(deps) * 5  # 의존성이 많을수록 점수 감소
-        
+            score -= len(deps) * 5
+
         scores[skill] = max(0, min(100, score))
-    
+
     return scores
 
 def select_next_skill(priority_scores, constraints):
@@ -74,13 +94,28 @@ def select_next_skill(priority_scores, constraints):
     for skill, score in sorted_skills:
         # 예상 실행 시간 (스킬별 추정)
         estimated_time = {
-            "prd.normalize": 60,
-            "gen.tasks": 120,
-            "design.tokens": 90,
-            "design.map": 100,
-            "dev.scaffold": 180,
-            "dev.checklist": 80,
-            "test.plan": 150
+            "prd.normalize": 30,
+            "prd.generate": 45,
+            "tasks.generate": 60,
+            "design.tokens": 60,
+            "design.generator": 90,
+            "design.map": 60,
+            "design.i18n": 30,
+            "design.validator": 30,
+            "dev.scaffold": 120,
+            "dev.scaffold.advanced": 150,
+            "dev.checklist": 45,
+            "code.backend": 180,
+            "code.frontend": 120,
+            "code.database": 90,
+            "code.deployment": 60,
+            "test.plan": 90,
+            "test.unit": 120,
+            "test.integration": 150,
+            "security.scan": 60,
+            "ops.build": 120,
+            "ops.health": 30,
+            "fixups.generate": 45,
         }.get(skill, 120)
         
         if estimated_time <= time_limit:
@@ -123,7 +158,7 @@ def generate_workflow_plan(selected_skill, available_skills, priority_scores):
 def main():
     # 입력 파라미터
     current_state = os.getenv('CURRENT_STATE', 'prd_complete')
-    available_skills = os.getenv('AVAILABLE_SKILLS', 'gen.tasks,design.tokens,dev.scaffold').split(',')
+    available_skills = os.getenv('AVAILABLE_SKILLS', 'tasks.generate,design.tokens,dev.scaffold').split(',')
     quality_score = int(os.getenv('QUALITY_SCORE', '85'))
     time_limit = int(os.getenv('TIME_LIMIT', '300'))
     
@@ -176,18 +211,14 @@ def main():
         "generated_at": datetime.now().isoformat()
     }
     
-    # 출력 디렉토리 확인
-    os.makedirs('outputs', exist_ok=True)
-    
-    # 파일 저장
-    with open('outputs/next_action.json', 'w', encoding='utf-8') as f:
-        json.dump(next_action, f, indent=2, ensure_ascii=False)
-    
-    with open('outputs/workflow_plan.md', 'w', encoding='utf-8') as f:
-        f.write(workflow_plan)
-    
-    with open('outputs/priority_matrix.json', 'w', encoding='utf-8') as f:
-        json.dump(priority_matrix, f, indent=2, ensure_ascii=False)
+    feature_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.cwd()
+
+    # 출력 파일 저장
+    (feature_dir / 'next_action.json').write_text(
+        json.dumps(next_action, indent=2, ensure_ascii=False), encoding='utf-8')
+    (feature_dir / 'workflow_plan.md').write_text(workflow_plan, encoding='utf-8')
+    (feature_dir / 'priority_matrix.json').write_text(
+        json.dumps(priority_matrix, indent=2, ensure_ascii=False), encoding='utf-8')
     
     print(f"Next skill decided: {selected_skill['skill'] if selected_skill else 'None'}")
     print(f"Confidence: {selected_skill['confidence']:.2f}" if selected_skill else "No suitable skill")

@@ -1,0 +1,17 @@
+name: code.deployment
+version: "1.0"
+description: "Generate Docker/K8s deployment files"
+risk_level: low
+requires_approval: false
+execution:
+  backend: local.sandbox
+  timeout: 60
+  network: deny
+permissions:
+  filesystem:
+    read: ["feature.spec.md", "context.analysis.json"]
+    write: ["code/deployment/"]
+outputs:
+  - docker-compose.yml
+  - Dockerfile
+  - .github/workflows/ci-cd.yml

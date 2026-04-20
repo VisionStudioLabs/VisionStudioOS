@@ -1,28 +1,23 @@
 # VisionStudioOS — Project Context
 
 ## Purpose
-VisionStudioOS (Studio OS) is a portable, AI-first development operating system that standardizes:
+Vision OS is an AI-first Development Operating System that automates the entire software feature lifecycle — from requirements to production-ready code — in under 5 minutes. Operates at zero token cost using the IDE's built-in AI.
 
-PRD → Architecture → Tasks → Implementation → Tests → Release
+## Current State (v5.9) ✅ COMPLETE
+- 15-Stage Pipeline: Documents + Code + Quality + Ops + Learning
+- 22 Skills, 9 Roles, 6 Immutable Contracts
+- Gate Pass Rate: 100%
+- 6 Domains Validated: ECOM, VIDEO, SCM, SNS, GAME, CITY
 
-across any stack, any IDE, and any AI model provider.
+## Next Phase
+**Phase 6.1** — First real service development (2026-07-01~)
+Strategy: Build Real, Evolve Together
 
-## MVP (Day 1–7)
-**Feature Pack Generator**
-
-Given a single PRD (`feature.spec.md`), the OS generates:
-- `feature.tasks.md` (parallel-ready task decomposition)
-- ADRs (architecture decisions)
-- Minimal scaffold (directories + entry files)
-- Required checklist/runbook updates
-
-## Non-Goals (Day 1–7)
-- Not a full autonomous agent runtime
-- Not a monolithic framework
-- Not a CI/CD product
+## Core Flow
+PRD → Normalize → 15-Stage Pipeline → Gate → Production
 
 ## Principles
-- LLM-First (explicit, flat, regenerable)
-- Skill-First (roles persist, skills evolve)
-- Portability-First (cloud / model / IDE neutral)
-- Quality Engine (gates + checklists + update loops)
+- Evidence over promises (every action produces artifacts)
+- Gate is final judge (no bypass)
+- Contracts are immutable
+- Build Real, Evolve Together

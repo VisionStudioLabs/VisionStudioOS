@@ -30,17 +30,17 @@ class DeploymentCodeGenerator:
     
     def _generate_docker_compose(self, deployment_dir, feature_name, db_name):
         """Generate docker-compose.yml from template"""
-        template = (self.templates_dir / "docker-compose.yml.j2").read_text()
+        template = (self.templates_dir / "docker-compose.yml.j2").read_text(encoding='utf-8', errors='replace')
         docker_compose = template.replace("{{ feature_name }}", feature_name).replace("{{ db_name }}", db_name)
-        (deployment_dir / "docker-compose.yml").write_text(docker_compose)
+        (deployment_dir / "docker-compose.yml").write_text(docker_compose, encoding='utf-8')
         
         # Generate CI/CD pipeline
-        ci_template = (self.templates_dir / "github-actions.yml.j2").read_text()
+        ci_template = (self.templates_dir / "github-actions.yml.j2").read_text(encoding='utf-8', errors='replace')
         ci_config = ci_template.replace("{{ feature_name }}", feature_name)
         
         github_dir = self.feature_dir / ".github" / "workflows"
         github_dir.mkdir(parents=True, exist_ok=True)
-        (github_dir / "ci-cd.yml").write_text(ci_config)
+        (github_dir / "ci-cd.yml").write_text(ci_config, encoding='utf-8')
 
 def main():
     feature_dir = sys.argv[1] if len(sys.argv) > 1 else "."

@@ -1,0 +1,13 @@
+name: test.frontend
+version: "1.0"
+description: "Frontend test execution (Jest/Cypress)"
+risk_level: low
+requires_approval: false
+execution:
+  backend: local.sandbox
+  timeout: 120
+  network: deny
+permissions:
+  filesystem:
+    read: ["code/frontend/"]
+    write: []

@@ -1,0 +1,16 @@
+name: code.frontend
+version: "1.0"
+description: "Generate frontend code (React/Vue/Angular)"
+risk_level: low
+requires_approval: false
+execution:
+  backend: local.sandbox
+  timeout: 60
+  network: deny
+permissions:
+  filesystem:
+    read: ["feature.spec.md", "context.analysis.json", "design.tokens.md"]
+    write: ["code/frontend/"]
+outputs:
+  - code/frontend/App.jsx
+  - code/frontend/package.json

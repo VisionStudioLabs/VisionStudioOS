@@ -1,170 +1,74 @@
 # Vision OS Integration Rules for Cursor
 
-You are working with Vision OS, an AI-first development operating system.
+You are working with Vision OS v5.9, an AI-first development operating system.
 
 ## Core Commands
 
 - `vision normalize <feature-dir>` - Normalize PRD and check health
-- `vision run-role pipeline.pdd <feature-dir>` - Generate all artifacts (tasks, design, dev, test)
+- `python .vision/scripts/pipeline.py <feature-dir>` - Run 15-stage pipeline
 - `bash .vision/scripts/vision-gate.sh` - Run quality gates
 - `vision rollback <run_id>` - Rollback to previous state
-- `vision fix <feature-dir>` - Auto-fix common PRD errors
 
 ## Workflow: Create New Feature
 
-When user asks to create a feature, follow these steps:
-
 ### Step 1: Create Feature Directory
 ```bash
-FEATURE_ID="FEAT-$(date +%Y%m%d-%H%M%S)"
-FEATURE_SLUG="<slug-from-title>"
-mkdir -p features/${FEATURE_ID}-${FEATURE_SLUG}
-cd features/${FEATURE_ID}-${FEATURE_SLUG}
+mkdir -p features/FEAT-<ID>-<slug>
+cd features/FEAT-<ID>-<slug>
 ```
 
 ### Step 2: Copy PRD Template
 ```bash
-cp ../../.vision/templates/feature/feature.spec.v2.md feature.spec.md
+cp .vision/templates/feature.spec.md feature.spec.md
 ```
 
 ### Step 3: Fill PRD Sections
-Help user fill these REQUIRED sections:
+
+**Required (GREEN 달성 필수):**
 - **Title**: Feature name
 - **Purpose**: Why this feature exists (2-3 sentences)
-- **Requirements**: What it must do (bullet list, 3-10 items)
-- **Success Criteria**: How to measure success (measurable, 3-5 items)
-- **Constraints**: Limitations (timeline, resources, technical)
-- **Tech Stack**: Technologies to use
-- **Dependencies**: What it depends on
-- **Risks**: Potential issues
+- **Requirements**: What it must do (3-10 items, P0/P1/P2 priority)
+- **Success Criteria**: Measurable outcomes (3-5 items)
+
+**Optional but Recommended (높은 점수):**
+- **Problem Statement**, **Goals**, **Target Users**, **User Stories**
+- **Tech Stack**, **Data Model**, **API Contract**, **System Architecture**
+- **Security**, **Performance Targets**, **Observability**, **Risks**, **Business Value**
 
 ### Step 4: Normalize and Validate
 ```bash
-../../.vision/bin/vision normalize .
+vision normalize .
 ```
+- **GREEN (80-100)** → Proceed to Step 5
+- **YELLOW (60-79)** → Review warnings, fix recommended
+- **RED (0-59)** → MUST fix before proceeding
 
-Check `feature.prd.report.json`:
-- **health: "green"** (score 80-100) → Proceed to Step 5
-- **health: "yellow"** (score 60-79) → Review warnings, optionally fix
-- **health: "red"** (score 0-59) → MUST fix before proceeding
-
-If RED, check `feature.fixups.md` and apply fixes, or run:
+### Step 5: Run 15-Stage Pipeline
 ```bash
-../../.vision/bin/vision fix .
+python .vision/scripts/pipeline.py .
 ```
 
-### Step 5: Generate Artifacts
+Pipeline stages: PRD → Modules → Features → Tasks → Design → Code → Tests → Security → Performance → DB → API → Monitoring → LocalTest → CI/CD → Learn
+
+### Step 6: Run Gate
 ```bash
-../../.vision/bin/vision run-role pipeline.pdd .
+bash .vision/scripts/vision-gate.sh
 ```
 
-This generates 9 artifacts:
-- feature.tasks.md (task breakdown)
-- feature.dependencies.json (task dependencies)
-- design.tokens.md (design system)
-- design.system.json (structured tokens)
-- design.map.md (component mapping)
-- dev.scaffold.md (code structure)
-- dev.structure.json (project structure)
-- test.plan.md (test cases)
-- test.cases.json (structured tests)
-
-### Step 6: Review Results
-Show user:
-1. PRD health score
-2. Number of artifacts generated
-3. Pipeline execution time
-4. Next steps (code implementation, testing)
-
-## Workflow: Check PRD Health
-
-When user asks about PRD health:
-
-1. Read `feature.prd.report.json`
-2. Explain health status:
-   - GREEN: Ready for pipeline
-   - YELLOW: Has warnings, review recommended
-   - RED: Must fix before proceeding
-3. If issues exist, read `feature.fixups.md` and explain each fixup
-4. Offer to apply auto-fix: `vision fix <feature-dir>`
-
-## Workflow: Run Quality Gate
-
-When user asks to run gate:
-
-1. Execute: `bash .vision/scripts/vision-gate.sh`
-2. Read `gate.report.md` and summarize:
-   - Total checks: X
-   - Passed: Y
-   - Failed: Z
-3. If failures exist, read `gate.failures.md` and explain each failure with solution
-4. Suggest fixes based on error codes (see docs/error-codes.md)
+Gate criteria: PRD=100, Security=100, DB=100, Monitoring=100, Coverage≥95%, Performance≥90
 
 ## Error Codes Reference
 
-Common errors and fixes:
-- **E001**: Missing Purpose section → Add Purpose section with 2-3 sentences
-- **E002**: Missing Requirements section → Add Requirements with 3-10 bullet points
-- **E003**: Missing Success Criteria → Add measurable success criteria
-- **E010**: Secrets detected → Remove sensitive information (API keys, passwords)
+- **E001**: Missing Purpose → Add Purpose section
+- **E002**: Missing Requirements → Add Requirements list
+- **E003**: Missing Success Criteria → Add measurable criteria
+- **E010**: Secrets detected → Remove sensitive information
 - **E020**: Format error → Fix markdown formatting
 - **E021**: Duplicate sections → Remove duplicate headings
-
-## Best Practices
-
-1. **Always check PRD health** before running pipeline
-2. **Use vision rollback** if something goes wrong
-3. **Keep PRD sections complete** - all required sections must be filled
-4. **Run gate before committing** - ensure quality standards
-5. **Review artifacts** - don't blindly accept generated content
-
-## File Context Priority
-
-When working with Vision OS, prioritize these files:
-1. `feature.spec.md` - For PRD tasks
-2. `feature.prd.report.json` - For health checks
-3. `feature.fixups.md` - For improvement suggestions
-4. `.vision/templates/feature/feature.spec.v2.md` - For reference
-5. `docs/error-codes.md` - For error explanations
-
-## Quick Commands
-
-Suggest these shortcuts to users:
-
-- **Create feature**: "Create a new feature for [description]"
-- **Check health**: "Check PRD health for FEAT-XXXX"
-- **Run pipeline**: "Run pipeline for FEAT-XXXX"
-- **Fix errors**: "Fix PRD errors in FEAT-XXXX"
-- **Run gate**: "Run quality gate"
-- **Rollback**: "Rollback to previous state"
-
-## Example Interaction
-
-User: "Create a payment system feature with Stripe integration"
-
-You should:
-1. Create feature directory with auto-generated ID
-2. Ask clarifying questions:
-   - What payment methods? (card, bank transfer, etc.)
-   - What features? (one-time, subscription, refunds)
-   - Any constraints? (PCI compliance, currencies)
-3. Generate PRD with user's answers
-4. Run normalize and check health
-5. If GREEN, run pipeline
-6. Show results and next steps
-
-## Important Notes
-
-- **Never skip normalize** - always validate PRD before pipeline
-- **Never ignore RED health** - must fix before proceeding
-- **Always show health score** - user needs to know quality
-- **Suggest rollback on errors** - safety first
-- **Use relative paths** - commands assume you're in feature directory
 
 ## Vision OS Philosophy
 
 - **Evidence over promises** - every action produces artifacts
-- **Quality gates enforce standards** - no bypassing
-- **Approval required for high-risk** - safety by design
-- **Reproducible workflows** - same input = same output
-- **Documentation is code** - PRD drives everything
+- **Gate is final judge** - no bypassing
+- **PRD is truth** - PRD drives everything
+- **Contracts are immutable** - execution.contract.md is law

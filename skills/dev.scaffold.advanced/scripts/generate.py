@@ -52,7 +52,7 @@ def generate_backend(feature_path: Path, project_name: str):
         }
     }
     
-    with open(backend_dir / "package.json", "w") as f:
+    with open(backend_dir / "package.json", "w", encoding='utf-8') as f:
         json.dump(package_json, f, indent=2)
     
     # 서버 파일
@@ -87,7 +87,7 @@ app.listen(PORT, () => {
 });
 '''
     
-    with open(src_dir / "server.ts", "w") as f:
+    with open(src_dir / "server.ts", "w", encoding='utf-8') as f:
         f.write(server_code)
 
 def generate_frontend(feature_path: Path, project_name: str):
@@ -110,7 +110,7 @@ def generate_frontend(feature_path: Path, project_name: str):
         }
     }
     
-    with open(frontend_dir / "package.json", "w") as f:
+    with open(frontend_dir / "package.json", "w", encoding='utf-8') as f:
         json.dump(package_json, f, indent=2)
 
 def generate_database(feature_path: Path):
@@ -135,7 +135,7 @@ CREATE TABLE users (
 );
 '''
     
-    with open(db_dir / "schema.sql", "w") as f:
+    with open(db_dir / "schema.sql", "w", encoding='utf-8') as f:
         f.write(schema)
 
 def generate_deployment(feature_path: Path):
@@ -153,7 +153,7 @@ EXPOSE 3000
 CMD ["npm", "start"]
 '''
     
-    with open(deploy_dir / "Dockerfile", "w") as f:
+    with open(deploy_dir / "Dockerfile", "w", encoding='utf-8') as f:
         f.write(dockerfile)
 
 if __name__ == "__main__":

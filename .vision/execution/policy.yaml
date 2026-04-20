@@ -38,7 +38,7 @@ risk_rules:
       diff: true
     network: deny
 
-# Role-level default risk (Vision OS Final Roles 기준)
+# Role-level default risk
 roles:
   Orchestrator:
     risk: medium
@@ -60,8 +60,6 @@ roles:
     risk: low
 
 # Skill-level overrides
-# - key는 "skill file stem" 기준
-#   예: .vision/agents/skills/prd.normalize.yaml -> prd.normalize
 skills:
   orch.collect_status:
     risk: low
@@ -83,15 +81,15 @@ skills:
   fixups.generate:
     risk: high
 
-  design.map.stub:
+  design.map:
     risk: low
-  design.tokens.stub:
+  design.tokens:
     risk: low
-  dev.checklist.stub:
+  dev.checklist:
     risk: low
-  dev.scaffold.stub:
+  dev.scaffold:
     risk: medium
-  test.plan.stub:
+  test.plan:
     risk: medium
 
 hard_rules:

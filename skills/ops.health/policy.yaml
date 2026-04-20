@@ -1,0 +1,15 @@
+name: ops.health
+version: "1.0"
+description: "Health check execution for running services"
+risk_level: low
+requires_approval: false
+execution:
+  backend: local.sandbox
+  timeout: 30
+  network: allow
+permissions:
+  filesystem:
+    read: ["code/backend/main.py", "openapi.json"]
+    write: []
+outputs:
+  - health check results

@@ -1,0 +1,27 @@
+name: Lighthouse Performance Audit
+description: Web performance and quality audit
+tool: lighthouse
+version: 11.0.0
+category: design
+enabled: true
+
+args:
+  - '{target}'
+  - '--output=json'
+  - '--quiet'
+  - '--chrome-flags="--headless"'
+
+timeout: 120
+
+parser:
+  type: json
+  score_path: categories.performance.score
+
+scoring:
+  weight: 1.5
+  min_score: 0
+  max_score: 1.0
+  scale: 100
+
+requirements:
+  - lighthouse (npm install -g lighthouse)

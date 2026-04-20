@@ -1,0 +1,21 @@
+skill: prd.generate
+version: "1.0"
+risk_level: low
+
+execution:
+  backend: local.sandbox
+  timeout: 30s
+  memory: 256MB
+  network: denied
+
+input:
+  - feature_dir: string (required)
+  - title: string (required)
+  - desc: string (optional)
+
+output:
+  - feature.spec.md
+
+gate:
+  blocks_on_existing: true
+  requires_normalize_after: true

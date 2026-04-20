@@ -1,0 +1,158 @@
+{
+  "meta": {
+    "generated_at": "2026-02-21 13:23:39",
+    "oss_total_patterns": 185,
+    "dribbble_tags": 29,
+    "dribbble_source": "curated_fallback",
+    "gate_pass": true
+  },
+  "benchmark_weights": {
+    "gaming": {
+      "shadcn_ui": 0.217,
+      "radix_ui": 0.217,
+      "material_ui": 0.196,
+      "ant_design": 0.152,
+      "tailwind_ui": 0.217
+    },
+    "social_media": {
+      "shadcn_ui": 0.171,
+      "radix_ui": 0.244,
+      "material_ui": 0.219,
+      "ant_design": 0.171,
+      "tailwind_ui": 0.195
+    },
+    "ecommerce": {
+      "shadcn_ui": 0.186,
+      "radix_ui": 0.232,
+      "material_ui": 0.209,
+      "ant_design": 0.163,
+      "tailwind_ui": 0.209
+    },
+    "payment": {
+      "shadcn_ui": 0.178,
+      "radix_ui": 0.222,
+      "material_ui": 0.2,
+      "ant_design": 0.178,
+      "tailwind_ui": 0.222
+    },
+    "supply_chain": {
+      "shadcn_ui": 0.208,
+      "radix_ui": 0.208,
+      "material_ui": 0.167,
+      "ant_design": 0.208,
+      "tailwind_ui": 0.208
+    },
+    "iot": {
+      "shadcn_ui": 0.217,
+      "radix_ui": 0.217,
+      "material_ui": 0.152,
+      "ant_design": 0.196,
+      "tailwind_ui": 0.217
+    },
+    "video_streaming": {
+      "shadcn_ui": 0.217,
+      "radix_ui": 0.217,
+      "material_ui": 0.196,
+      "ant_design": 0.152,
+      "tailwind_ui": 0.217
+    }
+  },
+  "top_trends": [
+    {
+      "tag": "dashboard",
+      "count": 3200,
+      "trend": "stable",
+      "domain": "general"
+    },
+    {
+      "tag": "mobile_app",
+      "count": 2900,
+      "trend": "stable",
+      "domain": "general"
+    },
+    {
+      "tag": "glassmorphism",
+      "count": 2840,
+      "trend": "rising",
+      "year": 2026
+    },
+    {
+      "tag": "landing_page",
+      "count": 2700,
+      "trend": "stable",
+      "domain": "general"
+    },
+    {
+      "tag": "micro_interaction",
+      "count": 2650,
+      "trend": "rising",
+      "year": 2026
+    },
+    {
+      "tag": "dark_ui",
+      "count": 2410,
+      "trend": "stable",
+      "year": 2026
+    },
+    {
+      "tag": "neumorphism",
+      "count": 1980,
+      "trend": "declining",
+      "year": 2025
+    },
+    {
+      "tag": "brutalism",
+      "count": 1870,
+      "trend": "rising",
+      "year": 2026
+    },
+    {
+      "tag": "game_ui",
+      "count": 1800,
+      "trend": "rising",
+      "domain": "gaming"
+    },
+    {
+      "tag": "bento_grid",
+      "count": 1760,
+      "trend": "rising",
+      "year": 2026
+    }
+  ],
+  "oss_dimension_scores": {
+    "shadcn_ui": {
+      "foundation": 44,
+      "latest_trends": 3,
+      "intent_benchmark": 4
+    },
+    "radix_ui": {
+      "foundation": 31,
+      "latest_trends": 0,
+      "intent_benchmark": 6
+    },
+    "material_ui": {
+      "foundation": 12,
+      "latest_trends": 0,
+      "intent_benchmark": 0
+    },
+    "ant_design": {
+      "foundation": 37,
+      "latest_trends": 0,
+      "intent_benchmark": 0
+    },
+    "tailwindcss": {
+      "foundation": 41,
+      "latest_trends": 7,
+      "intent_benchmark": 0
+    }
+  },
+  "domain_boost": {
+    "gaming": 0.418,
+    "social_media": 0.651,
+    "ecommerce": 0.481,
+    "payment": 0.536,
+    "supply_chain": 0.526,
+    "iot": 0.503,
+    "video_streaming": 0.581
+  }
+}

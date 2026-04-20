@@ -152,10 +152,23 @@ class ContextOptimizer:
         
         report = self.generate_report(keywords, selected, scored_files)
         
-        # Save report
+        # Save report — merge with existing context.analysis.json (pipeline may have written it)
         report_path = self.feature_dir / "context.analysis.json"
-        report_path.write_text(json.dumps(report, indent=2))
-        print(f"💾 Report saved: {report_path}")
+        existing = {}
+        if report_path.exists():
+            try:
+                import json as _json
+                existing = _json.loads(report_path.read_text(encoding='utf-8', errors='replace'))
+            except Exception:
+                pass
+        # Only add relevance keys; never overwrite pipeline keys (domain, features, modules, etc.)
+        relevance_keys = {'keywords', 'total_files_scanned', 'selected_files',
+                          'total_context_size', 'estimated_tokens', 'reduction_estimate'}
+        for k in relevance_keys:
+            if k in report:
+                existing[k] = report[k]
+        report_path.write_text(json.dumps(existing, indent=2), encoding='utf-8')
+        print(f"💾 Report merged into: {report_path}")
         
         # Print summary
         print(f"\n📈 Context Optimization Summary:")

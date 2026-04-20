@@ -135,8 +135,8 @@ class VisionOrchestrator:
     
     async def execute_unified_flow(self, target_mode: str = None) -> Dict:
         """통합 플로우 실행"""
-        print("🚀 Vision OS Unified Orchestrator v2.0")
-        print("━" * 50)
+        print("[Vision OS] Unified Orchestrator v2.0")
+        print("-" * 50)
         
         start_time = time.time()
         
@@ -147,7 +147,7 @@ class VisionOrchestrator:
             
             # 2. 자동화 준비도 평가
             readiness = self._assess_automation_readiness()
-            print(f"🔍 Automation Readiness: {readiness['overall_readiness']:.1%}")
+            print(f"[INFO] Automation Readiness: {readiness['overall_readiness']:.1%}")
             
             # 3. 플로우 실행
             if self.flow_state.automation_level >= 0.9:
@@ -187,19 +187,19 @@ class VisionOrchestrator:
     def _transition_to_mode(self, target_mode: str):
         """실행 모드 전환"""
         if target_mode not in self.config["execution_modes"]:
-            print(f"⚠️ Unknown mode: {target_mode}")
+            print(f"[WARN] Unknown mode: {target_mode}")
             return
-        
+
         current_mode = self.flow_state.execution_mode
-        
+
         if current_mode != target_mode:
-            print(f"🔄 Mode Transition: {current_mode} → {target_mode}")
-            
+            print(f"[INFO] Mode Transition: {current_mode} -> {target_mode}")
+
             self.flow_state.execution_mode = target_mode
             self.flow_state.automation_level = self.config["execution_modes"][target_mode]["automation_level"]
             self.flow_state.last_transition = f"{current_mode}_to_{target_mode}"
-            
-            print(f"✅ Transition successful (Automation: {self.flow_state.automation_level:.1%})")
+
+            print(f"[OK] Transition successful (Automation: {self.flow_state.automation_level:.1%})")
     
     def _assess_automation_readiness(self) -> Dict:
         """자동화 준비도 평가"""
@@ -222,15 +222,14 @@ class VisionOrchestrator:
     
     async def _execute_hybrid_flow(self) -> Dict:
         """하이브리드 플로우 실행"""
-        print("🤖 Executing Hybrid Flow...")
-        
+        print("[HYBRID] Executing Hybrid Flow...")
+
         approvals_needed = self.config["execution_modes"][self.flow_state.execution_mode]["approvals"]
-        
-        # 시뮬레이션
+
         for i in range(approvals_needed):
             approval_id = f"approval_{i+1}"
             self.flow_state.pending_approvals.append(approval_id)
-            print(f"  📋 Approval needed: {approval_id}")
+            print(f"  [APPROVAL] Needed: {approval_id}")
         
         return {
             "flow_type": "hybrid",
@@ -240,20 +239,19 @@ class VisionOrchestrator:
     
     async def _execute_intelligent_flow(self) -> Dict:
         """지능형 자동화 플로우 실행"""
-        print("🧠 Executing Intelligent Flow...")
-        
-        # 지능형 의사결정
+        print("[INTELLIGENT] Executing Intelligent Flow...")
+
         decisions = await self._make_intelligent_decisions()
-        
+
         if decisions["auto_approve"]:
-            print("  ✅ Auto-approved based on intelligent analysis")
+            print("  [OK] Auto-approved based on intelligent analysis")
             return {
                 "flow_type": "intelligent_auto",
                 "auto_approved": True,
                 "confidence": decisions["confidence"]
             }
         else:
-            print("  🤔 Requires human review")
+            print("  [REVIEW] Requires human review")
             self.flow_state.pending_approvals.append("intelligent_review")
             return {
                 "flow_type": "intelligent_hybrid",
@@ -263,20 +261,19 @@ class VisionOrchestrator:
     
     async def _execute_autonomous_flow(self) -> Dict:
         """완전 자율 플로우 실행"""
-        print("🚀 Executing Autonomous Flow...")
-        
-        # 자율 실행 준비도 확인
+        print("[AUTO] Executing Autonomous Flow...")
+
         readiness = self._assess_automation_readiness()
-        
+
         if readiness["ready_for_next_level"]:
-            print("  🎯 Full autonomous execution")
+            print("  [OK] Full autonomous execution")
             return {
                 "flow_type": "full_autonomous",
                 "human_interventions": 0,
                 "success_rate": 0.99
             }
         else:
-            print("  ⚠️ Falling back to intelligent mode")
+            print("  [WARN] Falling back to intelligent mode")
             return await self._execute_intelligent_flow()
     
     async def _make_intelligent_decisions(self) -> Dict:
@@ -306,9 +303,8 @@ class VisionOrchestrator:
         """PRD 품질 분석"""
         prd_file = self.feature_dir / "feature.spec.md"
         if prd_file.exists():
-            content = prd_file.read_text()
-            # 간단한 품질 메트릭
-            quality_score = min(len(content) / 1000, 1.0)  # 길이 기반
+            content = prd_file.read_text(encoding='utf-8', errors='replace')
+            quality_score = min(len(content) / 1000, 1.0)
             return quality_score
         return 0.5
     
@@ -363,27 +359,27 @@ class VisionOrchestrator:
 async def main():
     """통합 오케스트레이터 실행"""
     import sys
-    
+
     if len(sys.argv) < 2:
         print("Usage: python unified-orchestrator.py <feature_dir> [mode]")
         print("Modes: hybrid_safe, hybrid_balanced, hybrid_turbo, intelligent_auto, multi_agent, full_autonomous")
         return
-    
+
     feature_dir = sys.argv[1]
     target_mode = sys.argv[2] if len(sys.argv) > 2 else None
-    
+
     orchestrator = VisionOrchestrator(feature_dir)
-    
+
     if target_mode == "status":
         status = orchestrator.get_status()
-        print("\n🎯 Orchestrator Status:")
+        print("\n[STATUS] Orchestrator Status:")
         for key, value in status.items():
             print(f"  {key}: {value}")
     else:
         result = await orchestrator.execute_unified_flow(target_mode)
-        
+
         print(f"\n{'='*60}")
-        print(f"🎯 Unified Orchestration Result")
+        print(f"[RESULT] Unified Orchestration Result")
         print(f"{'='*60}")
         print(f"Status: {result['status']}")
         print(f"Mode: {result.get('execution_mode', 'unknown')}")
@@ -391,14 +387,14 @@ async def main():
         print(f"Time: {result.get('execution_time', 0):.2f}s")
         print(f"Interventions: {result.get('human_interventions', 0)}")
         print(f"Readiness: {result.get('readiness_score', 0):.1%}")
-        
+
         if result.get('evolution_recommendation'):
             print(f"Next Evolution: {result['evolution_recommendation']}")
-        
+
         if result['status'] == 'success':
-            print("✅ Unified orchestration completed!")
+            print("[OK] Unified orchestration completed!")
         else:
-            print(f"❌ Orchestration failed: {result.get('error')}")
+            print(f"[FAIL] Orchestration failed: {result.get('error')}")
 
 if __name__ == "__main__":
     asyncio.run(main())

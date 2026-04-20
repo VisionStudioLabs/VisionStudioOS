@@ -1,0 +1,9 @@
+skill:
+  name: orch.review-readiness
+  version: "1.0"
+  risk_level: low
+  requires_approval: false
+  timeout: 30
+  network_access: false
+  outputs:
+    - review-readiness.json

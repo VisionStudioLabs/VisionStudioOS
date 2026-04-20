@@ -1,0 +1,17 @@
+name: ops.build
+version: "1.0"
+description: "Docker build execution"
+risk_level: medium
+requires_approval: false
+execution:
+  backend: local.sandbox
+  timeout: 300
+  network: allow
+permissions:
+  filesystem:
+    read: ["code/deployment/"]
+    write: []
+  system:
+    - docker
+outputs:
+  - build logs

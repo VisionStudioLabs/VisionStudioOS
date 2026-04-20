@@ -1,0 +1,9 @@
+skill:
+  name: refactor.dead-code
+  version: "1.0"
+  risk_level: low
+  requires_approval: false
+  timeout: 60
+  network_access: false
+  outputs:
+    - refactor-dead-code.json

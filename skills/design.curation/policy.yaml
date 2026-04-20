@@ -1,0 +1,28 @@
+name: design.curation
+version: "1.0"
+category: design_intelligence
+
+inputs:
+  - type: optional_env
+    name: DRIBBBLE_ACCESS_TOKEN
+    description: "Dribbble OAuth token. Fallback curated data used if absent."
+
+outputs:
+  - path: .vision/data/oss-patterns.json
+    gate: total_patterns >= 150
+  - path: .vision/data/dribbble-trends.json
+    gate: tags_count >= 20
+  - path: .vision/data/curation-index.json
+    gate: gate_pass == true
+
+execution:
+  order:
+    - oss-pattern-extractor.py
+    - dribbble-trend-fetcher.py
+    - curation-integrator.py
+  on_failure: use_fallback  # 파이프라인 중단 없음
+
+integration:
+  consumes_by:
+    - .vision/scripts/design-loop.py  # stage2, stage3
+  refresh_schedule: weekly

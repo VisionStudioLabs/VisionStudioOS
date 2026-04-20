@@ -1,0 +1,27 @@
+name: Bandit Security Scanner
+description: Security vulnerability scanner for Python
+tool: bandit
+version: 1.7.6
+category: security
+enabled: true
+
+args:
+  - '-r'
+  - '{target}'
+  - '-f'
+  - 'json'
+
+timeout: 60
+
+parser:
+  type: json
+  score_path: metrics.SEVERITY.HIGH
+  invert: true
+
+scoring:
+  weight: 2.0
+  min_score: 0
+  max_score: 10
+
+requirements:
+  - bandit>=1.7.6

@@ -1,0 +1,9 @@
+skill:
+  name: ops.guard
+  version: "1.0"
+  risk_level: low
+  requires_approval: false
+  timeout: 10
+  network_access: false
+  outputs:
+    - guard-report.json

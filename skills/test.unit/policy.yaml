@@ -1,0 +1,17 @@
+name: test.unit
+version: "1.0"
+description: "Unit test execution with pytest"
+risk_level: low
+requires_approval: false
+execution:
+  backend: local.sandbox
+  timeout: 120
+  network: deny
+permissions:
+  filesystem:
+    read: ["code/backend/", "tests/"]
+    write: []
+outputs:
+  - pytest results
+quality:
+  coverage_threshold: 95

@@ -1,0 +1,25 @@
+name: Pylint Code Quality Checker
+description: Static code analysis for Python
+tool: pylint
+version: 3.0.0
+category: code-quality
+enabled: true
+
+args:
+  - '{target}'
+  - '--output-format=json'
+  - '--disable=C0111,C0103'
+
+timeout: 60
+
+parser:
+  type: json
+  score_path: score
+  
+scoring:
+  weight: 1.0
+  min_score: 0
+  max_score: 10
+
+requirements:
+  - pylint>=3.0.0

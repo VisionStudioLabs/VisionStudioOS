@@ -1,0 +1,19 @@
+name: design.i18n
+version: "1.0"
+description: "Generate i18n tokens (7 locales, RTL, WCAG AAA)"
+risk_level: low
+requires_approval: false
+execution:
+  backend: local.sandbox
+  timeout: 60
+  network: deny
+permissions:
+  filesystem:
+    read: ["feature.spec.md", "design.tokens.md"]
+    write: ["design-i18n-report.json"]
+outputs:
+  - design-i18n-report.json
+quality:
+  locales: 7
+  rtl_support: true
+  wcag_level: AAA

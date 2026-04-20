@@ -1,0 +1,13 @@
+name: test.integration
+version: "1.0"
+description: "Integration test execution (TestClient E2E flow)"
+risk_level: medium
+requires_approval: false
+execution:
+  backend: local.sandbox
+  timeout: 120
+  network: deny
+permissions:
+  filesystem:
+    read: ["code/backend/", "tests/"]
+    write: []

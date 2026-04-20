@@ -10,7 +10,7 @@ def main():
     checks = {
         "PRD": feature_dir / "feature.spec.md",
         "Code": feature_dir / "code",
-        "Tests": feature_dir / "test.plan.md",
+        "Tasks": feature_dir / "feature.tasks.md",
     }
     
     passed = 0

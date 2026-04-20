@@ -5,7 +5,11 @@ Vision OS 동적 트렌드 학습 시스템
 """
 
 import json
-import requests
+import sys
+try:
+    import requests
+except ImportError:
+    requests = None
 from datetime import datetime
 from typing import Dict, List, Any
 import re
@@ -18,13 +22,63 @@ class TrendAnalyzer:
             "https://awwwards.com/websites/",
             "https://mobbin.design/browse/ios/apps",
         ]
-        
+
         self.trend_keywords_2026 = [
             "human in the loop", "multimodal interface", "anti-design",
             "tactile design", "high saturation", "micro interactions",
             "liquid glass", "brutalism", "dopamine colors", "XR ready",
             "voice UI", "gesture control", "explainable AI", "trust visualization"
         ]
+
+        # 파이프라인 도메인과 일치하는 오픈소스 UI 패턴
+        self.domain_ui_patterns = {
+            'social_media': {
+                'reference': 'mastodon, misskey, pixelfed',
+                'patterns': ['infinite_scroll_feed', 'card_post', 'avatar_grid', 'story_ring', 'notification_badge'],
+                'colors': {'primary': '#1d9bf0', 'bg': '#000000', 'surface': '#16181c'},
+                'industry': 'social',
+            },
+            'supply_chain': {
+                'reference': 'odoo, openboxes, metasfresh',
+                'patterns': ['data_table', 'status_badge', 'timeline_tracker', 'kpi_card', 'filter_sidebar'],
+                'colors': {'primary': '#0066cc', 'bg': '#f8fafc', 'surface': '#ffffff'},
+                'industry': 'saas',
+            },
+            'video_streaming': {
+                'reference': 'peertube, owncast, jellyfin',
+                'patterns': ['video_player', 'thumbnail_grid', 'live_badge', 'progress_bar', 'quality_selector'],
+                'colors': {'primary': '#e50914', 'bg': '#141414', 'surface': '#1f1f1f'},
+                'industry': 'media',
+            },
+            'ecommerce': {
+                'reference': 'saleor, medusa, woocommerce',
+                'patterns': ['product_grid', 'cart_drawer', 'checkout_stepper', 'price_badge', 'review_stars'],
+                'colors': {'primary': '#f59e0b', 'bg': '#ffffff', 'surface': '#f9fafb'},
+                'industry': 'ecommerce',
+            },
+            'payment': {
+                'reference': 'stripe, square, adyen',
+                'patterns': ['card_form', 'trust_badge', 'transaction_list', 'amount_display', 'status_indicator'],
+                'colors': {'primary': '#635bff', 'bg': '#f6f9fc', 'surface': '#ffffff'},
+                'industry': 'financial',
+            },
+            'iot': {
+                'reference': 'home-assistant, thingsboard, grafana',
+                'patterns': ['device_card', 'metric_gauge', 'realtime_chart', 'alert_banner', 'status_dot'],
+                'colors': {'primary': '#06b6d4', 'bg': '#0f172a', 'surface': '#1e293b'},
+                'industry': 'dashboard',
+            },
+            'general': {
+                'reference': 'tailwindui, shadcn, radix',
+                'patterns': ['hero_section', 'feature_grid', 'cta_button', 'nav_bar', 'footer'],
+                'colors': {'primary': '#6366f1', 'bg': '#ffffff', 'surface': '#f9fafb'},
+                'industry': 'platform',
+            },
+        }
+
+    def get_domain_design(self, domain: str) -> dict:
+        """pipeline detect_feature_type() 도메인에 맞는 디자인 패턴 반환"""
+        return self.domain_ui_patterns.get(domain, self.domain_ui_patterns['general'])
     
     def analyze_current_trends(self) -> Dict[str, Any]:
         """현재 트렌드 분석"""
@@ -269,31 +323,35 @@ class TrendAnalyzer:
 def main():
     """메인 실행 함수"""
     analyzer = TrendAnalyzer()
-    
+
+    # pipeline에서 도메인 인자 전달 시 도메인별 패턴 출력
+    if len(sys.argv) >= 2:
+        domain = sys.argv[1]
+        pattern = analyzer.get_domain_design(domain)
+        print(f"[TREND] Domain: {domain} -> reference: {pattern['reference']}")
+        print(f"[TREND] Patterns: {pattern['patterns']}")
+        print(f"[TREND] Colors: {pattern['colors']}")
+        return
+
     # 현재 트렌드 분석
     current_trends = analyzer.analyze_current_trends()
     print("[TREND] 2026 UI/UX Trend Analysis Complete")
-    
+
     # 서비스별 최적화 예시
     service_contexts = [
         {"industry": "fintech", "target": "gen-z", "mood": "trustworthy"},
         {"industry": "gaming", "target": "gen-z", "mood": "energetic"},
         {"industry": "healthcare", "target": "millennial", "mood": "calm"}
     ]
-    
+
     for context in service_contexts:
         design_system = analyzer.generate_service_optimized_design(context)
         css_tokens = analyzer.export_design_tokens(design_system, "css")
-        
+
         print(f"\n[DESIGN] {context['industry']} Service Optimization Complete")
         print(f"Target: {context['target']}, Mood: {context['mood']}")
-        
-        # CSS 토큰 저장
-        filename = f"design-tokens-{context['industry']}-{context['target']}.css"
-        with open(filename, 'w', encoding='utf-8') as f:
-            f.write(css_tokens)
-        
-        print(f"[SAVE] Design Tokens: {filename}")
+
+        print(f"[DESIGN] CSS tokens generated ({len(css_tokens)} chars)")
 
 if __name__ == "__main__":
     main()

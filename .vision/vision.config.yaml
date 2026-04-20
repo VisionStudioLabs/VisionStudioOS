@@ -1,6 +1,6 @@
-﻿vision:
+vision:
   name: VisionStudioOS
-  version: 0.1.0
+  version: 5.9.0
   mode: local-snapshot
 
 gates:

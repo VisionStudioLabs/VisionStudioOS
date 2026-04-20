@@ -1,0 +1,10 @@
+skill:
+  name: ops.rollback-plan
+  version: "1.0"
+  risk_level: low
+  requires_approval: false
+  timeout: 60
+  network_access: false
+  outputs:
+    - ops-rollback-plan.json
+    - RUNBOOK.md

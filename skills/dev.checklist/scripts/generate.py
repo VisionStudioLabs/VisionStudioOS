@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 import json
 import os
+import sys
+from pathlib import Path
 from datetime import datetime
 
 def generate_checklist(project_type, tech_stack, complexity, security_level):
@@ -162,34 +164,26 @@ def generate_markdown(checklist_data):
     return md_content
 
 def main():
-    # 입력 파라미터 (실제로는 CLI 또는 환경변수에서 받음)
+    feature_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.cwd()
+
     project_type = os.getenv('PROJECT_TYPE', 'web')
     tech_stack = os.getenv('TECH_STACK', 'React,Node.js').split(',')
     complexity = os.getenv('COMPLEXITY', 'medium')
-    security_level = os.getenv('SECURITY_LEVEL', 'medium')
-    
-    # 체크리스트 생성
+    security_level = os.getenv('SECURITY_LEVEL', 'high')
+
     checklist_data = generate_checklist(project_type, tech_stack, complexity, security_level)
-    
-    # 품질 게이트 생성
     quality_gates = generate_quality_gates(checklist_data)
-    
-    # 마크다운 생성
     markdown_content = generate_markdown(checklist_data)
-    
-    # 출력 디렉토리 확인
-    os.makedirs('outputs', exist_ok=True)
-    
-    # 파일 저장
-    with open('outputs/checklist.json', 'w', encoding='utf-8') as f:
+
+    with open(feature_dir / 'checklist.json', 'w', encoding='utf-8') as f:
         json.dump(checklist_data, f, indent=2, ensure_ascii=False)
-    
-    with open('outputs/quality_gates.json', 'w', encoding='utf-8') as f:
+
+    with open(feature_dir / 'quality_gates.json', 'w', encoding='utf-8') as f:
         json.dump(quality_gates, f, indent=2, ensure_ascii=False)
-    
-    with open('outputs/checklist.md', 'w', encoding='utf-8') as f:
+
+    with open(feature_dir / 'checklist.md', 'w', encoding='utf-8') as f:
         f.write(markdown_content)
-    
+
     print(f"Development checklist generated: {checklist_data['total_items']} items")
     print(f"Categories: {len(checklist_data['categories'])}")
     print(f"Quality gates: {len(quality_gates['gates'])}")

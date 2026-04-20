@@ -1,0 +1,26 @@
+name: MyPy Type Checker
+description: Static type checking for Python
+tool: mypy
+version: 1.8.0
+category: code-quality
+enabled: true
+
+args:
+  - '{target}'
+  - '--ignore-missing-imports'
+  - '--no-error-summary'
+
+timeout: 60
+
+parser:
+  type: count
+  keyword: 'error:'
+  max_count: 20
+
+scoring:
+  weight: 1.0
+  min_score: 0
+  max_score: 10
+
+requirements:
+  - mypy>=1.8.0

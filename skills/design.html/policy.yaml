@@ -1,0 +1,11 @@
+skill:
+  name: design.html
+  version: "1.0"
+  risk_level: low
+  requires_approval: false
+  timeout: 60
+  network_access: false
+  outputs:
+    - code/frontend/src/DesignSystem.jsx
+    - code/frontend/src/DesignSystem.css
+    - design-html-report.json

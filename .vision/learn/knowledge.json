@@ -1,0 +1,893 @@
+{
+  "executions": [
+    {
+      "timestamp": "2026-02-21T10:21:30.083019",
+      "feature": "FEAT-VIDEO-001-streaming-platform",
+      "feature_type": "video_streaming",
+      "scores": {
+        "prd": 100.0,
+        "test": 100,
+        "security": 100,
+        "performance": 100,
+        "deployment": true,
+        "design": 100,
+        "coverage": 95,
+        "response_ms": 2.89
+      },
+      "failed_tests": [],
+      "security_score": 100,
+      "performance_score": 100,
+      "success": true
+    },
+    {
+      "timestamp": "2026-02-21T10:36:32.951081",
+      "feature": "FEAT-SCM-001-supply-chain",
+      "feature_type": "supply_chain",
+      "scores": {
+        "prd": 100.0,
+        "test": 100,
+        "security": 100,
+        "performance": 100,
+        "deployment": true,
+        "design": 100,
+        "coverage": 99,
+        "response_ms": 3.09
+      },
+      "failed_tests": [],
+      "security_score": 100,
+      "performance_score": 100,
+      "success": true
+    },
+    {
+      "timestamp": "2026-02-21T10:39:42.288173",
+      "feature": "FEAT-SCM-001-supply-chain",
+      "feature_type": "supply_chain",
+      "scores": {
+        "prd": 100.0,
+        "test": 100,
+        "security": 100,
+        "performance": 100,
+        "deployment": true,
+        "design": 100,
+        "coverage": 99,
+        "response_ms": 3.4
+      },
+      "failed_tests": [],
+      "security_score": 100,
+      "performance_score": 100,
+      "success": true
+    },
+    {
+      "timestamp": "2026-02-21T10:40:55.466533",
+      "feature": "FEAT-SCM-001-supply-chain",
+      "feature_type": "supply_chain",
+      "scores": {
+        "prd": 100.0,
+        "test": 100,
+        "security": 100,
+        "performance": 100,
+        "deployment": true,
+        "design": 100,
+        "coverage": 99,
+        "response_ms": 2.89
+      },
+      "failed_tests": [],
+      "security_score": 100,
+      "performance_score": 100,
+      "success": true
+    },
+    {
+      "timestamp": "2026-02-21T10:42:53.886946",
+      "feature": "FEAT-SCM-001-supply-chain",
+      "feature_type": "supply_chain",
+      "scores": {
+        "prd": 100.0,
+        "test": 100,
+        "security": 100,
+        "performance": 100,
+        "deployment": true,
+        "design": 100,
+        "coverage": 99,
+        "response_ms": 3.4
+      },
+      "failed_tests": [],
+      "security_score": 100,
+      "performance_score": 100,
+      "success": true
+    },
+    {
+      "timestamp": "2026-02-21T10:57:23.083351",
+      "feature": "FEAT-SCM-001-supply-chain",
+      "feature_type": "supply_chain",
+      "scores": {
+        "prd": 100.0,
+        "test": 100,
+        "security": 100,
+        "performance": 100,
+        "deployment": true,
+        "design": 100,
+        "coverage": 99,
+        "response_ms": 4.28
+      },
+      "failed_tests": [],
+      "security_score": 100,
+      "performance_score": 100,
+      "success": true
+    },
+    {
+      "timestamp": "2026-02-21T11:10:33.125055",
+      "feature": "FEAT-SNS-001-social-media",
+      "feature_type": "social_media",
+      "scores": {
+        "prd": 100.0,
+        "test": 100,
+        "security": 100,
+        "performance": 100,
+        "deployment": true,
+        "design": 100,
+        "coverage": 99,
+        "response_ms": 3.68
+      },
+      "failed_tests": [],
+      "security_score": 100,
+      "performance_score": 100,
+      "success": true
+    },
+    {
+      "timestamp": "2026-02-21T12:34:25.982754",
+      "feature": "FEAT-GAME-001-gaming-metaverse",
+      "feature_type": "gaming",
+      "scores": {
+        "prd": 100.0,
+        "test": 100,
+        "security": 100,
+        "performance": 100,
+        "deployment": true,
+        "design": 90,
+        "coverage": 49,
+        "response_ms": 5.49
+      },
+      "failed_tests": [],
+      "security_score": 100,
+      "performance_score": 100,
+      "success": false
+    },
+    {
+      "timestamp": "2026-02-21T12:36:09.417978",
+      "feature": "FEAT-GAME-001-gaming-metaverse",
+      "feature_type": "gaming",
+      "scores": {
+        "prd": 100.0,
+        "test": 100,
+        "security": 100,
+        "performance": 100,
+        "deployment": true,
+        "design": 90,
+        "coverage": 49,
+        "response_ms": 2.97
+      },
+      "failed_tests": [],
+      "security_score": 100,
+      "performance_score": 100,
+      "success": false
+    },
+    {
+      "timestamp": "2026-02-21T12:38:14.951615",
+      "feature": "FEAT-GAME-001-gaming-metaverse",
+      "feature_type": "gaming",
+      "scores": {
+        "prd": 100.0,
+        "test": 100,
+        "security": 100,
+        "performance": 100,
+        "deployment": true,
+        "design": 90,
+        "coverage": 49,
+        "response_ms": 5.57
+      },
+      "failed_tests": [],
+      "security_score": 100,
+      "performance_score": 100,
+      "success": false
+    },
+    {
+      "timestamp": "2026-02-21T12:43:55.558098",
+      "feature": "FEAT-GAME-001-gaming-metaverse",
+      "feature_type": "gaming",
+      "scores": {
+        "prd": 100.0,
+        "test": 100,
+        "security": 100,
+        "performance": 100,
+        "deployment": true,
+        "design": 90,
+        "coverage": 94,
+        "response_ms": 3.94
+      },
+      "failed_tests": [],
+      "security_score": 100,
+      "performance_score": 100,
+      "success": false
+    },
+    {
+      "timestamp": "2026-02-21T12:48:25.209706",
+      "feature": "FEAT-GAME-001-gaming-metaverse",
+      "feature_type": "gaming",
+      "scores": {
+        "prd": 100.0,
+        "test": 100,
+        "security": 100,
+        "performance": 100,
+        "deployment": true,
+        "design": 90,
+        "coverage": 94,
+        "response_ms": 2.93
+      },
+      "failed_tests": [],
+      "security_score": 100,
+      "performance_score": 100,
+      "success": false
+    },
+    {
+      "timestamp": "2026-02-21T12:51:25.050336",
+      "feature": "FEAT-GAME-001-gaming-metaverse",
+      "feature_type": "gaming",
+      "scores": {
+        "prd": 100.0,
+        "test": 100,
+        "security": 100,
+        "performance": 100,
+        "deployment": true,
+        "design": 100,
+        "coverage": 95,
+        "response_ms": 3.6
+      },
+      "failed_tests": [],
+      "security_score": 100,
+      "performance_score": 100,
+      "success": true
+    },
+    {
+      "timestamp": "2026-02-21T13:53:41.819206",
+      "feature": "FEAT-GAME-001-gaming-metaverse",
+      "feature_type": "gaming",
+      "scores": {
+        "prd": 100.0,
+        "test": 85,
+        "security": 100,
+        "performance": 100,
+        "deployment": true,
+        "design": 89,
+        "coverage": 95,
+        "response_ms": 2.98
+      },
+      "failed_tests": [
+        "tests/test_coverage_boost.py::test_cov_post_sessions",
+        "tests/test_coverage_boost.py::test_cov_post_sessions_session_id_join",
+        "tests/test_coverage_boost.py::test_cov_post_matchmaking_queue",
+        "tests/test_coverage_boost.py::test_cov_post_economy_currency_buy",
+        "tests/test_coverage_boost.py::test_cov_get_economy_balance",
+        "tests/test_coverage_boost.py::test_cov_post_nft_mint",
+        "tests/test_coverage_boost.py::test_cov_post_nft_marketplace_list",
+        "tests/test_coverage_boost.py::test_cov_put_avatars_player_id",
+        "tests/test_coverage_boost.py::test_cov_post_worlds_world_id_enter",
+        "tests/test_coverage_boost.py::test_cov_post_guilds",
+        "tests/test_coverage_boost.py::test_cov_post_guilds_guild_id_join"
+      ],
+      "security_score": 100,
+      "performance_score": 100,
+      "success": false
+    },
+    {
+      "timestamp": "2026-02-21T13:55:49.770204",
+      "feature": "FEAT-GAME-001-gaming-metaverse",
+      "feature_type": "gaming",
+      "scores": {
+        "prd": 100.0,
+        "test": 100,
+        "security": 100,
+        "performance": 100,
+        "deployment": true,
+        "design": 89,
+        "coverage": 95,
+        "response_ms": 3.05
+      },
+      "failed_tests": [],
+      "security_score": 100,
+      "performance_score": 100,
+      "success": true
+    },
+    {
+      "timestamp": "2026-02-23T09:43:06.887425",
+      "feature": "FEAT-CITY-001-smart-city",
+      "feature_type": "payment",
+      "scores": {
+        "prd": 100.0,
+        "test": 94,
+        "security": 100,
+        "performance": 100,
+        "deployment": true,
+        "design": 89,
+        "coverage": 95,
+        "response_ms": 5.87
+      },
+      "failed_tests": [
+        "tests/test_fintech_unit.py::test_trading_endpoints_exist"
+      ],
+      "security_score": 100,
+      "performance_score": 100,
+      "success": false
+    },
+    {
+      "timestamp": "2026-02-23T11:57:23.762404",
+      "feature": "FEAT-CITY-001-smart-city",
+      "feature_type": "smart_city",
+      "scores": {
+        "prd": 100.0,
+        "test": 0,
+        "security": 100,
+        "performance": 100,
+        "deployment": true,
+        "design": 89,
+        "coverage": 77,
+        "response_ms": 2.01
+      },
+      "failed_tests": [],
+      "security_score": 100,
+      "performance_score": 100,
+      "success": false
+    },
+    {
+      "timestamp": "2026-02-24T10:26:11.593108",
+      "feature": "FEAT-ECOM-001-ecommerce-platform",
+      "feature_type": "ecommerce",
+      "scores": {
+        "prd": 100.0,
+        "test": 100,
+        "security": 100,
+        "performance": 100,
+        "deployment": true,
+        "design": 89,
+        "coverage": 100,
+        "response_ms": 4.99
+      },
+      "failed_tests": [],
+      "security_score": 100,
+      "performance_score": 100,
+      "success": true
+    },
+    {
+      "timestamp": "2026-03-26T09:58:40.288565",
+      "feature": "FEAT-0001-flow-plus",
+      "feature_type": "execution_os",
+      "scores": {
+        "prd": 100.0,
+        "test": 100,
+        "security": 100,
+        "performance": 100,
+        "deployment": true,
+        "design": 70,
+        "coverage": 92,
+        "response_ms": 3.97
+      },
+      "failed_tests": [],
+      "security_score": 100,
+      "performance_score": 100,
+      "success": false
+    },
+    {
+      "timestamp": "2026-03-26T10:14:19.980072",
+      "feature": "FEAT-0001-flow-plus",
+      "feature_type": "execution_os",
+      "scores": {
+        "prd": 100.0,
+        "test": 100,
+        "security": 100,
+        "performance": 100,
+        "deployment": true,
+        "design": 70,
+        "coverage": 92,
+        "response_ms": 4.63
+      },
+      "failed_tests": [],
+      "security_score": 100,
+      "performance_score": 100,
+      "success": false
+    },
+    {
+      "timestamp": "2026-03-26T11:03:33.917643",
+      "feature": "FEAT-0001-flow-plus",
+      "feature_type": "execution_os",
+      "scores": {
+        "prd": 100.0,
+        "test": 100,
+        "security": 100,
+        "performance": 100,
+        "deployment": true,
+        "design": 70,
+        "coverage": 92,
+        "response_ms": 1.88
+      },
+      "failed_tests": [],
+      "security_score": 100,
+      "performance_score": 100,
+      "success": false
+    },
+    {
+      "timestamp": "2026-03-26T11:10:20.912138",
+      "feature": "FEAT-0001-flow-plus",
+      "feature_type": "execution_os",
+      "scores": {
+        "prd": 100.0,
+        "test": 100,
+        "security": 100,
+        "performance": 100,
+        "deployment": true,
+        "design": 70,
+        "coverage": 92,
+        "response_ms": 1.7
+      },
+      "failed_tests": [],
+      "security_score": 100,
+      "performance_score": 100,
+      "success": false
+    },
+    {
+      "timestamp": "2026-03-26T11:13:26.088381",
+      "feature": "FEAT-0001-flow-plus",
+      "feature_type": "execution_os",
+      "scores": {
+        "prd": 100.0,
+        "test": 100,
+        "security": 100,
+        "performance": 100,
+        "deployment": true,
+        "design": 70,
+        "coverage": 92,
+        "response_ms": 1.92
+      },
+      "failed_tests": [],
+      "security_score": 100,
+      "performance_score": 100,
+      "success": false
+    },
+    {
+      "timestamp": "2026-03-26T11:15:17.384798",
+      "feature": "FEAT-0001-flow-plus",
+      "feature_type": "execution_os",
+      "scores": {
+        "prd": 100.0,
+        "test": 100,
+        "security": 100,
+        "performance": 100,
+        "deployment": true,
+        "design": 70,
+        "coverage": 92,
+        "response_ms": 2.23
+      },
+      "failed_tests": [],
+      "security_score": 100,
+      "performance_score": 100,
+      "success": false
+    },
+    {
+      "timestamp": "2026-03-26T11:18:38.088436",
+      "feature": "FEAT-0001-flow-plus",
+      "feature_type": "execution_os",
+      "scores": {
+        "prd": 100.0,
+        "test": 100,
+        "security": 100,
+        "performance": 100,
+        "deployment": true,
+        "design": 70,
+        "coverage": 44,
+        "response_ms": 2.58
+      },
+      "failed_tests": [],
+      "security_score": 100,
+      "performance_score": 100,
+      "success": false
+    },
+    {
+      "timestamp": "2026-03-26T11:24:13.212525",
+      "feature": "FEAT-0001-flow-plus",
+      "feature_type": "execution_os",
+      "scores": {
+        "prd": 100.0,
+        "test": 90,
+        "security": 100,
+        "performance": 100,
+        "deployment": true,
+        "design": 70,
+        "coverage": 44,
+        "response_ms": 2.46
+      },
+      "failed_tests": [
+        "tests/test_coverage_boost.py::test_cov_get_goals_goal_id_notfound",
+        "tests/test_coverage_boost.py::test_cov_get_missions_mission_id_notfound",
+        "tests/test_coverage_boost.py::test_cov_get_actions_action_id_evidence_notfound"
+      ],
+      "security_score": 100,
+      "performance_score": 100,
+      "success": false
+    },
+    {
+      "timestamp": "2026-03-26T11:49:48.442003",
+      "feature": "FEAT-0001-flow-plus",
+      "feature_type": "execution_os",
+      "scores": {
+        "prd": 100.0,
+        "test": 100,
+        "security": 100,
+        "performance": 100,
+        "deployment": true,
+        "design": 70,
+        "coverage": 44,
+        "response_ms": 5.66
+      },
+      "failed_tests": [],
+      "security_score": 100,
+      "performance_score": 100,
+      "success": false
+    },
+    {
+      "timestamp": "2026-03-26T12:01:19.671869",
+      "feature": "FEAT-0001-flow-plus",
+      "feature_type": "execution_os",
+      "scores": {
+        "prd": 100.0,
+        "test": 100,
+        "security": 100,
+        "performance": 100,
+        "deployment": true,
+        "design": 70,
+        "coverage": 96,
+        "response_ms": 5.0
+      },
+      "failed_tests": [],
+      "security_score": 100,
+      "performance_score": 100,
+      "success": true
+    }
+  ],
+  "patterns": {
+    "video_streaming": {
+      "modules": [
+        "upload",
+        "streaming",
+        "video",
+        "recommendation",
+        "cdn",
+        "authentication",
+        "user_management",
+        "admin",
+        "api",
+        "database",
+        "cache",
+        "queue",
+        "storage",
+        "logging"
+      ],
+      "known_issues": [],
+      "required_deps": [
+        "fastapi",
+        "uvicorn",
+        "python-multipart",
+        "pydantic",
+        "httpx",
+        "redis",
+        "sqlalchemy",
+        "psycopg2-binary",
+        "pytest",
+        "pytest-cov",
+        "prometheus-fastapi-instrumentator",
+        "starlette"
+      ],
+      "code_standards": [
+        "use datetime.now(timezone.utc) instead of datetime.utcnow()"
+      ]
+    },
+    "supply_chain": {
+      "modules": [
+        "recommendation",
+        "payment",
+        "authentication",
+        "user_management",
+        "analytics",
+        "notification",
+        "search",
+        "messaging",
+        "email",
+        "api",
+        "database",
+        "cache",
+        "queue",
+        "logging"
+      ],
+      "known_issues": [],
+      "required_deps": [
+        "fastapi",
+        "uvicorn",
+        "python-multipart",
+        "pydantic",
+        "httpx",
+        "redis",
+        "sqlalchemy",
+        "psycopg2-binary",
+        "pytest",
+        "pytest-cov",
+        "prometheus-fastapi-instrumentator",
+        "starlette",
+        "slowapi"
+      ],
+      "code_standards": []
+    },
+    "social_media": {
+      "modules": [
+        "recommendation",
+        "cdn",
+        "authentication",
+        "user_management",
+        "admin",
+        "analytics",
+        "notification",
+        "search",
+        "messaging",
+        "email",
+        "api",
+        "database",
+        "cache",
+        "queue",
+        "storage",
+        "logging"
+      ],
+      "known_issues": [],
+      "required_deps": [
+        "fastapi",
+        "uvicorn",
+        "python-multipart",
+        "pydantic",
+        "httpx",
+        "pytest",
+        "pytest-cov",
+        "prometheus-fastapi-instrumentator",
+        "starlette",
+        "slowapi"
+      ],
+      "code_standards": []
+    },
+    "gaming": {
+      "modules": [
+        "game_session",
+        "matchmaking",
+        "leaderboard",
+        "nft",
+        "virtual_economy",
+        "avatar",
+        "world",
+        "guild",
+        "achievement",
+        "multiplayer",
+        "realtime_sync",
+        "authentication",
+        "analytics"
+      ],
+      "known_issues": [
+        "tests/test_coverage_boost.py::test_cov_post_sessions",
+        "tests/test_coverage_boost.py::test_cov_post_sessions_session_id_join",
+        "tests/test_coverage_boost.py::test_cov_post_matchmaking_queue",
+        "tests/test_coverage_boost.py::test_cov_post_economy_currency_buy",
+        "tests/test_coverage_boost.py::test_cov_get_economy_balance",
+        "tests/test_coverage_boost.py::test_cov_post_nft_mint",
+        "tests/test_coverage_boost.py::test_cov_post_nft_marketplace_list",
+        "tests/test_coverage_boost.py::test_cov_put_avatars_player_id",
+        "tests/test_coverage_boost.py::test_cov_post_worlds_world_id_enter",
+        "tests/test_coverage_boost.py::test_cov_post_guilds",
+        "tests/test_coverage_boost.py::test_cov_post_guilds_guild_id_join"
+      ],
+      "required_deps": [
+        "fastapi",
+        "uvicorn",
+        "pydantic",
+        "httpx",
+        "pytest",
+        "pytest-cov",
+        "prometheus-fastapi-instrumentator",
+        "starlette"
+      ],
+      "code_standards": []
+    },
+    "payment": {
+      "modules": [
+        "payment",
+        "authentication",
+        "analytics"
+      ],
+      "known_issues": [
+        "tests/test_fintech_unit.py::test_trading_endpoints_exist"
+      ],
+      "required_deps": [
+        "fastapi",
+        "uvicorn",
+        "pydantic",
+        "httpx",
+        "pytest",
+        "pytest-cov",
+        "prometheus-fastapi-instrumentator",
+        "starlette"
+      ],
+      "code_standards": []
+    },
+    "smart_city": {
+      "modules": [
+        "traffic_management",
+        "energy_grid",
+        "public_safety",
+        "emergency_response",
+        "incident_management",
+        "citizen_services",
+        "environmental_monitoring",
+        "iot_device_management",
+        "city_analytics",
+        "authentication",
+        "open_data"
+      ],
+      "known_issues": [],
+      "required_deps": [
+        "fastapi",
+        "uvicorn",
+        "sqlalchemy",
+        "psycopg2-binary",
+        "pydantic",
+        "python-jose",
+        "pytest",
+        "httpx"
+      ],
+      "code_standards": []
+    },
+    "ecommerce": {
+      "modules": [
+        "product_catalog",
+        "cart",
+        "order",
+        "checkout",
+        "payment",
+        "search",
+        "authentication"
+      ],
+      "known_issues": [],
+      "required_deps": [
+        "fastapi",
+        "uvicorn",
+        "pydantic",
+        "httpx",
+        "pytest",
+        "pytest-cov",
+        "prometheus-fastapi-instrumentator",
+        "starlette",
+        "slowapi"
+      ],
+      "code_standards": []
+    },
+    "execution_os": {
+      "modules": [
+        "goal_engine",
+        "mission_engine",
+        "action_engine",
+        "execution_kernel",
+        "vault",
+        "connector_runtime",
+        "evidence_ledger",
+        "behavior_ledger",
+        "simulation_engine",
+        "decision_core",
+        "guardian_agent",
+        "authentication"
+      ],
+      "known_issues": [
+        "tests/test_coverage_boost.py::test_cov_get_goals_goal_id_notfound",
+        "tests/test_coverage_boost.py::test_cov_get_missions_mission_id_notfound",
+        "tests/test_coverage_boost.py::test_cov_get_actions_action_id_evidence_notfound"
+      ],
+      "required_deps": [
+        "fastapi",
+        "uvicorn",
+        "sqlalchemy",
+        "psycopg2-binary",
+        "pydantic",
+        "python-jose",
+        "pytest",
+        "httpx"
+      ],
+      "code_standards": []
+    }
+  },
+  "improvements": [
+    {
+      "timestamp": "2026-02-21T10:21:30.085465",
+      "feature_type": "video_streaming",
+      "improvement": "Monitoring: score 95/100 - add prometheus.yml alerting rules"
+    },
+    {
+      "timestamp": "2026-02-21T10:36:32.956620",
+      "feature_type": "supply_chain",
+      "improvement": "Monitoring: score 95/100 - add prometheus.yml alerting rules"
+    },
+    {
+      "timestamp": "2026-02-21T12:38:14.953626",
+      "feature_type": "gaming",
+      "improvement": "Coverage: 49%<95% — run _boost_coverage or add tests for uncovered branches"
+    },
+    {
+      "timestamp": "2026-02-21T12:43:55.560098",
+      "feature_type": "gaming",
+      "improvement": "Coverage: 94%<95% — run _boost_coverage or add tests for uncovered branches"
+    },
+    {
+      "timestamp": "2026-02-21T12:43:55.560098",
+      "feature_type": "gaming",
+      "improvement": "Database: missing indexes on FK columns"
+    },
+    {
+      "timestamp": "2026-02-21T13:53:41.823943",
+      "feature_type": "gaming",
+      "improvement": "Tests: 11 failing - fix before deploy"
+    },
+    {
+      "timestamp": "2026-02-23T09:43:06.892421",
+      "feature_type": "payment",
+      "improvement": "Tests: 1 failing - fix before deploy"
+    },
+    {
+      "timestamp": "2026-02-23T11:57:23.764401",
+      "feature_type": "smart_city",
+      "improvement": "Monitoring: score 95/100 - add prometheus.yml alerting rules"
+    },
+    {
+      "timestamp": "2026-02-23T11:57:23.764401",
+      "feature_type": "smart_city",
+      "improvement": "Monitoring: /metrics endpoint missing - add prometheus-fastapi-instrumentator"
+    },
+    {
+      "timestamp": "2026-02-23T11:57:23.764401",
+      "feature_type": "smart_city",
+      "improvement": "Security: rate limiting missing - add slowapi or fastapi-limiter"
+    },
+    {
+      "timestamp": "2026-02-23T11:57:23.764401",
+      "feature_type": "smart_city",
+      "improvement": "Observability: X-Request-ID middleware missing"
+    },
+    {
+      "timestamp": "2026-02-23T11:57:23.764401",
+      "feature_type": "smart_city",
+      "improvement": "Reliability: global exception handler missing"
+    },
+    {
+      "timestamp": "2026-03-26T11:10:20.914471",
+      "feature_type": "execution_os",
+      "improvement": "Monitoring: /metrics endpoint missing - add prometheus-fastapi-instrumentator"
+    },
+    {
+      "timestamp": "2026-03-26T11:13:26.090760",
+      "feature_type": "execution_os",
+      "improvement": "Security: rate limiting missing - add slowapi or fastapi-limiter"
+    },
+    {
+      "timestamp": "2026-03-26T11:15:17.386815",
+      "feature_type": "execution_os",
+      "improvement": "Observability: X-Request-ID middleware missing"
+    },
+    {
+      "timestamp": "2026-03-26T11:18:38.090436",
+      "feature_type": "execution_os",
+      "improvement": "Coverage: 44%<95% - run _boost_coverage or add tests for uncovered branches"
+    },
+    {
+      "timestamp": "2026-03-26T11:24:13.214480",
+      "feature_type": "execution_os",
+      "improvement": "Tests: 3 failing - fix before deploy"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+name: code.database
+version: 1.0.0
+description: Generate database schema files
+risk_level: medium
+requires_approval: false

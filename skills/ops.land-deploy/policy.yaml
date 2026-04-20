@@ -1,0 +1,9 @@
+skill:
+  name: ops.land-deploy
+  version: "1.0"
+  risk_level: high
+  requires_approval: true
+  timeout: 600
+  network_access: true
+  outputs:
+    - land-deploy-report.json

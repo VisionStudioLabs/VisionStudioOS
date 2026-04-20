@@ -1,0 +1,229 @@
+{
+  "source": "curated_fallback",
+  "note": "Set DRIBBBLE_ACCESS_TOKEN env var for live data",
+  "tags": {
+    "glassmorphism": {
+      "count": 2840,
+      "trend": "rising",
+      "year": 2026
+    },
+    "micro_interaction": {
+      "count": 2650,
+      "trend": "rising",
+      "year": 2026
+    },
+    "dark_ui": {
+      "count": 2410,
+      "trend": "stable",
+      "year": 2026
+    },
+    "neumorphism": {
+      "count": 1980,
+      "trend": "declining",
+      "year": 2025
+    },
+    "brutalism": {
+      "count": 1870,
+      "trend": "rising",
+      "year": 2026
+    },
+    "bento_grid": {
+      "count": 1760,
+      "trend": "rising",
+      "year": 2026
+    },
+    "ai_interface": {
+      "count": 1650,
+      "trend": "rising",
+      "year": 2026
+    },
+    "spatial_ui": {
+      "count": 1540,
+      "trend": "emerging",
+      "year": 2026
+    },
+    "analog_texture": {
+      "count": 1430,
+      "trend": "rising",
+      "year": 2026
+    },
+    "high_saturation": {
+      "count": 1320,
+      "trend": "rising",
+      "year": 2026
+    },
+    "motion_design": {
+      "count": 1280,
+      "trend": "stable",
+      "year": 2026
+    },
+    "accessibility": {
+      "count": 1190,
+      "trend": "rising",
+      "year": 2026
+    },
+    "variable_fonts": {
+      "count": 1050,
+      "trend": "stable",
+      "year": 2025
+    },
+    "claymorphism": {
+      "count": 980,
+      "trend": "declining",
+      "year": 2024
+    },
+    "earth_tones": {
+      "count": 920,
+      "trend": "stable",
+      "year": 2025
+    },
+    "trust_ui": {
+      "count": 870,
+      "trend": "emerging",
+      "year": 2026
+    },
+    "multimodal": {
+      "count": 810,
+      "trend": "emerging",
+      "year": 2026
+    },
+    "xr_interface": {
+      "count": 760,
+      "trend": "emerging",
+      "year": 2026
+    },
+    "organic_shapes": {
+      "count": 720,
+      "trend": "stable",
+      "year": 2025
+    },
+    "adaptive_ui": {
+      "count": 690,
+      "trend": "rising",
+      "year": 2026
+    },
+    "dashboard": {
+      "count": 3200,
+      "trend": "stable",
+      "domain": "general"
+    },
+    "mobile_app": {
+      "count": 2900,
+      "trend": "stable",
+      "domain": "general"
+    },
+    "landing_page": {
+      "count": 2700,
+      "trend": "stable",
+      "domain": "general"
+    },
+    "game_ui": {
+      "count": 1800,
+      "trend": "rising",
+      "domain": "gaming"
+    },
+    "fintech": {
+      "count": 1600,
+      "trend": "rising",
+      "domain": "payment"
+    },
+    "social_app": {
+      "count": 1500,
+      "trend": "stable",
+      "domain": "social_media"
+    },
+    "ecommerce_ui": {
+      "count": 1400,
+      "trend": "stable",
+      "domain": "ecommerce"
+    },
+    "iot_dashboard": {
+      "count": 900,
+      "trend": "rising",
+      "domain": "iot"
+    },
+    "streaming_ui": {
+      "count": 850,
+      "trend": "stable",
+      "domain": "video_streaming"
+    }
+  },
+  "fetched_at": "2026-02-21 13:23:39",
+  "weights": {
+    "glassmorphism": 0.887,
+    "micro_interaction": 0.828,
+    "dark_ui": 0.753,
+    "neumorphism": 0.619,
+    "brutalism": 0.584,
+    "bento_grid": 0.55,
+    "ai_interface": 0.516,
+    "spatial_ui": 0.481,
+    "analog_texture": 0.447,
+    "high_saturation": 0.412,
+    "motion_design": 0.4,
+    "accessibility": 0.372,
+    "variable_fonts": 0.328,
+    "claymorphism": 0.306,
+    "earth_tones": 0.287,
+    "trust_ui": 0.272,
+    "multimodal": 0.253,
+    "xr_interface": 0.237,
+    "organic_shapes": 0.225,
+    "adaptive_ui": 0.216,
+    "dashboard": 1.0,
+    "mobile_app": 0.906,
+    "landing_page": 0.844,
+    "game_ui": 0.562,
+    "fintech": 0.5,
+    "social_app": 0.469,
+    "ecommerce_ui": 0.438,
+    "iot_dashboard": 0.281,
+    "streaming_ui": 0.266
+  },
+  "domain_weights": {
+    "gaming": {
+      "game_ui": 0.562,
+      "spatial_ui": 0.481,
+      "xr_interface": 0.237,
+      "motion_design": 0.4,
+      "high_saturation": 0.412
+    },
+    "social_media": {
+      "social_app": 0.469,
+      "mobile_app": 0.906,
+      "micro_interaction": 0.828,
+      "motion_design": 0.4
+    },
+    "ecommerce": {
+      "ecommerce_ui": 0.438,
+      "landing_page": 0.844,
+      "trust_ui": 0.272,
+      "accessibility": 0.372
+    },
+    "payment": {
+      "fintech": 0.5,
+      "trust_ui": 0.272,
+      "dashboard": 1.0,
+      "accessibility": 0.372
+    },
+    "iot": {
+      "iot_dashboard": 0.281,
+      "dashboard": 1.0,
+      "adaptive_ui": 0.216,
+      "ai_interface": 0.516
+    },
+    "video_streaming": {
+      "streaming_ui": 0.266,
+      "mobile_app": 0.906,
+      "motion_design": 0.4,
+      "dark_ui": 0.753
+    },
+    "supply_chain": {
+      "dashboard": 1.0,
+      "adaptive_ui": 0.216,
+      "ai_interface": 0.516,
+      "accessibility": 0.372
+    }
+  },
+  "gate_pass": true
+}

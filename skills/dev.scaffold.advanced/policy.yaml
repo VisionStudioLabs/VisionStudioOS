@@ -1,0 +1,15 @@
+name: dev.scaffold.advanced
+version: "1.0"
+description: "Advanced project scaffolding (microservices/monorepo)"
+risk_level: low
+requires_approval: false
+execution:
+  backend: local.sandbox
+  timeout: 60
+  network: deny
+permissions:
+  filesystem:
+    read: ["feature.spec.md", "context.analysis.json"]
+    write: ["dev.scaffold.advanced.md"]
+outputs:
+  - dev.scaffold.advanced.md

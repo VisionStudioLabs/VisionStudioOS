@@ -34,6 +34,7 @@ class FixupsGenerator:
             return self._success_result("PRD is already GREEN - no fixups needed", [])
             
         # Generate fixups based on issues
+        # normalize v4 uses 'section_scores' (int 0-6); legacy uses 'sections' (str status)
         fixups = self._generate_fixups(prd_report)
         
         # Write fixups file
@@ -55,8 +56,17 @@ class FixupsGenerator:
     def _generate_fixups(self, prd_report):
         """Generate fixup suggestions based on PRD analysis"""
         fixups = []
-        sections = prd_report.get('sections', {})
+        # normalize v4: section_scores = {sec: int 0-6}; legacy: sections = {sec: str status}
+        raw_sections = prd_report.get('section_scores', prd_report.get('sections', {}))
         warnings = prd_report.get('warnings', [])
+        
+        # Normalize to status strings for compatibility
+        sections = {}
+        for k, v in raw_sections.items():
+            if isinstance(v, int):
+                sections[k] = 'MISSING' if v == 0 else ('BRIEF' if v < 4 else 'PASS')
+            else:
+                sections[k] = v
         
         # Critical issues (must fix for GREEN)
         critical_fixups = []
@@ -196,11 +206,20 @@ class FixupsGenerator:
     
     def _update_quality_tracking(self, prd_report):
         """Update quality score tracking"""
+        # normalize v4: section_scores (int 0-6); legacy: sections (str status)
+        raw_sections = prd_report.get('section_scores', prd_report.get('sections', {}))
+        sections_normalized = {}
+        for k, v in raw_sections.items():
+            if isinstance(v, int):
+                sections_normalized[k] = 'MISSING' if v == 0 else ('BRIEF' if v < 4 else 'PASS')
+            else:
+                sections_normalized[k] = v
+
         tracking = {
             "timestamp": datetime.now().isoformat(),
             "health": prd_report.get('health'),
             "score": prd_report.get('score', 0),
-            "sections": prd_report.get('sections', {}),
+            "sections": sections_normalized,
             "warnings_count": len(prd_report.get('warnings', []))
         }
         
@@ -261,7 +280,10 @@ class FixupsGenerator:
 
 def main():
     """Main entry point"""
-    feature_dir = os.environ.get('VISION_FEATURE_DIR', '.')
+    if len(sys.argv) > 1:
+        feature_dir = sys.argv[1]
+    else:
+        feature_dir = os.environ.get('VISION_FEATURE_DIR', '.')
     
     if not os.path.exists(feature_dir):
         print(f"Error: Feature directory not found: {feature_dir}")

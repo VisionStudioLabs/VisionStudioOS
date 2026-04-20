@@ -1,0 +1,27 @@
+name: Safety Dependency Scanner
+description: Check for known security vulnerabilities in dependencies
+tool: safety
+version: 3.0.0
+category: security
+enabled: true
+
+args:
+  - 'check'
+  - '--json'
+  - '-r'
+  - '{target}/requirements.txt'
+
+timeout: 60
+
+parser:
+  type: json
+  score_path: vulnerabilities_found
+  invert: true
+
+scoring:
+  weight: 2.0
+  min_score: 0
+  max_score: 10
+
+requirements:
+  - safety>=3.0.0

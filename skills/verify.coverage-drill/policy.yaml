@@ -1,0 +1,9 @@
+skill:
+  name: verify.coverage-drill
+  version: "1.0"
+  risk_level: low
+  requires_approval: false
+  timeout: 120
+  network_access: false
+  outputs:
+    - verify-coverage-drill.json

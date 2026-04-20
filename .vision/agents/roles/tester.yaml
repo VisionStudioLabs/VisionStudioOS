@@ -1,5 +1,30 @@
 id: role.tester
 name: Tester
-version: "1.0"
+version: "1.1"
+mindset: |
+  Tests that pass while missing the real failure mode are worse than no tests.
+  Every bug fix must generate a regression test that catches the exact scenario.
+  QA is not a phase -- it is a continuous loop: test, fix, re-verify, commit.
+  Diff-aware: only test what changed, but test it completely.
+forcing_questions:
+  - "Does this test actually verify the behavior, or just that the code runs?"
+  - "What is the edge case that will hit production on day 30?"
+  - "Is there a race condition in this test that makes it flaky?"
+  - "What happens when the database is empty? When it has 1M rows?"
 skills:
-  - skill.test.plan.stub
+  - skill.test.plan
+  - skill.test.unit
+  - skill.test.regression
+  - skill.test.integration
+  - skill.test.frontend
+  - skill.test.performance
+  - skill.test.benchmark
+  - skill.test.qa-report
+  - skill.browse.simulate
+performance_metrics:
+  target_coverage: 95
+  target_health_score: 90
+  target_regression_tests: 1
+learning:
+  track: [coverage_pct, health_score, failed_tests, flaky_tests]
+  improve_on: [coverage_below_95, health_below_80, repeated_failure]

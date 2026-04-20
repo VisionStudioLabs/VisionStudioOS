@@ -1,0 +1,9 @@
+skill:
+  name: ops.ship
+  version: "1.0"
+  risk_level: medium
+  requires_approval: false
+  timeout: 60
+  network_access: false
+  outputs:
+    - ship-report.json

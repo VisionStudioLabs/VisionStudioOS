@@ -495,30 +495,20 @@ async def get_data():
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)
 '''
-        (backend_dir / "main.py").write_text(main_code)
+        (backend_dir / "main.py").write_text(main_code, encoding='utf-8')
         
         # requirements.txt
-        requirements = '''fastapi==0.104.1
-uvicorn[standard]==0.24.0
-sqlalchemy==2.0.23
-psycopg2-binary==2.9.9
-pydantic==2.5.0
-python-jose[cryptography]==3.3.0
-pytest==7.4.3
-httpx==0.25.2
-'''
-        (backend_dir / "requirements.txt").write_text(requirements)
+        requirements = ('fastapi==0.104.1\nuvicorn[standard]==0.24.0\n'
+            'sqlalchemy==2.0.23\npsycopg2-binary==2.9.9\npydantic==2.5.0\n'
+            'python-jose[cryptography]==3.3.0\npytest==7.4.3\nhttpx==0.25.2\n')
+        (backend_dir / "requirements.txt").write_text(requirements, encoding='utf-8')
         
         # Dockerfile
-        dockerfile = '''FROM python:3.11-slim
-WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY . .
-EXPOSE 8000
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
-'''
-        (backend_dir / "Dockerfile").write_text(dockerfile)
+        dockerfile = ('FROM python:3.11-slim\nWORKDIR /app\n'
+            'COPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\n'
+            'COPY . .\nEXPOSE 8000\n'
+            'CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]\n')
+        (backend_dir / "Dockerfile").write_text(dockerfile, encoding='utf-8')
     
     def _generate_frontend_code(self, analysis):
         """Generate actual frontend code files"""
@@ -555,24 +545,13 @@ function App() {
 
 export default App;
 '''
-        (frontend_dir / "App.jsx").write_text(app_code)
+        (frontend_dir / "App.jsx").write_text(app_code, encoding='utf-8')
         
         # package.json
-        package_json = '''{
-  "name": "feature-frontend",
-  "version": "1.0.0",
-  "dependencies": {
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0"
-  },
-  "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test"
-  }
-}
-'''
-        (frontend_dir / "package.json").write_text(package_json)
+        package_json = ('{\n  "name": "feature-frontend",\n  "version": "1.0.0",\n'
+            '  "dependencies": {\n    "react": "^18.2.0",\n    "react-dom": "^18.2.0"\n  },\n'
+            '  "scripts": {\n    "start": "react-scripts start",\n    "build": "react-scripts build",\n    "test": "react-scripts test"\n  }\n}\n')
+        (frontend_dir / "package.json").write_text(package_json, encoding='utf-8')
     
     def _generate_database_schema(self, analysis):
         """Generate actual database schema"""
@@ -602,7 +581,7 @@ CREATE TABLE IF NOT EXISTS audit_logs (
     timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 '''
-        (database_dir / "schema.sql").write_text(schema_sql)
+        (database_dir / "schema.sql").write_text(schema_sql, encoding='utf-8')
     
     def _generate_deployment_files(self, analysis):
         """Generate actual deployment files"""
@@ -644,7 +623,7 @@ services:
 volumes:
   postgres_data:
 '''
-        (deployment_dir / "docker-compose.yml").write_text(docker_compose)
+        (deployment_dir / "docker-compose.yml").write_text(docker_compose, encoding='utf-8')
     
     def _generate_test_files(self, analysis):
         """Generate actual test files"""
@@ -676,16 +655,12 @@ def test_cors_headers():
     response = client.get("/health")
     assert "access-control-allow-origin" in response.headers
 '''
-        (tests_dir / "test_api.py").write_text(test_code)
+        (tests_dir / "test_api.py").write_text(test_code, encoding='utf-8')
         
         # pytest.ini
-        pytest_ini = '''[pytest]
-testpaths = tests
-python_files = test_*.py
-python_classes = Test*
-python_functions = test_*
-'''
-        (self.feature_dir / "pytest.ini").write_text(pytest_ini)
+        pytest_ini = ('[pytest]\ntestpaths = tests\n'
+            'python_files = test_*.py\npython_classes = Test*\npython_functions = test_*\n')
+        (self.feature_dir / "pytest.ini").write_text(pytest_ini, encoding='utf-8')
 
 def main():
     """Main entry point"""
